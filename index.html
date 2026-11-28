@@ -435,6 +435,12 @@ label.f input, label.f select { font: 14px var(--font-num); padding: 7px 9px; bo
 .tile.click { cursor: pointer; } .tile.click[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 td.wrap { white-space: normal; min-width: 220px; font-size: 12px; }
 .pill { font: 600 12px var(--font-num); padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.frg-h { margin: 18px 0 4px; font-size: 16px; }
+#frgTable td { vertical-align: middle; } #frgTable input.r { width: 110px; } #frgTable input.st { width: 70px; }
+.frg-routes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.frg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 7px; background: #e5f4ea; color: #1d6b58; font: 700 12.5px var(--font-num); direction: ltr; }
+.frg-chip button { border: 0; background: transparent; color: #1d6b58; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+.frg-add { display: inline-flex; gap: 4px; } .frg-add input { width: 110px; text-transform: uppercase; font-family: var(--font-num); }
 .pv-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
 .pv-tabs:empty { display: none; }
 .pv-tabs button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 14px; border-radius: 8px; font: 700 13px var(--font-num); cursor: pointer; }
@@ -777,6 +783,10 @@ body[data-role="editor"] #ctxMenu [data-ctx="pen"], body[data-role="editor"] [da
       <h2>سعر الصرف للأسعار (من الدولار)</h2>
       <p class="muted" style="margin:0">لتحويل سعر التذكرة من الدولار للعملات التانية: 1 دولار = الريت، وبعدين بيتقرّب لي تحت لأقرب «تقريب». الجنيه بيتحسب بالـ ROE OUTBOUND/INBOUND الفوق.</p>
       <div class="tbl"><table id="fareRatesTable"></table></div>
+      <h3 class="frg-h">ريت خاص لروتات معيّنة</h3>
+      <p class="muted" style="margin:0 0 8px">الروتات المكتوبة هنا بتاخد الريت ده، وباقي الروتات بتاخد ريت العملة العادي الفوق. لمن تضيف روت، العكس بيتضاف معاهو.</p>
+      <div class="tbl"><table id="frgTable"></table></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="frgAdd">+ مجموعة ريت خاص</button></div>
       <div class="row"><button class="btn" id="fareRatesSave">احفظ سعر صرف الأسعار</button></div>
       <div class="msgs" id="fareRatesMsgs"></div>
       <h2>سعر الصرف من الجنيه للضرايب (System ROE)</h2>
@@ -1516,10 +1526,13 @@ function renderExport() { renderKpis(); renderRoutes(); renderPreview(); renderB
 
 // ---------- calculator ----------
 function fareRates() { return Object.assign(clone(DEFAULT_SETTINGS.fareRates), state.data.settings.fareRates || {}); }
-function convFare(u, cur) { const fr = fareRates()[cur]; if (!fr || !isNum(fr.rate)) return null; const v = Math.round(u * Number(fr.rate) * 1e6) / 1e6; const st = Number(fr.step); if (!(st > 0)) return Math.round(v * 100) / 100; /* step 0 = no rounding */ return Math.round(Math.floor(v / st + 1e-9) * st * 1000) / 1000; }
+// a currency can have its own rate for a set of routes (e.g. EGP for CAI-KRT / CAI-PZU); everything else uses the base rate
+const rateGroups = () => (Array.isArray(state.data.settings.fareRateGroups) ? state.data.settings.fareRateGroups : []);
+function rateGroupFor(cur, route) { if (!route) return null; const leg = baseLeg(String(route).toUpperCase()); return rateGroups().find((g) => g.cur === cur && (g.routes || []).includes(leg) && isNum(g.rate)) || null; }
+function convFare(u, cur, route) { const fr = rateGroupFor(cur, route) || fareRates()[cur]; if (!fr || !isNum(fr.rate)) return null; const v = Math.round(u * Number(fr.rate) * 1e6) / 1e6; const st = Number(fr.step); if (!(st > 0)) return Math.round(v * 100) / 100; /* step 0 = no rounding */ return Math.round(Math.floor(v / st + 1e-9) * st * 1000) / 1000; }
 function fromUSD(u, route) {
   const out = { USD: u, SDG: u * roeFor(route, state.data.settings) };
-  for (const c of Object.keys(fareRates())) out[c] = convFare(u, c);
+  for (const c of Object.keys(fareRates())) out[c] = convFare(u, c, route);
   return out;
 }
 // ---------- round trip (RT): one fare for the whole trip, split into an outbound and a return share ----------
@@ -1841,7 +1854,8 @@ function renderSettings() {
     if (el.dataset.k === "ladder2" || el.dataset.k === "ladder3") { s.tierMults = [1, el.dataset.k === "ladder2" ? v : (s.tierMults || DEFAULT_SETTINGS.tierMults)[1], el.dataset.k === "ladder3" ? v : (s.tierMults || DEFAULT_SETTINGS.tierMults)[2]]; markDirty("settings", "setMsgs"); return; }
     if (el.dataset.k) s[el.dataset.k] = v ?? 0; else if (el.dataset.rate) s.taxRates[el.dataset.rate] = v ?? 0; else if (el.dataset.sp) s.couponSpecial[el.dataset.sp] = el.dataset.sp === "flt" ? el.value.trim() : (v ?? 0);
     markDirty("settings", "setMsgs"); };
-  const fr = fareRates(); state.data.settings.fareRates = fr; if (!frBase) frBase = JSON.parse(JSON.stringify(fr));
+  const fr = fareRates(); state.data.settings.fareRates = fr; if (!frBase) frBase = JSON.parse(JSON.stringify(fr)); if (!frBaseGroups) frBaseGroups = JSON.parse(JSON.stringify(rateGroups()));
+  renderRateGroups();
   $("fareRatesTable").innerHTML = `<thead><tr><th>العملة</th><th>الريت (كم مقابل الدولار الواحد)</th><th>التقريب لي تحت لأقرب <span class="muted" style="font-weight:400">(0 = بدون تقريب)</span></th><th>مثال: سعر <bdi dir="ltr">440 USD</bdi> بيبقى</th><th>الأسعار المحفوظة</th></tr></thead><tbody>` +
     Object.keys(fr).map((c) => `<tr><td>${c}</td><td><input id="fr-${c}-rate" data-fr="${c}" data-k="rate" value="${esc(fr[c].rate)}" inputmode="decimal"></td><td><input id="fr-${c}-step" data-fr="${c}" data-k="step" value="${esc(fr[c].step)}" inputmode="decimal"></td><td class="num" id="fr-${c}-ex">${fmt(convFare(440, c))}</td><td id="fr-${c}-st">${frStatus(c)}</td></tr>`).join("") + "</tbody>";
   $("fareRatesTable").oninput = (e) => { const el = e.target; if (!el.dataset.fr) return; frArmed = false; fr[el.dataset.fr][el.dataset.k] = numOrNull(el.value); $(`fr-${el.dataset.fr}-ex`).textContent = fmt(convFare(440, el.dataset.fr)); $(`fr-${el.dataset.fr}-st`).innerHTML = frStatus(el.dataset.fr); markDirty("settings", "fareRatesMsgs"); };
@@ -1851,8 +1865,38 @@ function renderSettings() {
 }
 $("s_cpAdd").addEventListener("click", () => { state.data.settings.couponPct.push({ flt: "", pct: 0 }); renderSettings(); markDirty("settings", "setMsgs"); });
 // saving fare rates re-derives the stored local-currency prices (SAR, AED, OMR, EGP, QAR, KWD) from USD, after a confirm click
+// ---- route-specific rate groups UI ----
+function frgPairs(routes) { // show "CAI ⇄ KRT" when both directions are in, else a single direction
+  const set = new Set(routes || []), done = new Set(), out = [];
+  for (const r of routes || []) { if (done.has(r)) continue; const [o, d] = r.split("-"); const back = `${d}-${o}`;
+    if (set.has(back)) { out.push({ label: `${o} ⇄ ${d}`, legs: [r, back] }); done.add(back); } else out.push({ label: r, legs: [r] }); done.add(r); }
+  return out;
+}
+function renderRateGroups() {
+  const gs = rateGroups(); state.data.settings.fareRateGroups = gs; const curs = Object.keys(fareRates());
+  $("frgTable").innerHTML = `<thead><tr><th>العملة</th><th>الريت</th><th>التقريب</th><th>الروتات</th><th>مثال 440 USD</th><th></th></tr></thead><tbody>` +
+    (gs.length ? gs.map((g, i) => `<tr data-g="${i}"><td><select data-k="cur">${curs.map((c) => `<option ${c === g.cur ? "selected" : ""}>${c}</option>`).join("")}</select></td>
+      <td><input class="r" data-k="rate" value="${esc(g.rate ?? "")}" inputmode="decimal"></td><td><input class="st" data-k="step" value="${esc(g.step ?? 0)}" inputmode="decimal"></td>
+      <td><div class="frg-routes">${frgPairs(g.routes).map((p) => `<span class="frg-chip">${esc(p.label)}<button type="button" data-frgdel="${esc(p.legs.join(","))}" aria-label="شيل">×</button></span>`).join("")}<span class="frg-add"><input placeholder="CAI-JUB" data-frgnew><button type="button" class="btn ghost sm" data-frgplus>+ روت</button></span></div></td>
+      <td class="num">${isNum(g.rate) ? fmt(convFare(440, g.cur, (g.routes || [])[0])) : "–"}</td><td><button type="button" class="btn ghost sm" data-frgrm>امسح</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted">ما في ريت خاص. كل الروتات بتاخد ريت العملة العادي.</td></tr>`) + "</tbody>";
+}
+function frgTouched() { frArmed = false; markDirty("settings", "fareRatesMsgs"); renderSettings(); }
+$("frgAdd").addEventListener("click", () => { const gs = rateGroups(); gs.push({ cur: "EGP", rate: null, step: 0, routes: [] }); state.data.settings.fareRateGroups = gs; frgTouched(); });
+$("frgTable").addEventListener("change", (e) => { const tr = e.target.closest("tr[data-g]"); const k = e.target.dataset.k; if (!tr || !k) return; const g = rateGroups()[Number(tr.dataset.g)];
+  g[k] = k === "cur" ? e.target.value : numOrNull(e.target.value); frgTouched(); });
+$("frgTable").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("[data-frgnew]")) { e.preventDefault(); e.target.closest("td").querySelector("[data-frgplus]").click(); } });
+$("frgTable").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-g]"); if (!tr) return; const gs = rateGroups(); const g = gs[Number(tr.dataset.g)];
+  if (e.target.closest("[data-frgrm]")) { gs.splice(Number(tr.dataset.g), 1); frgTouched(); return; }
+  const del = e.target.closest("[data-frgdel]"); if (del) { const legs = del.dataset.frgdel.split(","); g.routes = (g.routes || []).filter((r) => !legs.includes(r)); frgTouched(); return; }
+  if (e.target.closest("[data-frgplus]")) { const inp = tr.querySelector("[data-frgnew]"); const m = inp.value.trim().toUpperCase().match(/^([A-Z]{3})\s*[-⇄ ]\s*([A-Z]{3})$/);
+    if (!m) { showMsgs("fareRatesMsgs", [{ kind: "bad", text: "اكتب الروت كدا: CAI-JUB" }]); return; }
+    const other = gs.find((x, j) => x !== g && x.cur === g.cur && (x.routes || []).some((r) => r === `${m[1]}-${m[2]}` || r === `${m[2]}-${m[1]}`));
+    if (other) { showMsgs("fareRatesMsgs", [{ kind: "bad", text: `${m[1]}-${m[2]} موجود في مجموعة ${g.cur} تانية.` }]); return; }
+    g.routes = [...new Set([...(g.routes || []), `${m[1]}-${m[2]}`, `${m[2]}-${m[1]}`])]; frgTouched(); }
+});
 // per currency: how many stored prices don't match the current rate, with a one-currency refresh
-function frStale(c) { const out = []; for (const [route, f] of Object.entries(state.data.fares || {})) for (const r of (f.rows || [])) { if (!isNum(r.USD)) continue; const v = convFare(Number(r.USD), c); if (isNum(v) && Number(r[c]) !== Number(v)) out.push({ route, r, v }); } return out; }
+function frStale(c) { const out = []; for (const [route, f] of Object.entries(state.data.fares || {})) for (const r of (f.rows || [])) { if (!isNum(r.USD)) continue; const v = convFare(Number(r.USD), c, route); if (isNum(v) && Number(r[c]) !== Number(v)) out.push({ route, r, v }); } return out; }
 function frStatus(c) { const n = frStale(c).length; return n ? `<button type="button" class="btn ghost sm" data-frsync="${c}">${L(`حدّث ${n} سعر`, `Update ${n} prices`)}</button>` : `<span class="muted">✓ ${L("مطابقة", "Up to date")}</span>`; }
 let frSyncArmed = "";
 document.addEventListener("click", async (e) => { const b = e.target.closest("[data-frsync]"); if (!b) return; const c = b.dataset.frsync; const st = frStale(c);
@@ -1862,7 +1906,9 @@ document.addEventListener("click", async (e) => { const b = e.target.closest("[d
   await saveDoc("fares", { routes: state.data.fares }, "fareRatesMsgs");
   showMsgs("fareRatesMsgs", [{ kind: "good", text: L(`اتحدّث ${st.length} سعر ${c}.`, `${st.length} ${c} prices updated.`) }]); renderAll(); });
 let frArmed = false, frBase = null; // frBase: the fare rates as last saved, so only currencies whose rate/step changed get re-derived
-const frChanged = () => { const fr = fareRates(); return Object.keys(fr).filter((c) => !frBase || !frBase[c] || Number(frBase[c].rate) !== Number(fr[c].rate) || Number(frBase[c].step) !== Number(fr[c].step)); };
+let frBaseGroups = null;
+const groupsOf = (gs, c) => JSON.stringify((gs || []).filter((g) => g.cur === c).map((g) => [Number(g.rate), Number(g.step), [...(g.routes || [])].sort()]));
+const frChanged = () => { const fr = fareRates(); return Object.keys(fr).filter((c) => !frBase || !frBase[c] || Number(frBase[c].rate) !== Number(fr[c].rate) || Number(frBase[c].step) !== Number(fr[c].step) || (frBaseGroups && groupsOf(frBaseGroups, c) !== groupsOf(rateGroups(), c))); };
 function fareRateDiffs() {
   const out = []; const curs = frChanged();
   for (const [route, f] of Object.entries(state.data.fares || {})) for (const r of (f.rows || [])) { if (!isNum(r.USD)) continue;
@@ -1878,7 +1924,7 @@ $("fareRatesSave").addEventListener("click", async () => {
   frArmed = false;
   if (d.length) { const curs = frChanged();
     for (const [route, f] of Object.entries(state.data.fares || {})) for (const r of (f.rows || [])) { if (!isNum(r.USD)) continue; const v = fromUSD(Number(r.USD), route); for (const c of curs) if (isNum(v[c])) r[c] = v[c]; } }
-  await saveDoc("settings", state.data.settings, "fareRatesMsgs"); frBase = JSON.parse(JSON.stringify(fareRates()));
+  await saveDoc("settings", state.data.settings, "fareRatesMsgs"); frBase = JSON.parse(JSON.stringify(fareRates())); frBaseGroups = JSON.parse(JSON.stringify(rateGroups()));
   if (d.length) { await saveDoc("fares", { routes: state.data.fares }, "fareRatesMsgs"); showMsgs("fareRatesMsgs", [{ kind: "good", text: `اتحفظ الريت واتحدّث ${d.length} سعر.` }]); if (typeof renderAll === "function") renderAll(); }
 });
 $("roeSave").addEventListener("click", () => saveDoc("roe", { rates: state.data.roe }, "roeMsgs"));
