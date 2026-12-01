@@ -456,6 +456,18 @@ td.wrap { white-space: normal; min-width: 220px; font-size: 12px; }
 .brand-title { font-family: "Changa", "Lalezar", sans-serif !important; font-weight: 800 !important; font-size: 36px !important; color: #232C5A; letter-spacing: 0; }
 .brand-title .red { color: #E31E24; }
 :root[data-theme="dark"] .brand-title { color: #e8ecf5; } :root[data-theme="dark"] .brand-title .red { color: #ff4d52; }
+#routeGrid .chip.tile .tb .ck { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); display: inline-flex; align-items: center; justify-content: center; font: 800 13px/1 var(--font-body); color: #1f8a4c; cursor: pointer; margin-inline-start: 6px; }
+#routeGrid .chip.tile .tb .ck:hover { background: rgba(255,255,255,.25); }
+#routeGrid .chip.tile .tb .ck.on { background: #fff; border-color: #fff; }
+#routeGrid .chip.tile.is-done > .tr, #routeGrid .chip.tile.is-done > .tf { opacity: .45; }
+#routeGrid .chip.tile.is-done .tb { filter: saturate(.55); }
+#routeGrid .chip.tile .tr .ed { display: block; text-align: start; font: 700 10.5px var(--font-body); color: #1e3a5f; background: #fbf0d6; border-radius: 4px; padding: 1px 6px; margin-top: 3px; direction: rtl; letter-spacing: 0; }
+.done-bar { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; font-size: 13px; color: var(--muted); }
+.done-bar b { color: var(--ink); } .done-bar .ed-n { color: #8a5a00; font-weight: 600; }
+.done-bar .pb { flex: 1; max-width: 360px; height: 8px; background: var(--line); border-radius: 5px; overflow: hidden; }
+.done-bar .pb span { display: block; height: 100%; background: #1f8a4c; transition: width .3s; }
+.ctx .ctx-info { font-size: 12px; color: var(--muted); padding: 2px 12px 8px; line-height: 1.6; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.ctx .ctx-info span { font-family: var(--font-num); color: var(--ink); font-size: 12px; }
 .pv-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
 .pv-tabs:empty { display: none; }
 .pv-tabs button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 14px; border-radius: 8px; font: 700 13px var(--font-num); cursor: pointer; }
@@ -1380,7 +1392,17 @@ function routeTileBody(r) {
   return shown.map((x) => `<div><b>${esc(String(x.cls).trim().toUpperCase())}</b><span>${isNum(x.USD) ? "$" + Number(x.USD).toLocaleString("en-US") : "–"}</span></div>`).join("") + (rows.length > shown.length ? `<div class="more">+${rows.length - shown.length} ${L("كلاس", "more")}</div>` : "");
 }
 function routeTileBag(r) { const x = (((state.data.fares[r] || {}).rows) || [])[0]; return x && (isNum(x.pc) || isNum(x.kg)) ? `${isNum(x.pc) ? x.pc + "PC" : ""}${isNum(x.pc) && isNum(x.kg) ? " · " : ""}${isNum(x.kg) ? x.kg : ""}` : ""; }
+// ---- "done" ticks (per person, this browser) + routes edited today (from the change log, everyone) ----
+const doneKey = () => "pk_done_" + (state.me || "me");
+function doneMap() { try { return JSON.parse(localStorage.getItem(doneKey()) || "{}") || {}; } catch (e) { return state._done || (state._done = {}); } }
+function saveDone(m) { state._done = m; try { localStorage.setItem(doneKey(), JSON.stringify(m)); } catch (e) {} }
+function editedToday() { const out = {}; const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  for (const e of state.log || []) { if (e.doc !== "fares" || e.t < d0.getTime()) continue;
+    for (const c of e.ch || []) { const p = c.p || []; if (p[0] !== "routes" || !["USD", "cls", "pc", "kg"].includes(p[4])) continue; const r = p[1]; if (!out[r] || out[r].t < e.t) out[r] = { t: e.t, by: e.by || "" }; } }
+  return out; }
+const hhmm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 function renderRoutes() {
+  const done = doneMap();
   const q = ($("routeSearch").value || "").trim().toUpperCase();
   const routes = allRoutes().filter((r) => (state.routeOrigin === "ALL" || originGroup(r) === state.routeOrigin) && (!q || r.includes(q) || flightsOf(r).toUpperCase().split(/[^0-9A-Z]+/).some((f) => f && f.startsWith(q))));
   const groups = {}; routes.forEach((r) => { (groups[originGroup(r)] = groups[originGroup(r)] || []).push(r); });
@@ -1396,11 +1418,13 @@ function renderRoutes() {
   const agrSet = new Set(((state.agreement || {}).fares || []).map((f) => f.route));
   const agrShown = routes.some((r) => agrSet.has(r));
   const agrName = state.agreement ? String(state.agreement.title || "").split("·")[0].trim() || "J4 / 3T" : "";
-  $("routeGrid").innerHTML = (routes.length && agrShown ? "" : "") + (routes.length ? gl.filter((g) => groups[g]).map((g) => `<div><p class="grp-h">${groupLabel(g)} (${groups[g].length})</p><div class="routes ${multi ? "multi" : ""}">` + groups[g].map((r) => {
+  const nDone = routes.filter((r) => done[r]).length;
+  const doneBar = routes.length ? `<div class="done-bar"><span>${L(`خلّصت <b>${nDone}</b> من ${routes.length}`, `Done <b>${nDone}</b> of ${routes.length}`)}</span><div class="pb"><span style="width:${Math.round(nDone / routes.length * 100)}%"></span></div>${nDone ? `<button type="button" class="btn ghost sm" id="doneReset">${state.doneArm ? L("اضغط تاني للتأكيد", "Click again to confirm") : L("ابدأ من جديد", "Start over")}</button>` : ""}</div>` : "";
+  $("routeGrid").innerHTML = doneBar + (routes.length && agrShown ? "" : "") + (routes.length ? gl.filter((g) => groups[g]).map((g) => `<div><p class="grp-h">${groupLabel(g)} (${groups[g].length})</p><div class="routes ${multi ? "multi" : ""}">` + groups[g].map((r) => {
     const n = ((state.data.fares[r] || {}).rows || []).length;
     const warn = n && !hasTax(r); const fl = flightsOf(r);
-    const dir = routeDir(r); const bag = routeTileBag(r);
-    return `<button class="chip tile ${agrSet.has(r) ? "own-agr" : "own"} ${n ? "" : "empty"} ${warn ? "notax" : ""} ${multi && !multiOk(r) ? "off" : ""} ${agrSet.has(r) ? "agr" : ""}" aria-pressed="${multi ? multi.routes.includes(r) : r === state.route}" data-route="${r}" ${warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}><span class="tb"><span class="rn">${routeLabelHtml(r)}</span>${fl ? `<small>${esc(fl)}</small>` : ""}</span><span class="tr">${routeTileBody(r)}</span><span class="tf"><span class="city">${esc(cityName(routeFar(r)))}</span>${warn ? `<span class="nt">⚠ ${L("بدون ضرايب", "No taxes")}</span>` : agrSet.has(r) ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span class="bg">${bag}</span>` : ""}</span></button>`;
+    const dir = routeDir(r); const bag = routeTileBag(r); const dn = !!done[r];
+    return `<button class="chip tile ${dn ? "is-done" : ""} ${agrSet.has(r) ? "own-agr" : "own"} ${n ? "" : "empty"} ${warn ? "notax" : ""} ${multi && !multiOk(r) ? "off" : ""} ${agrSet.has(r) ? "agr" : ""}" aria-pressed="${multi ? multi.routes.includes(r) : r === state.route}" data-route="${r}" ${warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}><span class="tb"><span class="rn">${routeLabelHtml(r)}</span>${fl ? `<small>${esc(fl)}</small>` : ""}<span class="ck${dn ? " on" : ""}" data-done="${r}" role="checkbox" aria-checked="${dn}" title="${dn ? "شيل علامة خلص" : "علّمو خلص"}">${dn ? "✓" : ""}</span></span><span class="tr">${routeTileBody(r)}</span><span class="tf"><span class="city">${esc(cityName(routeFar(r)))}</span>${warn ? `<span class="nt">⚠ ${L("بدون ضرايب", "No taxes")}</span>` : agrSet.has(r) ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span class="bg">${bag}</span>` : ""}</span></button>`;
   }).join("") + "</div></div>").join("") : `<p class="muted">ما في خط بالبحث ده.</p>`);
   const allOn = state.curs.length === CURRENCIES.length;
   $("curChips").innerHTML = CURRENCIES.map((c) => `<button class="chip" style="min-width:64px" aria-pressed="${state.curs.includes(c)}" data-cur="${c}">${c}</button>`).join("") + `<button class="chip" style="min-width:64px" aria-pressed="${allOn}" data-cur="ALL"><span style="font-family:var(--font-body)">كل العملات</span></button>`;
@@ -1418,7 +1442,12 @@ $("selAll").addEventListener("click", () => {
   if (skipped.length) showMsgs("exportMsgs", [{ text: L(`ما اتحددت ${skipped.length} روت (فاضية أو بدون ضرايب): ${skipped.join("، ")}`, `${skipped.length} routes not selected (no fares or no taxes): ${skipped.join(", ")}`) }]);
 });
 let lastPick = null; // anchor for Shift+click ranges
-$("routeGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-route]"); if (!b) return;
+$("routeGrid").addEventListener("click", (e) => {
+  const ck = e.target.closest("[data-done]");
+  if (ck) { e.preventDefault(); e.stopPropagation(); const m = doneMap(); const r = ck.dataset.done; if (m[r]) delete m[r]; else m[r] = Date.now(); saveDone(m); renderRoutes(); return; }
+  if (e.target.closest("#doneReset")) { if (!state.doneArm) { state.doneArm = true; renderRoutes(); setTimeout(() => { state.doneArm = false; }, 4000); return; }
+    state.doneArm = false; const m = doneMap(); [...$("routeGrid").querySelectorAll("[data-route]")].forEach((x) => delete m[x.dataset.route]); saveDone(m); renderRoutes(); return; }
+  const b = e.target.closest("[data-route]"); if (!b) return;
   const r0 = b.dataset.route, add = e.ctrlKey || e.metaKey, range = e.shiftKey;
   // Ctrl/Cmd + click adds or removes one route; Shift + click adds every route between the last pick and this one
   if (add || range) { e.preventDefault();
@@ -3261,11 +3290,26 @@ setTimeout(() => { try { $("rhOpen").textContent = L("🕘 تاريخ الريت
 // ---------- right-click (or long-press) menu on a route tile ----------
 let ctxRoute = null;
 function ctxClose() { const m = $("ctxMenu"); if (m) m.remove(); ctxRoute = null; }
+// last change to this route's fares (USD, class or baggage) from the change log
+function lastEditOf(route) {
+  for (const e of state.log || []) { if (e.doc !== "fares") continue;
+    const ch = (e.ch || []).filter((c) => (c.p || [])[1] === route && ["USD", "cls", "pc", "kg"].includes(c.p[4])); if (!ch.length) continue;
+    const d = new Date(e.t); const today = new Date().toDateString() === d.toDateString();
+    const when = (today ? L("اليوم", "Today") : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })) + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    const rows = (state.data.fares[route] || {}).rows || [];
+    const what = ch.slice(0, 2).map((c) => { const cls = (rows[c.p[3]] || {}).cls || ""; const f = c.p[4] === "USD" ? "$" : c.p[4] === "cls" ? "" : c.p[4].toUpperCase() + " ";
+      return `<bdi>${esc(cls)} ${f}${c.a ?? "–"} → ${f}${c.b ?? "–"}</bdi>`; }).join(" · ") + (ch.length > 2 ? ` +${ch.length - 2}` : "");
+    return { when, by: e.by || "", what };
+  }
+  return null;
+}
 function ctxOpen(route, x, y) {
   ctxClose(); ctxRoute = route;
   const n = ((state.data.fares[route] || {}).rows || []).length;
   const m = document.createElement("div"); m.className = "ctx"; m.id = "ctxMenu"; m.setAttribute("role", "menu");
+  const le = lastEditOf(route);
   m.innerHTML = `<div class="ctx-h">${esc(routeLabel(route))}</div>
+    <div class="ctx-info">🕘 ${le ? `${L("آخر تعديل", "Last edit")}: <bdi>${le.when}</bdi>${le.by ? ` · <bdi>${esc(le.by)}</bdi>` : ""}${le.what ? `<br><span>${le.what}</span>` : ""}` : L("ما في تعديل في السجل", "No edits in the log")}</div>
     <button data-ctx="rd" role="menuitem"><i>🔎</i>${L("تفاصيل الروت", "Route details")}</button>
     <button data-ctx="nr" role="menuitem"><i>✏️</i>${L("تعديل الروت", "Edit route")}</button>
     ${n ? `<button data-ctx="add" role="menuitem"><i>＋</i>${L("أضف للتصدير", "Add to export")}</button>` : ""}
