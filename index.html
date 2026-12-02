@@ -416,6 +416,50 @@ tr.blk td { border-top: 2px solid var(--line); }
 .bp-empty { padding: 26px 16px; text-align: center; color: var(--muted); }
 .lg-ex { font-family: var(--font-body); }
 tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { background: color-mix(in srgb, var(--gold) 30%, transparent); } }
+.nt-btn #ntN { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #1e3a5f; color: #fff; font: 700 11.5px/20px var(--font-num); text-align: center; box-shadow: 0 0 0 2px var(--card, #fff); }
+.bp-av.nt { background: #c9a24a; color: #1b2440; } .nt-l2 { direction: rtl; text-align: right; font-family: var(--font-body); }
+#notesBar { display: grid; gap: 8px; }
+#notesBar[hidden] { display: none; }
+.nt-card { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: start; padding: 12px 16px; border-radius: 12px; border: 1px solid; border-inline-start-width: 5px; background: var(--card, #fff); }
+.nt-card.lv-info { border-color: #bcd0ea; border-inline-start-color: #2f6fb5; background: #f3f8ff; }
+.nt-card.lv-warn { border-color: #ecd391; border-inline-start-color: #d39a12; background: #fff9e8; }
+.nt-card.lv-urgent { border-color: #f1b8b8; border-inline-start-color: #d42a2a; background: #fff2f2; }
+.nt-card.expired { opacity: .6; } .nt-card.pinned { box-shadow: 0 0 0 1px #c9a24a inset; }
+.nt-ic { font-size: 22px; line-height: 1.2; text-align: center; }
+.nt-txt { font-size: 15px; line-height: 1.7; font-weight: 600; color: var(--ink); white-space: normal; }
+.nt-meta { margin-top: 4px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; } .nt-meta b { color: var(--ink); }
+.nt-lnk { border: 0; background: none; color: #2f6fb5; font: 600 12.5px var(--font-body); cursor: pointer; padding: 0; }
+.nt-reads { font-size: 12px; }
+.nt-route, .nt-pin { display: inline-block; font: 700 12px var(--font-num); background: #1e3a5f; color: #fff; border-radius: 6px; padding: 1px 8px; margin-inline-end: 6px; margin-bottom: 4px; } .nt-pin { background: #c9a24a; color: #1b2440; font-family: var(--font-body); }
+.nt-side { display: flex; gap: 6px; align-items: center; }
+.nt-ico { border: 1px solid var(--line); background: #fff; border-radius: 8px; height: 30px; min-width: 30px; cursor: pointer; font-size: 13px; } .nt-ico.armed { background: #b91c1c; color: #fff; padding: 0 8px; }
+.nt-more { border: 1px dashed var(--line); background: none; border-radius: 10px; padding: 8px; color: var(--muted); font: 600 13px var(--font-body); cursor: pointer; }
+.nt-reps { margin-top: 10px; display: grid; gap: 8px; } .nt-rep { background: rgba(255,255,255,.75); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; } .nt-rep .muted { font-size: 12px; }
+.nt-rin { display: flex; gap: 8px; } .nt-rin input { flex: 1; height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: 14px var(--font-body); }
+.nt-edit { width: 100%; min-height: 70px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: 14px var(--font-body); box-sizing: border-box; } .nt-acts { display: flex; gap: 6px; margin-top: 6px; }
+.nt-badge { display: inline-flex; align-items: center; font-size: 12px; background: #c9a24a; color: #1b2440; border-radius: 99px; padding: 0 6px; height: 20px; margin-inline-start: auto; margin-inline-end: 4px; font-weight: 800; cursor: pointer; }
+#ntPanel { position: fixed; inset: 0; z-index: 140; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; }
+#ntPanel[hidden] { display: none; }
+.nt-box { width: min(820px, 100%); max-height: 90vh; overflow: auto; background: var(--surface, #fff); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.nt-head { display: flex; align-items: center; gap: 12px; padding: 16px 22px; background: linear-gradient(160deg, #1e3a5f, #14304a); color: #fff; border-bottom: 4px solid #c9a24a; position: sticky; top: 0; z-index: 2; }
+.nt-head h2 { margin: 0; font-size: 20px; color: #fff; } .nt-head .muted { color: #c8d3e3; flex: 1; }
+.nt-head button { border: 1px solid rgba(255,255,255,.35); background: none; color: #fff; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; }
+.nt-form { padding: 16px 22px 6px; display: grid; gap: 10px; }
+.nt-form textarea { min-height: 74px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 15px var(--font-body); resize: vertical; }
+.nt-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; } .nt-row label { display: grid; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.nt-row select, .nt-row input:not([type=checkbox]) { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: 14px var(--font-body); background: #fff; }
+.nt-row #ntRoute { width: 130px; font-family: var(--font-num); text-transform: uppercase; } .nt-row #ntAdd { margin-inline-start: auto; height: 38px; padding: 0 24px; }
+#ntPinRow { display: inline-flex; gap: 10px; align-items: end; } #ntPinRow[hidden] { display: none; } .nt-ck { display: flex !important; grid-auto-flow: column; align-items: center; gap: 6px; height: 36px; color: var(--ink) !important; }
+.nt-tabs { display: flex; gap: 6px; padding: 8px 22px; border-bottom: 1px solid var(--line); position: sticky; top: 70px; background: var(--surface, #fff); z-index: 1; }
+.nt-tabs button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 5px 14px; font: 600 13px var(--font-body); cursor: pointer; } .nt-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.nt-tabs button span { font-family: var(--font-num); opacity: .7; }
+#ntList { padding: 14px 22px 22px; display: grid; gap: 10px; } .nt-sep { margin: 8px 0 0; font-weight: 700; color: var(--muted); font-size: 13px; }
+.nt-card.nt-bar { grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 7px 14px; border-radius: 10px; border-inline-start-width: 4px; }
+.nt-bar .nt-ic { font-size: 16px; } .nt-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
+.nt-bar .nt-txt { font-size: 14px; line-height: 1.6; } .nt-bar .nt-meta { margin: 0; font-size: 12px; } .nt-bar .nt-pin { margin: 0; padding: 0 5px; font-size: 11px; }
+.nt-read { border: 1px solid currentColor; background: transparent; color: var(--muted); border-radius: 7px; height: 28px; padding: 0 10px; font: 600 12px var(--font-body); cursor: pointer; white-space: nowrap; } .nt-read:hover { color: var(--ink); background: rgba(255,255,255,.7); }
+#notesBar { gap: 6px !important; }
+.nt-card.flash { animation: lgflash 1.4s ease 2; }
 tr.lg-sum { cursor: pointer; } tr.lg-sum:hover td { background: color-mix(in srgb, var(--gold) 8%, transparent); }
 tr.lg-sum.open td { background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .lg-car { display: inline-block; color: var(--muted); font-size: 11px; transition: transform .15s; } [dir="rtl"] .lg-car { transform: scaleX(-1); }
@@ -612,6 +656,7 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     </div>
     <div class="hd-util">
       <span id="status" class="status">بيحمّل البيانات…</span>
+      <button id="ntBtn" class="bell nt-btn" type="button" hidden title="الملاحظات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="ntN" hidden></span></button>
       <div class="bell-wrap"><button id="bellBtn" class="bell" type="button" hidden title="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="bellN" hidden></span></button><div id="bellPop" hidden></div></div>
       <div class="lang" role="group" aria-label="Language" data-noi18n><button data-lang="ar" aria-pressed="true">عربي</button><button data-lang="en" aria-pressed="false">English</button></div>
     </div>
@@ -623,6 +668,23 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     </div>
     <div class="kpis mkpis m-only" id="mKpis" aria-label="ملخص"></div>
   </header>
+  <div id="notesBar" hidden></div>
+  <div id="ntPanel" hidden><div class="nt-box">
+    <div class="nt-head"><h2>💬 الملاحظات</h2><span class="muted">تظهر لجميع المستخدمين</span><button id="ntClose" type="button" aria-label="قفل">✕</button></div>
+    <form id="ntForm" class="nt-form" autocomplete="off">
+      <textarea id="ntText" maxlength="600" placeholder="اكتب ملاحظة لزملائك… مثلًا: ستتغيّر أسعار القاهرة ابتداءً من 1 يناير"></textarea>
+      <div class="nt-row">
+        <label>الأهمية <select id="ntLevel"><option value="info">ℹ️ عادية</option><option value="warn">⚠️ مهمة</option><option value="urgent">🚨 عاجلة</option></select></label>
+        <label>على روت (اختياري) <input id="ntRoute" list="ntRoutes" placeholder="KRT-JED" dir="ltr"></label>
+        <span id="ntPinRow" hidden><label class="nt-ck"><input type="checkbox" id="ntPin"> 📌 تثبيت للجميع</label><label>حتى تاريخ <input type="date" id="ntUntil"></label></span>
+        <button class="btn" id="ntAdd" type="submit">نشر</button>
+      </div>
+      <datalist id="ntRoutes"></datalist>
+      <div class="fb-msg" id="ntMsg"></div>
+    </form>
+    <div class="nt-tabs" id="ntTabs"></div>
+    <div id="ntList"></div>
+  </div></div>
 
   <!-- EXPORT -->
   <section id="tab-export" class="grid" style="display:grid;gap:16px">
@@ -1506,7 +1568,7 @@ function renderRoutes() {
     const n = ((state.data.fares[r] || {}).rows || []).length;
     const warn = n && !hasTax(r); const fl = flightsOf(r);
     const dir = routeDir(r); const bag = routeTileBag(r); const dn = !!done[r];
-    return `<button class="chip tile ${dn ? "is-done" : ""} ${agrSet.has(r) ? "own-agr" : "own"} ${n ? "" : "empty"} ${warn ? "notax" : ""} ${multi && !multiOk(r) ? "off" : ""} ${agrSet.has(r) ? "agr" : ""}" aria-pressed="${multi ? multi.routes.includes(r) : r === state.route}" data-route="${r}" ${warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}><span class="tb"><span class="rn">${routeLabelHtml(r)}</span>${fl ? `<small>${esc(fl)}</small>` : ""}<span class="ck${dn ? " on" : ""}" data-done="${r}" role="checkbox" aria-checked="${dn}" title="${dn ? "شيل علامة خلص" : "علّمو خلص"}">${dn ? "✓" : ""}</span></span><span class="tr">${routeTileBody(r)}</span><span class="tf"><span class="city">${esc(cityName(routeFar(r)))}</span>${warn ? `<span class="nt">⚠ ${L("بدون ضرايب", "No taxes")}</span>` : agrSet.has(r) ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span class="bg">${bag}</span>` : ""}</span></button>`;
+    return `<button class="chip tile ${dn ? "is-done" : ""} ${agrSet.has(r) ? "own-agr" : "own"} ${n ? "" : "empty"} ${warn ? "notax" : ""} ${multi && !multiOk(r) ? "off" : ""} ${agrSet.has(r) ? "agr" : ""}" aria-pressed="${multi ? multi.routes.includes(r) : r === state.route}" data-route="${r}" ${warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}><span class="tb"><span class="rn">${routeLabelHtml(r)}</span>${fl ? `<small>${esc(fl)}</small>` : ""}${typeof ntTileBadge === "function" ? ntTileBadge(r) : ""}<span class="ck${dn ? " on" : ""}" data-done="${r}" role="checkbox" aria-checked="${dn}" title="${dn ? "شيل علامة خلص" : "علّمو خلص"}">${dn ? "✓" : ""}</span></span><span class="tr">${routeTileBody(r)}</span><span class="tf"><span class="city">${esc(cityName(routeFar(r)))}</span>${warn ? `<span class="nt">⚠ ${L("بدون ضرايب", "No taxes")}</span>` : agrSet.has(r) ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span class="bg">${bag}</span>` : ""}</span></button>`;
   }).join("") + "</div></div>").join("") : `<p class="muted">ما في خط بالبحث ده.</p>`);
   const allOn = state.curs.length === CURRENCIES.length;
   $("curChips").innerHTML = CURRENCIES.map((c) => `<button class="chip" style="min-width:64px" aria-pressed="${state.curs.includes(c)}" data-cur="${c}">${c}</button>`).join("") + `<button class="chip" style="min-width:64px" aria-pressed="${allOn}" data-cur="ALL"><span style="font-family:var(--font-body)">كل العملات</span></button>`;
@@ -2108,7 +2170,7 @@ function onHeaderRoe() {
 $("h_roeOut").addEventListener("input", onHeaderRoe); $("h_roeIn").addEventListener("input", onHeaderRoe);
 
 function renderAll() {
-  try { bellRender(); } catch (e) {}
+  try { bellRender(); notesBar(); notesBtn(); } catch (e) {}
   renderHeaderRoe(); renderKpis();
   const tab = (location.hash || "#export").slice(1);
   if (tab === "calc") renderCalc(); else if (tab === "fares" && state.faresSub === "prop") { renderProp(); propLoad(); } else if (tab === "fares") renderFares(); else if (tab === "iata") renderIata(); else if (tab === "excess") renderExcess(); else if (tab === "settings") renderSettings(); else if (tab === "compare") { runCompare(); renderCompare(); } else if (tab === "sheet") renderSheet(); else if (tab === "log") renderLog(); else if (tab === "agr") renderAgr(); else if (tab === "pen") { renderPen(); penLoad(); } else if (tab === "prop") { renderProp(); propLoad(); } else renderExport();
@@ -2124,7 +2186,7 @@ async function init() {
   state.db = db;
   const timer = setTimeout(() => { if (!state.loaded) setStatus("البيانات لسه ما وصلت…", "bad"); }, 10000);
   try {
-    const names = ["fares", "excess", "settings", "iata", "roe", "flights", "log", "agreement", "roehist"];
+    const names = ["fares", "excess", "settings", "iata", "roe", "flights", "log", "agreement", "roehist", "notes"];
     const snaps = await Promise.all(names.map((n) => db.doc("pricing/" + n).get()));
     const got = {}; names.forEach((n, i) => { got[n] = snaps[i].exists ? snaps[i].data() : null; });
     if (got.fares) state.data.fares = clone(got.fares.routes || {});
@@ -2136,6 +2198,7 @@ async function init() {
     ["fares", "excess", "settings", "iata", "roe", "flights"].forEach((n) => { state.saved[n] = got[n] ? clone(got[n]) : null; });
     if (got.log && Array.isArray(got.log.entries)) state.log = got.log.entries;
     state.agreement = got.agreement || null;
+    state.notes = got.notes && Array.isArray(got.notes.items) ? got.notes.items : [];
     state.roeHist = got.roehist && Array.isArray(got.roehist.entries) ? got.roehist.entries : [];
     state.loaded = true; clearTimeout(timer);
     const empty = !got.fares && !got.iata;
@@ -2584,7 +2647,14 @@ function logSummary(e) {
 // ---------- notification bell: other people's saves and exports ----------
 const bellKey = () => "krt_bell_" + state.me;
 const bellSeen = () => Number(localStorage.getItem(bellKey()) || 0);
-const bellList = () => (state.log || []).filter((e) => e.by && e.by !== state.me);
+const bellList = () => {
+  const out = (state.log || []).filter((e) => e.by && e.by !== state.me);
+  (state.notes || []).forEach((n) => {
+    if (n.by && n.by !== state.me) out.push({ t: n.t, by: n.by, kind: "note", note: n });
+    (n.replies || []).forEach((r) => { if (r.by && r.by !== state.me) out.push({ t: r.t, by: r.by, kind: "reply", note: n, text: r.text }); });
+  });
+  return out.sort((a, b) => b.t - a.t);
+};
 const agoTxt = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? L("هسه", "just now") : m < 60 ? L(`قبل ${m} دقيقة`, `${m} min ago`) : m < 1440 ? L(`قبل ${Math.round(m / 60)} ساعة`, `${Math.round(m / 60)} h ago`) : L(`قبل ${Math.round(m / 1440)} يوم`, `${Math.round(m / 1440)} d ago`); };
 let bellLast = 0;
 function bellRender() {
@@ -2600,7 +2670,8 @@ function bellRender() {
 function bellPop(seenBefore) {
   const seen = seenBefore ?? bellSeen(); const items = bellList().slice(0, 15);
   $("bellPop").innerHTML = `<div class="bp-head"><span>${L("الإشعارات", "Notifications")}</span><a data-bell-all>${L("سجل التعديلات كلو", "Full change log")}</a></div>` +
-    (items.length ? items.map((e) => `<div class="bp-it${e.t > seen ? " new" : ""}" data-bell="${e.t}"><span class="bp-av${e.doc === "export" ? " ex" : ""}">${e.doc === "export" ? "📤" : esc(String(e.by).trim().charAt(0).toUpperCase())}</span>
+    (items.length ? items.map((e) => e.kind ? `<div class="bp-it${e.t > seen ? " new" : ""}" data-bell-note="${e.note.id}"><span class="bp-av nt">${e.kind === "reply" ? "↩" : e.note.route ? "💬" : "📌"}</span>
+      <div><div class="bp-l1"><b>${esc(e.by)}</b> · ${e.kind === "reply" ? L("ردّ على ملاحظة", "replied to a note") : e.note.route ? L(`علّق على ${esc(e.note.route)}`, `commented on ${esc(e.note.route)}`) : L("نشر ملاحظة للجميع", "posted a note")} <span class="muted">· ${agoTxt(e.t)}</span></div><div class="bp-l2 nt-l2">${esc(e.kind === "reply" ? e.text : e.note.text)}</div></div></div>` : `<div class="bp-it${e.t > seen ? " new" : ""}" data-bell="${e.t}"><span class="bp-av${e.doc === "export" ? " ex" : ""}">${e.doc === "export" ? "📤" : esc(String(e.by).trim().charAt(0).toUpperCase())}</span>
       <div><div class="bp-l1"><b>${esc(e.by)}</b> · ${e.doc === "export" ? L("صدّر ملف", "exported a file") : L(`عدّل ${DOC_LABEL[e.doc] ? DOC_LABEL[e.doc][0] : e.doc}`, `changed ${DOC_LABEL[e.doc] ? DOC_LABEL[e.doc][1] : e.doc}`)} <span class="muted">· ${agoTxt(e.t)}</span></div><div class="bp-l2">${logSummary(e)}</div></div></div>`).join("")
       : `<div class="bp-empty">${L("ما في حاجة من زملائك لسه.", "Nothing from your colleagues yet.")}</div>`);
 }
@@ -2615,7 +2686,8 @@ $("bellBtn").addEventListener("click", (ev) => {
   if (!p.hidden) { p.hidden = true; return; }
   const before = bellSeen(); bellPop(before); p.hidden = false; localStorage.setItem(bellKey(), String(Date.now())); $("bellN").hidden = true;
 });
-$("bellPop").addEventListener("click", (ev) => { ev.stopPropagation(); const it = ev.target.closest("[data-bell]"); if (it) bellGo(Number(it.dataset.bell)); else if (ev.target.closest("[data-bell-all]")) { $("bellPop").hidden = true; location.hash = "log"; } });
+$("bellPop").addEventListener("click", (ev) => { ev.stopPropagation(); const nt = ev.target.closest("[data-bell-note]"); if (nt) { $("bellPop").hidden = true; notesOpen({ focus: nt.dataset.bellNote }); return; }
+  const it = ev.target.closest("[data-bell]"); if (it) bellGo(Number(it.dataset.bell)); else if (ev.target.closest("[data-bell-all]")) { $("bellPop").hidden = true; location.hash = "log"; } });
 document.addEventListener("click", () => { if ($("bellPop")) $("bellPop").hidden = true; });
 // pick up other people's changes without a refresh
 setInterval(async () => {
@@ -3474,6 +3546,7 @@ function ctxOpen(route, x, y) {
     <div class="ctx-info">🕘 ${le ? `${L("آخر تعديل", "Last edit")}: <bdi>${le.when}</bdi>${le.by ? ` · <bdi>${esc(le.by)}</bdi>` : ""}${le.what ? `<br><span>${le.what}</span>` : ""}` : L("ما في تعديل في السجل", "No edits in the log")}</div>
     <button data-ctx="rd" role="menuitem"><i>🔎</i>${L("تفاصيل الروت", "Route details")}</button>
     <button data-ctx="nr" role="menuitem"><i>✏️</i>${L("تعديل الروت", "Edit route")}</button>
+    ${state.me ? `<button data-ctx="nt" role="menuitem"><i>💬</i>${L("تعليق على الروت", "Comment on route")}${ntRouteNotes(route).length ? ` <span class="muted">(${ntRouteNotes(route).length})</span>` : ""}</button>` : ""}
     ${n ? `<button data-ctx="add" role="menuitem"><i>＋</i>${L("أضف للتصدير", "Add to export")}</button>` : ""}
     ${(state.data.iata[route] || []).length ? `<button data-ctx="ic" role="menuitem"><i>⧉</i>${L("انسخ الضرايب لروت تاني", "Copy taxes to other routes")}</button>` : ""}
     <button data-ctx="pen" role="menuitem"><i>⚖</i>${L("غرامات الروت", "Route penalties")}</button>
@@ -3507,6 +3580,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "add") { state.multi = null; noTaxArmed = ""; state.route = route; renderExport(); $("addBtn").click(); }
   else if (act === "ic") { state.iataLeg = route; location.hash = "iata"; setTimeout(() => { renderIata(); $("icOpen").click(); $("iataCopy").scrollIntoView({ block: "center" }); }, 60); }
   else if (act === "pen") { penOpenFor(route); }
+  else if (act === "nt") { notesOpen({ route }); }
   else if (act === "hide") {
     try { await setHidden(route, true); setStatus(L(`${route} اتخفى. ترجّعو من مربع «مخفية».`, `${route} hidden. Restore it from the "Hidden" tile.`), "good"); }
     catch (er) { setStatus(L("ما قدرت أخفي الروت: ", "Couldn't hide route: ") + (er.code || er), "bad"); }
@@ -4032,6 +4106,155 @@ async function propApply(id) {
     showMsgs("propMsgs", [{ kind: "good", text: L(`اتطبّق على ${done.length} روت${x.type === "partner" ? " واتحدّثت الاتفاقية" : ""}. باقي الكلاسات اتحسبت بالـ ladder.`, `Applied to ${done.length} routes${x.type === "partner" ? " and updated the agreement" : ""}. Other classes follow the ladder.`) }, ...(skipped.length ? [{ kind: "bad", text: L(`ما عندها أسعار في السيستم فاتخطّت: ${skipped.join("، ")}`, `No fares in the system, skipped: ${skipped.join(", ")}`) }] : [])]);
   } catch (e) { showMsgs("propMsgs", [{ kind: "bad", text: L("التطبيق فشل: ", "Applying failed: ") + (e.code || e) }]); }
 }
+
+// ---------- notes board: notes everyone sees, comments on a route, replies ----------
+state.notes = state.notes || [];
+const NT_LV = { info: ["ℹ️", "عادية", "Normal"], warn: ["⚠️", "مهمة", "Important"], urgent: ["🚨", "عاجلة", "Urgent"] };
+const ntNow = () => Date.now();
+const ntActive = (n) => !n.until || n.until > ntNow();
+const ntIsOwner = () => state.role === "owner";
+const ntMine = (n) => n.by && n.by === state.me;
+const ntText = (t) => esc(t || "").replace(/\n/g, "<br>");
+const ntRank = (n) => (n.pinned ? 0 : 10) + ({ urgent: 0, warn: 1, info: 2 }[n.level] ?? 2);
+const ntSorted = (list) => [...list].sort((a, b) => ntRank(a) - ntRank(b) || b.t - a.t);
+const ntRouteNotes = (r) => state.notes.filter((n) => n.route === r && ntActive(n));
+let ntPanel = { filter: "all", open: new Set(), edit: null, focus: null };
+
+async function notesUpdate(fn) {
+  const ref = state.db.doc("pricing/notes");
+  const s = await ref.get(); const items = s.exists ? s.data().items || [] : [];
+  const next = fn(clone(items)) || items;
+  await ref.set({ items: next.slice(0, 300) }); state.notes = next; notesRenderAll();
+}
+const ntId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function ntReadsLine(n) {
+  const r = Object.keys(n.reads || {}).filter((x) => x !== n.by);
+  return r.length ? `<span class="nt-reads">👁 ${L("قرأها", "Read by")}: ${r.map(esc).join("، ")}</span>` : `<span class="nt-reads">👁 ${L("لم يقرأها أحد بعد", "No one has read it yet")}</span>`;
+}
+function ntBarCard(n) {
+  const lv = NT_LV[n.level] || NT_LV.info; const rc = (n.replies || []).length;
+  return `<div class="nt-card nt-bar lv-${n.level || "info"}${n.pinned ? " pinned" : ""}" data-nt="${n.id}">
+    <span class="nt-ic">${lv[0]}</span>
+    <div class="nt-line">${n.pinned ? `<span class="nt-pin">📌</span>` : ""}<span class="nt-txt">${ntText(n.text)}</span>
+      <span class="nt-meta"><b>${esc(n.by || "—")}</b> · ${agoTxt(n.t)} · <button class="nt-lnk" data-nt-act="replies">💬 ${rc ? rc : L("ردّ", "Reply")}</button>${ntMine(n) ? ` · ${ntReadsLine(n)}` : ""}</span></div>
+    ${n.pinned ? "" : `<button class="nt-read" data-nt-act="read">${L("تعيين كمقروء", "Mark as read")}</button>`}</div>`;
+}
+function ntCard(n, where) {
+  const lv = NT_LV[n.level] || NT_LV.info; const rc = (n.replies || []).length; const exp = !ntActive(n);
+  const canEdit = ntMine(n) || ntIsOwner();
+  const open = where === "panel" && (ntPanel.open.has(n.id) || ntPanel.focus === n.id);
+  const editing = ntPanel.edit === n.id && where === "panel";
+  return `<div class="nt-card lv-${n.level || "info"}${n.pinned ? " pinned" : ""}${exp ? " expired" : ""}" data-nt="${n.id}" id="nt-${where}-${n.id}">
+    <span class="nt-ic">${lv[0]}</span>
+    <div class="nt-body">
+      ${n.route ? `<span class="nt-route">💬 ${esc(n.route)}</span>` : ""}${n.pinned ? `<span class="nt-pin">📌 ${L("مثبّتة", "Pinned")}${n.until ? ` · ${L("حتى", "until")} ${new Date(n.until).toLocaleDateString("en-GB")}` : ""}</span>` : ""}
+      ${editing ? `<textarea class="nt-edit" maxlength="600">${esc(n.text)}</textarea><div class="nt-acts"><button class="btn sm" data-nt-act="save">${L("حفظ", "Save")}</button><button class="btn ghost sm" data-nt-act="cancel">${L("إلغاء", "Cancel")}</button></div>`
+        : `<div class="nt-txt">${ntText(n.text)}</div>`}
+      <div class="nt-meta"><b>${esc(n.by || "—")}</b> · ${agoTxt(n.t)}${n.edited ? ` · ${L("معدّلة", "edited")}` : ""}${exp ? ` · ${L("منتهية", "expired")}` : ""}
+        <button class="nt-lnk" data-nt-act="replies">💬 ${rc ? L(`${rc} ${rc === 1 ? "ردّ" : rc === 2 ? "ردّان" : "ردود"}`, `${rc} repl${rc > 1 ? "ies" : "y"}`) : L("ردّ", "Reply")}</button>
+        ${ntMine(n) ? ntReadsLine(n) : ""}</div>
+      ${where === "bar" ? "" : open ? `<div class="nt-reps">${(n.replies || []).map((r) => `<div class="nt-rep"><b>${esc(r.by || "—")}</b> <span class="muted">${agoTxt(r.t)}</span><div>${ntText(r.text)}</div></div>`).join("")}
+        <div class="nt-rin"><input class="nt-rtext" maxlength="400" placeholder="${L("اكتب ردًّا…", "Write a reply…")}"><button class="btn sm" data-nt-act="reply">${L("إرسال", "Send")}</button></div></div>` : ""}
+    </div>
+    <div class="nt-side">
+      ${where === "bar" && !n.pinned ? `<button class="btn ghost sm" data-nt-act="read">${L("تعيين كمقروء", "Mark as read")}</button>` : ""}
+      ${where === "panel" && canEdit && !editing ? `<button class="nt-ico" data-nt-act="edit" title="${L("تعديل", "Edit")}">✏️</button><button class="nt-ico danger" data-nt-act="del" title="${L("حذف", "Delete")}">🗑</button>` : ""}
+      ${where === "panel" && ntIsOwner() ? `<button class="nt-ico" data-nt-act="pin" title="${n.pinned ? L("إلغاء التثبيت", "Unpin") : L("تثبيت", "Pin")}">${n.pinned ? "📍" : "📌"}</button>` : ""}
+    </div></div>`;
+}
+function notesBar() {
+  const el = $("notesBar"); if (!el) return;
+  if (!state.me) { el.hidden = true; return; }
+  const list = ntSorted(state.notes.filter((n) => !n.route && ntActive(n) && (n.pinned || !(n.reads || {})[state.me])));
+  if (!list.length) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = list.slice(0, 3).map(ntBarCard).join("") + (list.length > 3 ? `<button class="nt-more" data-nt-open>${L(`+${list.length - 3} ملاحظات أخرى`, `+${list.length - 3} more notes`)}</button>` : "");
+}
+function notesBtn() {
+  const b = $("ntBtn"); if (!b) return;
+  b.hidden = !state.me; if (!state.me) return;
+  const n = state.notes.filter((x) => ntActive(x)).length;
+  $("ntN").textContent = n; $("ntN").hidden = !n;
+}
+function notesPanel() {
+  const p = $("ntPanel"); if (!p || p.hidden) return;
+  const f = ntPanel.filter;
+  const all = state.notes.filter((n) => (f === "all" || (f === "gen" ? !n.route : f === "rt" ? !!n.route : true)));
+  const act = ntSorted(all.filter(ntActive)), old = all.filter((n) => !ntActive(n)).sort((a, b) => b.t - a.t);
+  const cnt = (k) => state.notes.filter((n) => k === "all" || (k === "gen" ? !n.route : !!n.route)).length;
+  $("ntTabs").innerHTML = [["all", L("الكل", "All")], ["gen", L("العامة", "General")], ["rt", L("على الروتات", "On routes")]].map(([k, l]) => `<button class="${f === k ? "on" : ""}" data-nt-f="${k}">${l} <span>${cnt(k)}</span></button>`).join("");
+  $("ntList").innerHTML = (act.length || old.length) ? act.map((n) => ntCard(n, "panel")).join("") + (old.length ? `<p class="nt-sep">${L("منتهية", "Expired")}</p>` + old.map((n) => ntCard(n, "panel")).join("") : "")
+    : `<p class="bp-empty">${L("لا توجد ملاحظات بعد. اكتب أول ملاحظة في الأعلى.", "No notes yet. Write the first one above.")}</p>`;
+  $("ntPinRow").hidden = !ntIsOwner();
+  if (ntPanel.focus) { const el = document.getElementById("nt-panel-" + ntPanel.focus); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); } ntPanel.focus = null; }
+}
+function notesRenderAll() {
+  notesBar(); notesBtn(); notesPanel(); try { bellRender(); } catch (e) {}
+  try { renderRoutes(); } catch (e) {}
+}
+function notesOpen(opts = {}) {
+  $("ntPanel").hidden = false; $("ntMsg").textContent = "";
+  try { $("ntRoutes").innerHTML = allRoutes().map((r) => `<option value="${esc(r)}">`).join(""); } catch (e) {}
+  if (opts.route !== undefined) { $("ntRoute").value = opts.route || ""; ntPanel.filter = opts.route ? "rt" : ntPanel.filter; setTimeout(() => $("ntText").focus(), 50); }
+  if (opts.focus) { ntPanel.focus = opts.focus; ntPanel.open.add(opts.focus); ntPanel.filter = "all"; }
+  notesPanel();
+}
+// tile badge text (used by the route tiles)
+function ntTileBadge(r) {
+  const ns = ntRouteNotes(r); if (!ns.length) return "";
+  const tip = ns.map((n) => `${n.by || ""}: ${n.text}`).join("\n").replace(/"/g, "&quot;");
+  return `<span class="nt-badge" data-nt-route="${esc(r)}" title="${esc(tip)}">💬${ns.length > 1 ? ns.length : ""}</span>`;
+}
+
+$("ntBtn").addEventListener("click", (e) => { e.stopPropagation(); notesOpen(); });
+$("ntClose").addEventListener("click", () => { $("ntPanel").hidden = true; });
+$("ntPanel").addEventListener("click", (e) => { if (e.target.id === "ntPanel") $("ntPanel").hidden = true; });
+$("ntTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-nt-f]"); if (b) { ntPanel.filter = b.dataset.ntF; notesPanel(); } });
+$("ntForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); const text = $("ntText").value.trim(); if (!text) { $("ntText").focus(); return; }
+  const route = $("ntRoute").value.trim().toUpperCase(); const level = $("ntLevel").value;
+  const pinned = ntIsOwner() && $("ntPin").checked; const ud = $("ntUntil").value; const until = ud ? new Date(ud + "T23:59:59").getTime() : null;
+  $("ntAdd").disabled = true;
+  try {
+    await notesUpdate((items) => [{ id: ntId(), t: ntNow(), by: state.me, text, level, ...(route ? { route } : {}), ...(pinned ? { pinned: true } : {}), ...(until ? { until } : {}), reads: { [state.me]: ntNow() }, replies: [] }, ...items]);
+    $("ntText").value = ""; $("ntRoute").value = ""; $("ntPin").checked = false; $("ntUntil").value = ""; $("ntLevel").value = "info";
+    $("ntMsg").textContent = L("نُشرت للجميع ✓", "Posted for everyone ✓"); $("ntMsg").className = "fb-msg good";
+  } catch (er) { $("ntMsg").textContent = L("تعذّر النشر: ", "Not posted: ") + (er.code || er.message || er); $("ntMsg").className = "fb-msg bad"; }
+  $("ntAdd").disabled = false;
+});
+async function ntAct(id, act, card) {
+  if (act === "replies") { ntPanel.open.has(id) ? ntPanel.open.delete(id) : ntPanel.open.add(id); if ($("ntPanel").hidden) notesOpen({ focus: id }); else notesPanel(); return; }
+  if (act === "edit") { ntPanel.edit = id; notesPanel(); return; }
+  if (act === "cancel") { ntPanel.edit = null; notesPanel(); return; }
+  if (act === "del") { const b = card.querySelector('[data-nt-act="del"]'); if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = L("تأكيد الحذف؟", "Sure?"); setTimeout(() => { b.classList.remove("armed"); b.textContent = "🗑"; }, 3000); return; } }
+  const val = act === "reply" ? card.querySelector(".nt-rtext").value.trim() : act === "save" ? card.querySelector(".nt-edit").value.trim() : "";
+  if ((act === "reply" || act === "save") && !val) return;
+  try {
+    await notesUpdate((items) => {
+      const n = items.find((x) => x.id === id); if (!n) return items;
+      if (act === "read") { n.reads = n.reads || {}; n.reads[state.me] = ntNow(); }
+      else if (act === "reply") { n.replies = n.replies || []; n.replies.push({ t: ntNow(), by: state.me, text: val }); ntPanel.open.add(id); }
+      else if (act === "save") { n.text = val; n.edited = ntNow(); ntPanel.edit = null; }
+      else if (act === "pin") { n.pinned = !n.pinned; }
+      else if (act === "del") return items.filter((x) => x.id !== id);
+      return items;
+    });
+  } catch (er) { setStatus(L("تعذّر الحفظ: ", "Not saved: ") + (er.code || er.message || er), "bad"); }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-nt-act]"); const card = b && b.closest("[data-nt]");
+  if (b && card) { e.stopPropagation(); ntAct(card.dataset.nt, b.dataset.ntAct, card); return; }
+  if (e.target.closest("[data-nt-open]")) { notesOpen(); return; }
+  const bd = e.target.closest("[data-nt-route]"); if (bd) { e.stopPropagation(); e.preventDefault(); ntPanel.filter = "rt"; notesOpen(); }
+}, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("nt-rtext")) { const c = e.target.closest("[data-nt]"); ntAct(c.dataset.nt, "reply", c); } });
+// keep notes fresh, like the log
+setInterval(async () => {
+  if (!state.me || !state.db || document.hidden) return;
+  try { const s = await state.db.doc("pricing/notes").get(); const items = s.exists ? s.data().items || [] : [];
+    if (JSON.stringify(items) !== JSON.stringify(state.notes)) { state.notes = items; notesRenderAll(); } } catch (e) {}
+}, 60000);
 
 // ---------- language (AR / EN) ----------
 // The page is authored in Arabic; in English mode every Arabic text node / placeholder / title / aria-label

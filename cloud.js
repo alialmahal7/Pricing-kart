@@ -21,7 +21,7 @@ const permsOf = (u) => { if (!u) return {}; const o = {};
   return o; };
 const presetOf = (u) => { if (u.role === "owner") return "owner"; const p = permsOf(u);
   for (const k of ["editor", "viewer"]) { const want = PRESETS[k][1]; if (PERMS.every(([x]) => !!p[x] === want.includes(x))) return k; } return "custom"; };
-const docPerm = (name) => (name === "log" ? "*" : (PERMS.find((p) => p[2].some((d) => (d.endsWith("-") ? name.startsWith(d) : name === d))) || [])[0]);
+const docPerm = (name) => (name === "log" || name === "notes" ? "*" : (PERMS.find((p) => p[2].some((d) => (d.endsWith("-") ? name.startsWith(d) : name === d))) || [])[0]);
 // a login without "@" is a username: Firebase needs an email, so it becomes name@tarco.app
 const toEmail = (v) => { v = String(v || "").trim().toLowerCase(); return v.includes("@") ? v : v + "@tarco.app"; };
 const isUsername = (em) => /@tarco\.app$/i.test(em || "");
