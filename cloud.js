@@ -38,7 +38,7 @@ if (!ready) {
 else {
   const app = initializeApp(firebaseConfig); const auth = getAuth(app); const rtdb = getDatabase(app);
   let me = null; let role = null; let perm = {}; let myUid = null; const known = {};
-  const can = (name) => { const k = docPerm(name); return k === "*" ? Object.keys(perm).length > 0 : !!(k && perm[k]); };
+  const can = (name) => { const k = docPerm(name); return k === "*" ? true : !!(k && perm[k]); }; // the log: anyone signed in (exports are logged too)
 
   const blockMsg = "ما عندك صلاحية تعدّل القسم ده";
   const dbShim = {
@@ -122,16 +122,32 @@ else {
     $("fuList").innerHTML = '<p class="muted">بيحمّل…</p>';
     try { users = (await get(ref(rtdb, "users"))).val() || {}; } catch (e) { $("fuList").innerHTML = '<p class="fb-msg bad">ما قدرت أقرا المستخدمين. اتأكد إنك نزّلت الـ Rules الجديدة.</p>'; return; }
     const rows = Object.entries(users).sort((a, b) => (a[1].role === "owner" ? 0 : 1) - (b[1].role === "owner" ? 0 : 1) || String(a[1].name).localeCompare(String(b[1].name)));
-    $("fuList").innerHTML = rows.map(([uid, u]) => {
-      const self = uid === myUid; const lock = self || (role !== "owner" && u.role === "owner"); const p = permsOf(u); const login = u.login || "";
-      return `<div class="fu-row" data-uid="${uid}"><div class="fu-who"><b>${lock && !self ? esc(u.name || "—") : `<input class="fu-name" value="${esc(u.name || "")}">`}${self ? ' <span class="fu-me">أنت</span>' : ""}</b><small dir="ltr">${esc(isUsername(login) ? login.replace(/@tarco\.app$/i, "") : login || uid.slice(0, 10) + "…")}</small></div>
-        <div class="fu-pre">${presetSel(presetOf(u), lock)}</div><div class="fu-perms">${permBoxes(p, lock || u.role === "owner")}</div>
-        <div class="fu-act">${self && role === "owner" ? '<button class="fu-save" type="button" disabled>احفظ</button>' : lock ? "" : `<button class="fu-save" type="button" disabled>احفظ</button>${login && !isUsername(login) ? '<button class="fu-reset" type="button" title="رابط تغيير كلمة السر بالإيميل">🔑</button>' : ""}<button class="fu-del" type="button" title="شيل الصلاحية">✕</button>`}</div></div>`; }).join("");
+    renderUsers(rows);
+  }
+  const ini = (n) => esc(String(n || "?").trim().charAt(0).toUpperCase());
+  const PRE_CLS = { owner: "own", editor: "edt", viewer: "vw", custom: "cus" };
+  function userBits(uid, u) {
+    const self = uid === myUid; const lock = self || (role !== "owner" && u.role === "owner"); const p = permsOf(u); const login = u.login || "";
+    const shown = isUsername(login) ? login.replace(/@tarco\.app$/i, "") : login || "—"; const pre = presetOf(u);
+    const name = lock && !self ? `<b class="fu-nm">${esc(u.name || "—")}</b>` : `<input class="fu-name" value="${esc(u.name || "")}">`;
+    const acts = (self && role === "owner" ? '<button class="fu-save" type="button" disabled>احفظ</button>' : lock ? "" :
+      `<button class="fu-save" type="button" disabled>احفظ</button>${login && !isUsername(login) ? '<button class="fu-reset" type="button" title="رابط تغيير كلمة السر بالإيميل">🔑</button>' : ""}<button class="fu-del" type="button" title="شيل الصلاحية">✕</button>`);
+    return { self, lock, p, shown, pre, name, acts, dis: lock || u.role === "owner" };
+  }
+  const _sw = (k, l, on, dis) => `<label class="fu-sw"><span>${l}</span><input type="checkbox" data-k="${k}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}><i></i></label>`;
+  function renderUsers(rows) {
+    {
+      $("fuList").innerHTML = `<table class="fu-tbl"><thead><tr><th class="l">المستخدم</th><th class="l">الصلاحية</th>${PERMS.map(([, l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>` +
+        rows.map(([uid, u]) => { const b = userBits(uid, u);
+          return `<tr class="fu-row" data-uid="${uid}"><td class="l"><div class="fu-who"><span class="fu-av ${PRE_CLS[b.pre]}">${ini(u.name)}</span><div>${b.name}${b.self ? '<span class="fu-me">أنت</span>' : ""}<small dir="ltr">${esc(b.shown)}</small></div></div></td>
+            <td class="l">${presetSel(b.pre, b.lock)}</td>${PERMS.map(([k]) => `<td class="fu-perms"><label class="fu-ck"><input type="checkbox" data-k="${k}" ${b.p[k] ? "checked" : ""} ${b.dis ? "disabled" : ""}><i></i></label></td>`).join("")}<td><div class="fu-act">${b.acts}</div></td></tr>`; }).join("") + "</tbody></table>";
+    }
   }
   const rowPerm = (row) => { const o = {}; row.querySelectorAll(".fu-perms input").forEach((c) => { if (c.checked) o[c.dataset.k] = true; }); return o; };
   const applyPreset = (row, k) => { if (!PRESETS[k]) return; const want = PRESETS[k][1]; row.querySelectorAll(".fu-perms input").forEach((c) => { c.checked = want.includes(c.dataset.k); c.disabled = k === "owner"; }); };
   $("fbUsersBtn").addEventListener("click", () => { $("fbUsers").hidden = false; uMsg(""); loadUsers(); });
   $("fuClose").addEventListener("click", () => { $("fbUsers").hidden = true; });
+  $("fuNew").addEventListener("click", () => { const f = $("fuAddForm"); f.hidden = !f.hidden; $("fuNew").classList.toggle("on", !f.hidden); if (!f.hidden) $("fuName").focus(); });
   $("fbUsers").addEventListener("change", (e) => {
     const row = e.target.closest(".fu-row, .fu-add"); if (!row) return;
     if (e.target.classList.contains("u-pre")) applyPreset(row, e.target.value);
@@ -196,7 +212,7 @@ else {
     // changes made by other people since my last visit
     const key = "fb_seen_" + user.uid; const seen = Number(localStorage.getItem(key) || 0);
     const news = (window.__S().log || []).filter((e) => e.by && e.by !== me && e.t > seen);
-    if (news.length) { const who = [...new Set(news.map((e) => e.by))].join("، ");
+    if (false && news.length) { const who = [...new Set(news.map((e) => e.by))].join("، ");
       $("fbNews").innerHTML = `<b>${news.length}</b> تعديل جديد من ${who} من آخر مرة فتحت فيها. <a href="#log">افتح سجل التعديلات</a>`; $("fbNews").hidden = false; }
     const markSeen = () => { if (location.hash === "#log") { localStorage.setItem(key, String(Date.now())); $("fbNews").hidden = true; } };
     window.addEventListener("hashchange", markSeen); markSeen();
