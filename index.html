@@ -172,6 +172,27 @@ small.pct { display: inline-block; margin-inline-start: 6px; padding: 1px 6px; b
 .agr-legend i.own { background: #1e3a5f; }
 .pen-stn { margin-top: 8px; }
 .pen-stn .chip { min-width: 96px; }
+/* penalties station cards: same shape as the export tab, own colour */
+.pen-stn .org[aria-pressed="true"] { background: #7a1f2b; border-color: #7a1f2b; box-shadow: inset 0 -4px 0 #E31E24, var(--shadow); }
+.pen-stn .org[aria-pressed="true"] small i { background: #fff; color: #7a1f2b; }
+.pen-stn .org:hover { border-color: #c2414f; }
+.pen-stn[data-v="2"] .org[aria-pressed="true"] { background: #0f5f57; border-color: #0f5f57; box-shadow: inset 0 -4px 0 #34c3a8, var(--shadow); }
+.pen-stn[data-v="2"] .org[aria-pressed="true"] small i { background: #34c3a8; color: #062f2a; } .pen-stn[data-v="2"] .org:hover { border-color: #34c3a8; }
+.pen-stn[data-v="3"] .org { border-color: #ead9b0; } .pen-stn[data-v="3"] .org[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #0b1b33; box-shadow: inset 0 -4px 0 #0b1b33, var(--shadow); }
+.pen-stn[data-v="3"] .org[aria-pressed="true"] small { color: #3d3420; } .pen-stn[data-v="3"] .org[aria-pressed="true"] small i { background: #0b1b33; color: #fff; }
+.pen-legs .chip.noref { border-style: dashed; } .pen-legs .chip.noref .meta { color: var(--warn); }
+.pen-xcls { position: relative; padding-inline-end: 22px !important; border-color: var(--gold) !important; }
+.pen-xcls i { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-end: 6px; font-style: normal; color: var(--muted); font-weight: 700; } .pen-xcls i:hover { color: var(--bad); } .pen-xcls i.armed { color: #fff; background: var(--bad); border-radius: 5px; padding: 0 4px; font-size: 11px; }
+.pen-addbtn { border-style: dashed !important; color: var(--muted); }
+.pen-addcls { display: inline-flex; gap: 6px; align-items: center; } .pen-addcls input { width: 240px; height: 34px; padding: 0 10px; font-family: var(--font-num); }
+.pen-ag td, .pen-ag td.num { text-align: center !important; } .pen-ag td.rt { text-align: start; font: 600 13px var(--font-num); white-space: normal; line-height: 1.6; }
+.pen-ag input { width: 64px; padding: 4px 6px; text-align: center; font-family: var(--font-num); } .pen-ag input.st { width: 100%; text-align: start; text-transform: uppercase; box-sizing: border-box; }
+.pen-ag tr.new td { background: color-mix(in srgb, var(--gold) 10%, transparent); } .pen-ag .del { border: 0; background: none; color: var(--bad); cursor: pointer; font-size: 15px; padding: 0 4px; }
+.pen-ag .chg { box-shadow: 0 0 0 2px var(--gold); }
+.pen-agwarn { border-color: #d39a12 !important; background: #fff9e8 !important; } :root[data-theme="dark"] .pen-agwarn { background: #33270f !important; }
+.pen-miss { display: flex; flex-wrap: wrap; gap: 6px 10px; } .pen-miss-i { background: var(--surface); border: 1px solid #ecd391; border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+.pen-miss-i b { font-family: var(--font-num); color: var(--warn); margin-inline-end: 4px; } .pen-miss-i small { color: var(--muted); font-family: var(--font-num); }
+.pen-multi .tbl { margin-top: 6px; } .pen-mt td, .pen-mt th { text-align: center !important; padding: 6px 10px; } .pen-mt td:first-child { text-align: start; }
 .pen-legs .routes { max-height: 360px; overflow: auto; padding: 2px; }
 .pen-rates-l { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; }
 .pen-rate { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-num); }
@@ -182,7 +203,13 @@ table.pen-in td, table.pen-in th { padding: 6px 10px; }
 table.pen-in input[inputmode] { width: 110px; font-family: var(--font-num); }
 .pen-cur { font: 600 12px var(--font-num); color: var(--muted); }
 .pen-hint { border: 1px solid #2f9c84; border-inline-start-width: 4px; background: color-mix(in srgb, #2f9c84 8%, var(--surface)); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
-.pen-hint-h { font-weight: 700; margin-bottom: 6px; }
+.pen-hint-h { font: 600 14px var(--font-body); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+/* "!" info marks: the explanation shows on hover instead of sitting on the page */
+.hd-tip { display: inline-flex; align-items: center; gap: 8px; }
+.itip { position: relative; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); font: 800 11px/1 var(--font-num); cursor: help; flex: none; }
+.itip:hover, .itip:focus { background: var(--gold); color: var(--gold-ink); outline: none; }
+.itip::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); inset-inline-start: -10px; z-index: 60; width: max-content; max-width: 340px; padding: 9px 12px; border-radius: 9px; background: #0b1b33; color: #fff; font: 400 13px/1.7 var(--font-body); white-space: normal; text-align: start; box-shadow: 0 10px 26px rgba(11,27,51,.28); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: .12s; pointer-events: none; }
+.itip:hover::after, .itip:focus::after { opacity: 1; visibility: visible; transform: none; }
 .pen-hint-l { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-num); font-size: 12.5px; }
 .pen-hint-w { color: var(--warn); font-size: 12.5px; margin-top: 6px; }
 .pen-pill { display: inline-block; font: 600 11.5px var(--font-body); padding: 1px 8px; border-radius: 99px; }
@@ -825,33 +852,41 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
 
   <section id="tab-pen" hidden style="display:grid;gap:16px">
     <div class="card pen-rates">
-      <div class="row between"><h2>ريت الغرامات</h2><span class="muted" style="font-size:12.5px">منفصل عن ريت الأسعار · التقريب دايماً لتحت</span></div>
+      <div class="row between"><h2 class="hd-tip">ريت الغرامات <span class="itip" tabindex="0" data-tip="ريت الغرامات مستقلّ عن ريت الأسعار، ويُقرَّب الناتج دائمًا إلى الأدنى.">!</span></h2></div>
       <div class="row" style="gap:16px;align-items:center;flex-wrap:wrap">
         <label class="f roe-inl"><span>SDG OUTBOUND</span><input id="penSdgOut" inputmode="decimal"></label>
         <label class="f roe-inl"><span>SDG INBOUND</span><input id="penSdgIn" inputmode="decimal"></label>
         <div class="pen-rates-l" id="penRateList"></div>
       </div>
     </div>
+    <div class="card" id="penAgCard">
+      <div class="row between"><h2 class="hd-tip">غرامات الاتفاقية <span class="muted" id="penAgName" style="font:500 13px var(--font-body)"></span> <span class="itip" tabindex="0" data-tip="القيم بالدولار، ومنها تُملأ الغرامات تلقائيًا عند اختيار روت مشمول في الاتفاقية. لإضافة مطار جديد أضِفه إلى المجموعة المناسبة أو أنشئ مجموعة جديدة.">!</span></h2>
+        <div class="row" style="gap:6px" id="penAgBtns"></div></div>
+      <div class="tbl" style="max-height:none;margin-top:10px"><table id="penAgT" class="ag-t pen-ag"></table></div>
+      <div id="penAgWarn" class="pen-hint pen-agwarn" hidden></div>
+      <div class="msgs" id="penAgMsgs"></div>
+    </div>
     <div class="card">
-      <div class="row between"><h2>1. الروتات والكلاسات</h2><span class="muted" style="font-size:12.5px">بالغ + طفل بنفس الغرامة · الرضيع ما بيدخل</span></div>
+      <div class="row between"><h2 class="hd-tip">1. الروتات والكلاسات <span class="itip" tabindex="0" data-tip="تُطبَّق الغرامة نفسها على البالغ والطفل، ولا تشمل الرضيع. الرقم أسفل كل روت هو عدد غراماته المسجّلة في Zenith، والروتات المؤطّرة بالأخضر مشمولة في الاتفاقية.">!</span></h2></div>
       <div class="orgs pen-stn" id="penStn"></div>
       <div class="row" style="gap:10px;margin:10px 0">
         <label class="f" style="grid-auto-flow:column;align-items:center;gap:8px">بحث <input id="penSearch" placeholder="KRT-CAI" style="max-width:200px;font-family:var(--font-num);direction:ltr"></label>
-        <button class="btn" id="penAll" type="button"></button><button class="btn ghost" id="penClearSel" type="button">امسح المختار</button>
+        <button class="btn" id="penAll" type="button"></button><button class="btn ghost" id="penClearSel" type="button">مسح التحديد</button>
         <span class="muted" id="penSel" style="font-size:13px"></span>
       </div>
       <div id="penLegs" class="pen-legs"></div>
       <div class="row" style="gap:10px;margin-top:12px;align-items:center"><b style="font-size:14px">الكلاسات</b><div class="row" id="penCls" style="gap:6px"></div></div>
     </div>
     <div class="card">
-      <div class="row between"><h2>2. الغرامات</h2><div class="row" id="penCur" style="gap:6px;flex-wrap:wrap"></div></div>
-      <div id="penSdgBox" class="muted" style="font-size:12.5px" hidden>الجنيه بيتحسب بريت الغرامات فوق: OUT للطالع من السودان، و IN للجاي.</div>
+      <div class="row between"><h2 class="hd-tip">2. الغرامات <span class="itip" tabindex="0" data-tip="انقر على العملة لاختيارها، واضغط Ctrl مع النقر لاختيار أكثر من عملة. يُحسب الجنيه السوداني بريت الغرامات: OUT للرحلات المغادرة من السودان، وIN للقادمة إليه.">!</span></h2><div class="row" id="penCur" style="gap:6px;flex-wrap:wrap"></div></div>
+      <div id="penSdgBox" hidden></div>
       <div id="penHint" class="pen-hint" hidden></div>
       <div class="tbl" style="max-height:none"><table class="pen-in"><thead><tr><th></th><th>تعديل</th><th>استرداد</th></tr></thead><tbody>
         <tr><td>قبل الرحلة</td><td><input id="pen_bm" inputmode="decimal"> <span class="pen-cur"></span></td><td><input id="pen_br" inputmode="decimal"> <span class="pen-cur"></span></td></tr>
         <tr><td>بعد الرحلة</td><td><input id="pen_am" inputmode="decimal"> <span class="pen-cur"></span></td><td><input id="pen_ar" inputmode="decimal"> <span class="pen-cur"></span></td></tr>
         <tr class="pen-ns-row"><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="penNs"> No-show</label></td><td><input id="pen_nm" inputmode="decimal"> <span class="pen-cur"></span></td><td><input id="pen_nr" inputmode="decimal"> <span class="pen-cur"></span></td></tr>
       </tbody></table></div>
+      <div id="penMulti" class="pen-hint pen-multi" hidden></div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn gold" id="penAdd" type="button">أضف للملف</button></div>
       <div class="msgs" id="penMsgs"></div>
     </div>
@@ -2541,7 +2576,7 @@ $("shXlsx").addEventListener("click", () => saveFile(`Fare-Sheet-${state.sheet.g
 
 // ---------- change log ----------
 state.saved = {}; state.log = [];
-const DOC_LABEL = { export: ["التصدير", "Export"], fares: ["الأسعار", "Fares"], iata: ["ضرايب IATA", "IATA taxes"], excess: ["الوزن الزائد", "Excess"], settings: ["الإعدادات", "Settings"], roe: ["System ROE", "System ROE"], flights: ["أرقام الرحلات", "Flight numbers"] };
+const DOC_LABEL = { export: ["التصدير", "Export"], fares: ["الأسعار", "Fares"], iata: ["ضرايب IATA", "IATA taxes"], excess: ["الوزن الزائد", "Excess"], settings: ["الإعدادات", "Settings"], roe: ["System ROE", "System ROE"], flights: ["أرقام الرحلات", "Flight numbers"], agreement: ["الاتفاقية", "Agreement"] };
 function flat(o, pre = [], out = new Map()) {
   if (o === null || o === undefined) return out;
   if (typeof o !== "object") { out.set(JSON.stringify(pre), o); return out; }
@@ -2565,6 +2600,9 @@ function changeLabel(doc, c) {
   if (doc === "excess" && p[0] === "rows") return `${x} · ${f(p[2])}`;
   if (doc === "roe" && p[0] === "rates") return `ROE ${p[1]}`;
   if (doc === "flights" && p[0] === "map") return `${p[1]} · ${L("أرقام الرحلات", "flight numbers")}`;
+  if (doc === "agreement" && p[0] === "penalties") { const g = (((state.agreement || {}).penalties || [])[p[1]] || {}).group; const gn = g === "Domestic" ? L("الداخلي", "Domestic") : g || "#" + (Number(p[1]) + 1);
+    const pk = [L("تعديل", "modify"), L("استرجاع", "refund"), L("عدم حضور", "no-show")];
+    return `${L("غرامات الاتفاقية", "Agreement penalties")} · ${gn}` + (p[2] === "out" || p[2] === "in" ? ` · ${p[2] === "out" ? L("مغادرة", "out") : L("قدوم", "in")} · ${pk[p[3]] || ""}` : p[2] === "stations" || p[2] === "group" ? ` · ${L("المحطات", "stations")}` : ""); }
   if (doc === "settings") { const sf = (typeof SET_FIELDS !== "undefined" ? SET_FIELDS : []).find((s) => s[0] === p[0]); return (sf ? tr(sf[1]) : p[0]) + (p.length > 1 ? " › " + p.slice(1).join(" › ") : ""); }
   return p.join(" › ");
 }
@@ -2709,7 +2747,7 @@ function renderLog() {
     const chs = q ? e.ch.filter((c) => changeLabel(e.doc, c).toUpperCase().includes(q)) : e.ch;
     const open = state.logOpen.has(e.t + ":" + ei) || (q && chs.length <= 12);
     const n = e.ch.length + e.more;
-    html += `<tr class="blk lg-sum${open ? " open" : ""}" data-lg="${e.t}:${ei}" id="lg-${e.t}"><td class="num" style="vertical-align:top"><span class="lg-car">▸</span> ${nowStamp(e.t)}${e.by ? `<br><span class="muted" style="font-size:12px;padding-inline-start:18px">${esc(e.by)}</span>` : ""}${e.undo ? `<br><span class="st st-noref">${L("رجوع", "Undo")}</span>` : ""}</td><td style="vertical-align:top">${L(...DOC_LABEL[e.doc])}</td>
+    html += `<tr class="blk lg-sum${open ? " open" : ""}" data-lg="${e.t}:${ei}" id="lg-${e.t}"><td class="num" style="vertical-align:top"><span class="lg-car">▸</span> ${nowStamp(e.t)}${e.by ? `<br><span class="muted" style="font-size:12px;padding-inline-start:18px">${esc(e.by)}</span>` : ""}${e.undo ? `<br><span class="st st-noref">${L("رجوع", "Undo")}</span>` : ""}</td><td style="vertical-align:top">${L(...(DOC_LABEL[e.doc] || [e.doc, e.doc]))}</td>
       <td colspan="3" class="lg-txt">${logSummary(e)} <span class="lg-n">${L(`${n} تعديل`, `${n} change${n > 1 ? "s" : ""}`)}</span>${e.more ? `<span class="muted"> ${L("(السجل بيعرض أول 400)", "(showing first 400)")}</span>` : ""}</td>
       <td style="white-space:nowrap"><button class="btn ghost" style="padding:4px 10px" data-undo-all="${ei}">${L("رجّع الحفظة كلها", "Undo whole save")}</button></td></tr>`;
     if (open) html += chs.map((c) => `<tr class="lg-det"><td></td><td></td><td class="num">${esc(changeLabel(e.doc, c))}</td><td class="num" style="color:var(--bad)">${showV(c.a, c.na)}</td><td class="num" style="color:var(--good)">${showV(c.b, c.nb)}</td><td><button class="btn ghost" style="padding:2px 8px" data-undo="${ei}:${e.ch.indexOf(c)}">${L("رجّع", "Undo")}</button></td></tr>`).join("");
@@ -3649,12 +3687,18 @@ const PEN_CURS = ["USD", "SAR", "AED", "QAR", "OMR", "KWD", "EGP", "JOD", "SDG"]
 const PEN_DEFAULT_RATES = { USD: [1, 1], SAR: [3.75, 5], AED: [3.67, 5], QAR: [3.65, 5], OMR: [0.3846, 0.5], KWD: [0.30303, 0.5], EGP: [48, 10], JOD: [0.7, 0.5], SDG: [10000, 1000] };
 const PEN_HOME = ["KRT", "PZU", "KSL", "DOG"];
 const PEN_CHUNK = 700;
-state.pen = { stn: "KRT", search: "", legs: [], classes: ["S"], cur: "USD", v: { bm: "", br: "", am: "", ar: "", nm: "", nr: "" }, ns: true,
+state.pen = { stn: "KRT", search: "", legs: [], classes: ["S"], cur: "USD", curs: ["USD"], v: { bm: "", br: "", am: "", ar: "", nm: "", nr: "" }, ns: true,
   batch: [], ex: new Map(), exName: "", exLoaded: false, set: { sdgOut: 10000, sdgIn: 10000, rates: {} }, chkOpen: false };
-try { const b = JSON.parse(localStorage.getItem("krt_pen_draft") || "null"); if (b) { ["stn", "classes", "cur", "ns", "batch"].forEach((k) => { if (b[k] !== undefined) state.pen[k] = b[k]; }); } } catch (e) {}
-const penSaveDraft = () => { try { const p = state.pen; localStorage.setItem("krt_pen_draft", JSON.stringify({ stn: p.stn, classes: p.classes, cur: p.cur, ns: p.ns, batch: p.batch })); } catch (e) {} };
+try { const b = JSON.parse(localStorage.getItem("krt_pen_draft") || "null"); if (b) { ["stn", "classes", "cur", "curs", "ns", "batch"].forEach((k) => { if (b[k] !== undefined) state.pen[k] = b[k]; }); } } catch (e) {}
+const penSaveDraft = () => { try { const p = state.pen; localStorage.setItem("krt_pen_draft", JSON.stringify({ stn: p.stn, classes: p.classes, cur: p.cur, curs: p.curs, ns: p.ns, batch: p.batch })); } catch (e) {} };
 
-const penFareLabel = (c) => { const pre = c === "T2" ? "T2-T " : `${c}-${c} `; const f = PEN_REF.fare.find((x) => String(x[0]).startsWith(pre)); return f ? f[0] : null; };
+// classes: the fixed list + classes added from the Zenith fare list (saved for everyone in pensettings)
+const penExtra = () => (Array.isArray(state.pen.set.extraClasses) ? state.pen.set.extraClasses : []);
+const penClasses = () => [...PEN_CLASSES, ...penExtra().map((x) => x.c).filter((c) => !PEN_CLASSES.includes(c))];
+// several currencies at once: the values are typed in USD and converted with the penalty rates above
+const penCurs = () => { const p = state.pen; if (!Array.isArray(p.curs) || !p.curs.length) p.curs = [p.cur || "USD"]; return p.curs; };
+const penInCur = () => (penCurs().length === 1 ? penCurs()[0] : "USD");
+const penFareLabel = (c) => { const x = penExtra().find((e) => e.c === c); if (x) return x.fare; const pre = c === "T2" ? "T2-T " : `${c}-${c} `; const f = PEN_REF.fare.find((x) => String(x[0]).startsWith(pre)); return f ? f[0] : null; };
 const penClassOf = (label) => { const m = String(label).match(/^([A-Z0-9]+)-/); return m ? m[1] : label; };
 const penRefCode = (list, label) => { const f = PEN_REF[list].find((x) => x[0] === label); return f ? f[1] : ""; };
 const penKey = (t, fare, leg, pax, app, ba, b, a, cur) => [t, fare, leg, pax, app, ba, b, a, cur].join("|");
@@ -3776,15 +3820,17 @@ function penXlsx(rows) {
 }
 
 // ---------- UI ----------
+// the same routes the export tab shows (hidden ones stay hidden), grouped the same way
+let penGroupOf = {};
 function penAllLegs() {
-  const hidden = new Set(hiddenList ? hiddenList() : []);
-  const s = new Set(allRoutes()); state.pen.ex.forEach((_, k) => s.add(k.split("|")[2]));
-  const refLegs = new Set(PEN_REF.leg.map((x) => x[0]));
-  return [...s].filter((r) => refLegs.has(r) && !hidden.has(r)).sort();
+  const hidden = new Set(hiddenList ? hiddenList() : []); const out = []; penGroupOf = {};
+  for (const r of allRoutes()) { if (hidden.has(r)) continue; const l = baseLeg(r); if (!penGroupOf[l]) { penGroupOf[l] = originGroup(r); out.push(l); } }
+  return out;
 }
+const penRefLegs = () => (penRefLegs._s || (penRefLegs._s = new Set(PEN_REF.leg.map((x) => x[0]))));
 function penVisibleLegs() {
-  const p = state.pen; const q = p.search.trim().toUpperCase();
-  return penAllLegs().filter((r) => (p.stn === "ALL" || r.split("-").includes(p.stn)) && (!q || r.includes(q)));
+  const p = state.pen; const q = p.search.trim().toUpperCase(); const all = penAllLegs();
+  return all.filter((r) => (p.stn === "ALL" || penGroupOf[r] === p.stn) && (!q || r.includes(q)));
 }
 function penVals() { const v = state.pen.v; const n = (x) => (x === "" || x === null || x === undefined ? null : Number(x)); return { bm: n(v.bm), br: n(v.br), am: n(v.am), ar: n(v.ar), nm: n(v.nm), nr: n(v.nr) }; }
 function renderPen() {
@@ -3793,34 +3839,48 @@ function renderPen() {
   $("penRateList").innerHTML = PEN_CURS.filter((c) => c !== "USD" && c !== "SDG").map((c) => { const [r, s] = penRate(c); return `<span class="pen-rate" dir="ltr"><b>${c}</b> <input data-prate="${c}" value="${r}" inputmode="decimal"> <span class="muted">↓${s}</span></span>`; }).join("");
   // stations
   const legsAll = penAllLegs();
-  $("penStn").innerHTML = [["ALL", L("الكل", "All")], ["KRT", L("الخرطوم", "Khartoum")], ["PZU", L("بورتسودان", "Port Sudan")], ["KSL", L("كسلا", "Kassala")], ["DOG", L("دنقلا", "Dongola")]]
-    .map(([k, l]) => `<button class="chip" aria-pressed="${p.stn === k}" data-pstn="${k}">${l} <small class="muted" dir="ltr">${k === "ALL" ? legsAll.length : legsAll.filter((r) => r.split("-").includes(k)).length}</small></button>`).join("");
+  const cnt = {}; legsAll.forEach((r) => { cnt[penGroupOf[r]] = (cnt[penGroupOf[r]] || 0) + 1; });
+  const gl = [...GROUP_ORDER.filter((g) => cnt[g]), ...Object.keys(cnt).filter((g) => !GROUP_ORDER.includes(g))];
+  if (p.stn !== "ALL" && !cnt[p.stn]) p.stn = gl[0] || "ALL";
+  const gcode = (g) => (g === "ALL" ? "ALL" : g === "DOM" ? "DOM" : g === "TRANSIT" ? "TRN" : g);
+  $("penStn").innerHTML = ["ALL", ...gl].map((g) => `<button class="org" aria-pressed="${p.stn === g}" data-pstn="${g}"><b>${g === "ALL" ? L("الكل", "All") : groupLabel(g)}</b><small dir="ltr">${gcode(g)}<i>${g === "ALL" ? legsAll.length : cnt[g]}</i></small></button>`).join("");
   const vis = penVisibleLegs(); const allOn = vis.length && vis.every((r) => p.legs.includes(r));
-  $("penAll").textContent = allOn ? L("☑ شيل التحديد", "☑ Clear selection") : L(`☐ حدد الكل (${vis.length})`, `☐ Select all (${vis.length})`);
+  $("penAll").textContent = allOn ? L("☑ إلغاء التحديد", "☑ Clear selection") : L(`☐ تحديد الكل (${vis.length})`, `☐ Select all (${vis.length})`);
   const agrN = penAgrName();
-  $("penLegs").innerHTML = `<div class="agr-legend">${vis.some((r) => penAgrUSD(r)) ? `<i></i>${L(`روت مشترك في اتفاقية ${esc(agrN)}`, `Shared route in the ${esc(agrN)} agreement`)} · ` : ""}${L("الرقم تحت الروت = عدد غراماتو الموجودة في Zenith", "Number under a route = its penalties already in Zenith")}</div>` +
+  $("penLegs").innerHTML =
     `<div class="routes">` + (vis.length ? vis.map((r) => { const n = [...p.ex.keys()].length && penExCount(r);
-      return `<button class="chip ${penAgrUSD(r) ? "agr" : ""}" aria-pressed="${p.legs.includes(r)}" data-pleg="${r}"><span class="rn">${r}</span><span class="meta" dir="ltr">${n || "—"}</span></button>`; }).join("") : `<p class="muted">${L("ما في روت بالبحث ده.", "No routes match.")}</p>`) + "</div>";
-  $("penSel").textContent = p.legs.length ? L(`المختار: ${p.legs.length} روت`, `Selected: ${p.legs.length} routes`) + (p.legs.length <= 6 ? " · " + p.legs.join("، ") : "") : L("ما اخترت روت لسه.", "No route selected yet.");
-  $("penCls").innerHTML = PEN_CLASSES.map((c) => `<button class="chip" style="min-width:48px" aria-pressed="${p.classes.includes(c)}" data-pcls="${c}" title="${esc(penFareLabel(c) || "")}">${c}</button>`).join("");
-  $("penCur").innerHTML = PEN_CURS.map((c) => `<button class="chip" style="min-width:56px" aria-pressed="${c === cur}" data-pcur="${c}">${c}</button>`).join("");
-  $("penSdgBox").hidden = cur !== "SDG";
-  document.querySelectorAll(".pen-cur").forEach((e) => (e.textContent = cur));
+      const noref = !penRefLegs().has(r);
+      return `<button class="chip ${penAgrUSD(r) ? "agr" : ""}${noref ? " noref" : ""}" aria-pressed="${p.legs.includes(r)}" data-pleg="${r}"${noref ? ` title="${L("هذا الروت غير موجود في قائمة Zenith للغرامات", "Not in the Zenith penalties list")}"` : ""}><span class="rn">${r}</span><span class="meta" dir="ltr">${noref ? "⚠" : n || "—"}</span></button>`; }).join("") : `<p class="muted">${L("ما في روت بالبحث ده.", "No routes match.")}</p>`) + "</div>";
+  $("penSel").textContent = p.legs.length ? L(`المحدَّد: ${p.legs.length} روت`, `Selected: ${p.legs.length} routes`) + (p.legs.length <= 6 ? " · " + p.legs.join("، ") : "") : L("لم يُحدَّد أي روت بعد.", "No route selected yet.");
+  const ex = penExtra().map((x) => x.c);
+  $("penCls").innerHTML = penClasses().map((c) => `<button class="chip${ex.includes(c) ? " pen-xcls" : ""}" style="min-width:48px" aria-pressed="${p.classes.includes(c)}" data-pcls="${esc(c)}" title="${esc(penFareLabel(c) || "")}">${esc(c)}${ex.includes(c) ? `<i data-pclsdel="${esc(c)}" title="${L("حذف الكلاس", "Remove class")}">×</i>` : ""}</button>`).join("") +
+    (p.addCls ? `<span class="pen-addcls"><input id="penClsIn" list="penFareList" placeholder="${L("اكتب الكلاس أو اسمه في Zenith", "Class or its Zenith fare name")}" dir="ltr"><button class="btn sm" id="penClsOk" type="button">${L("إضافة", "Add")}</button><button class="btn ghost sm" id="penClsNo" type="button">${L("إلغاء", "Cancel")}</button><datalist id="penFareList">${PEN_REF.fare.map((f) => `<option value="${esc(f[0])}">`).join("")}</datalist></span>`
+      : `<button class="chip pen-addbtn" id="penClsAdd" type="button">+ ${L("كلاس جديد", "New class")}</button>`);
+  const curs = penCurs();
+  $("penCur").innerHTML = PEN_CURS.map((c) => `<button class="chip" style="min-width:56px" aria-pressed="${curs.includes(c)}" data-pcur="${c}">${c}</button>`).join("") ;
+  $("penSdgBox").hidden = !curs.includes("SDG");
+  const multi = curs.length > 1; $("penMulti").hidden = !multi;
+  if (multi) { const v = penVals(); const leg = p.legs[0]; const dir = leg ? penDir(leg) : "out"; const f = (x) => (x === null ? "–" : Number(x).toLocaleString("en-US"));
+    const rowsC = curs.filter((c) => c !== "USD");
+    $("penMulti").innerHTML = `<div class="pen-hint-h">${L(`التحويل إلى ${curs.length === 2 ? "عملتين" : curs.length + " عملات"}`, `Converted to ${curs.length} currencies`)} <span class="itip" tabindex="0" data-tip="${L("تُكتب القيم بالدولار، ثم تُحوَّل إلى كل عملة بريت الغرامات أعلاه مع التقريب إلى الأدنى.", "Values are typed in USD and converted with the penalty rates above, rounded down.")}">!</span></div>
+      <div class="tbl" style="max-height:none"><table class="pen-mt"><thead><tr><th>${L("العملة", "Currency")}</th><th>${L("قبل · تعديل", "Before · modify")}</th><th>${L("قبل · استرداد", "Before · refund")}</th><th>${L("بعد · تعديل", "After · modify")}</th><th>${L("بعد · استرداد", "After · refund")}</th>${p.ns ? "<th>No-show</th>" : ""}</tr></thead><tbody>
+      ${curs.map((c) => `<tr><td><b>${c}</b>${c === "SDG" ? ` <span class="muted">${dir === "in" ? "IN" : "OUT"}</span>` : ""}</td>${["bm", "br", "am", "ar", ...(p.ns ? ["nm"] : [])].map((k) => `<td class="num">${f(c === "USD" ? v[k] : penConv(v[k], c, dir))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+  document.querySelectorAll(".pen-cur").forEach((e) => (e.textContent = penInCur()));
   ["bm", "br", "am", "ar", "nm", "nr"].forEach((k) => { const el = $("pen_" + k); if (document.activeElement !== el) el.value = p.v[k] ?? ""; });
   $("penNs").checked = p.ns; document.querySelectorAll(".pen-ns-row input[type=text], .pen-ns-row input[inputmode]").forEach((e) => (e.disabled = !p.ns));
   // agreement hint
-  const ag = p.legs.map((r) => ({ r, v: penAgr(r, cur), d: penDir(r) })).filter((x) => x.v);
+  const ag = p.legs.map((r) => ({ r, v: penAgr(r, penInCur()), d: penDir(r) })).filter((x) => x.v);
   const noAg = p.legs.filter((r) => !penAgrUSD(r));
   const same = ag.length && ag.every((x) => x.v.join() === ag[0].v.join());
   $("penHint").hidden = !ag.length;
-  if (ag.length) $("penHint").innerHTML = `<div class="pen-hint-h">${L(`اقتراح اتفاقية ${esc(agrN)}`, `${esc(agrN)} agreement`)} · <span dir="ltr">${cur}</span> <span class="muted">(${L("تعديل · استرداد · No-show", "modify · refund · no-show")})</span></div>
+  if (ag.length) $("penHint").innerHTML = `<div class="pen-hint-h">${L(`اقتراح اتفاقية ${esc(agrN)}`, `${esc(agrN)} agreement`)} · <span dir="ltr">${penInCur()}</span> <span class="muted">(${L("تعديل · استرداد · No-show", "modify · refund · no-show")})</span></div>
     <div class="pen-hint-l">${ag.slice(0, 40).map((x) => `<span dir="ltr"><b>${x.r}</b> ${x.v.map(fmt).join(" · ")}</span>`).join("")}${ag.length > 40 ? `<span class="muted">+${ag.length - 40}</span>` : ""}</div>
     ${!same ? `<div class="pen-hint-w">${L("الروتات المختارة قيمها مختلفة في الاتفاقية، فـ«املأ» ما بتشتغل. استعمل «أضف بالاتفاقية» عشان كل روت ياخد قيمتو.", "The selected routes have different agreement values, so Fill is off. Use Add by agreement so each route gets its own values.")}</div>` : ""}
     ${noAg.length ? `<div class="muted" style="font-size:12px">${L(`ما في الاتفاقية: ${noAg.join("، ")}`, `Not in the agreement: ${noAg.join(", ")}`)}</div>` : ""}
     <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost" id="penFill" ${same ? "" : "disabled"}>${L("املأ من الاتفاقية", "Fill from agreement")}</button><button class="btn" id="penAddAgr">${L(`أضف ${ag.length} روت بالاتفاقية`, `Add ${ag.length} routes by agreement`)}</button></div>`;
-  const rowsN = p.legs.length * p.classes.length * PEN_PAX.length * (p.ns ? 3 : 2);
-  $("penAdd").textContent = L(`أضف للملف (${rowsN} سطر)`, `Add to file (${rowsN} rows)`);
-  renderPenBatch(); renderPenChk();
+  const rowsN = p.legs.length * p.classes.length * PEN_PAX.length * (p.ns ? 3 : 2) * curs.length;
+  $("penAdd").textContent = L(`إضافة إلى الملف (${rowsN} سطرًا)`, `Add to file (${rowsN} rows)`);
+  renderPenBatch(); renderPenChk(); renderPenAg();
 }
 function penExCount(leg) { let n = 0; state.pen.ex.forEach((_, k) => { if (k.split("|")[2] === leg) n++; }); return n; }
 function renderPenBatch() {
@@ -3854,6 +3914,62 @@ function penCheck() {
 }
 function penAddRule(rule) { state.pen.batch.push(rule); penSaveDraft(); renderPen(); }
 
+// ---------- agreement penalties table (USD), editable by whoever may change the agreement ----------
+const penAgCanEdit = () => !document.body.classList.contains("no-agreement") && !!state.agreement;
+let penAgEdit = null; // a working copy while editing
+let penAgMissing = [];
+function renderPenAg() {
+  const a = state.agreement; const card = $("penAgCard"); if (!card) return;
+  card.hidden = !a; if (!a) return;
+  $("penAgName").textContent = penAgrName() ? "· " + penAgrName() : "";
+  const list = penAgEdit || a.penalties || []; const ed = !!penAgEdit; const orig = a.penalties || [];
+  const pt = [L("تعديل", "Modify"), L("استرجاع", "Refund"), L("عدم حضور", "No-show")];
+  const cell = (gi, dir, k, v) => { const o = orig[gi] && orig[gi][dir] ? orig[gi][dir][k] : null;
+    return ed ? `<td><input data-pag="${gi}|${dir}|${k}" value="${v ?? ""}" inputmode="decimal"${o !== null && Number(o) !== Number(v) ? ' class="chg"' : ""}></td>` : `<td class="num">${v ?? "–"}</td>`; };
+  $("penAgT").innerHTML = `<colgroup><col style="width:32%"><col><col><col><col><col><col>${ed ? "<col style='width:32px'>" : ""}</colgroup><thead><tr><th rowspan="2">${L("المحطات", "Stations")}</th><th colspan="3">${L("المغادرة", "Outbound")}</th><th colspan="3">${L("القدوم", "Inbound")}</th>${ed ? "<th rowspan='2'></th>" : ""}</tr><tr>${[...pt, ...pt].map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>` +
+    list.map((g, gi) => { const dom = g.group === "Domestic";
+      return `<tr class="${g._new ? "new" : ""}"><td class="rt">${ed && !dom ? `<input class="st" data-pags="${gi}" value="${esc((g.stations || []).join(", "))}" placeholder="EBB, JUB" dir="ltr">` : dom ? `<span style="font-family:var(--font-body)">${L("الداخلي", "Domestic")}</span>` : `<bdi dir="ltr">${esc((g.stations || []).join(", "))}</bdi>`}</td>
+        ${[0, 1, 2].map((k) => cell(gi, "out", k, g.out[k])).join("")}${[0, 1, 2].map((k) => cell(gi, "in", k, g.in[k])).join("")}${ed ? `<td>${dom ? "" : `<button class="del" data-pagdel="${gi}" title="${L("حذف المجموعة", "Delete group")}">✕</button>`}</td>` : ""}</tr>`; }).join("") + "</tbody>";
+  // routes shown in the penalties list whose station is not in this table yet
+  const miss = {}; if (!ed) penAllLegs().forEach((r) => { if (penAgrUSD(r) || !penDir(r)) return; const [o, d] = r.split("-"); const st = penDir(r) === "out" ? d : o;
+    const dom = PEN_HOME.includes(o) && PEN_HOME.includes(d); const k = dom ? "Domestic" : st; (miss[k] = miss[k] || []).push(r); });
+  const mk = Object.keys(miss);
+  $("penAgWarn").hidden = !mk.length;
+  if (mk.length) $("penAgWarn").innerHTML = `<div class="pen-hint-h">⚠ ${L(`${mk.length === 1 ? "محطة غير مضافة" : `${mk.length} محطات غير مضافة`} إلى جدول الاتفاقية`, `${mk.length} station(s) not in the agreement table`)} <span class="itip" tabindex="0" data-tip="${L("هذه الروتات ظاهرة في التصدير، لكن محطاتها غير موجودة في الجدول أعلاه، فلن تُقترح لها غرامات الاتفاقية. أضِفها إلى مجموعة موجودة أو أنشئ لها مجموعة جديدة.", "These routes are shown in the export, but their stations are not in the table above, so no agreement penalties are suggested for them.")}">!</span></div>
+    <div class="pen-miss">${mk.map((k) => `<span class="pen-miss-i"><b dir="ltr">${k === "Domestic" ? L("الداخلي", "Domestic") : k}</b> <small dir="ltr">${miss[k].join(", ")}</small></span>`).join("")}</div>
+    ${penAgCanEdit() ? `<button class="btn ghost sm" id="penAgAddMiss" type="button" style="margin-top:8px">+ ${L(`أضِف ${mk.filter((k) => k !== "Domestic").join(", ")} كمجموعة جديدة`, `Add ${mk.filter((k) => k !== "Domestic").join(", ")} as a new group`)}</button>` : ""}`;
+  penAgMissing = mk.filter((k) => k !== "Domestic");
+  $("penAgBtns").innerHTML = !penAgCanEdit() ? "" : ed ? `<button class="btn ghost" id="penAgNew" type="button">+ ${L("مجموعة جديدة", "New group")}</button><button class="btn ghost" id="penAgNo" type="button">${L("إلغاء", "Cancel")}</button><button class="btn" id="penAgSave" type="button">${L("حفظ", "Save")}</button>`
+    : `<button class="btn ghost" id="penAgEd" type="button">✏️ ${L("تعديل", "Edit")}</button>`;
+}
+$("penAgCard").addEventListener("input", (e) => {
+  if (!penAgEdit) return; const t = e.target;
+  if (t.dataset.pag) { const [gi, dir, k] = t.dataset.pag.split("|"); const v = t.value.trim(); penAgEdit[gi][dir][k] = v === "" ? null : Number(v); }
+  else if (t.dataset.pags) { penAgEdit[t.dataset.pags].stations = t.value.toUpperCase().split(/[\s,،]+/).filter(Boolean); }
+});
+$("penAgCard").addEventListener("click", async (e) => {
+  if (e.target.closest("#penAgEd")) { penAgEdit = clone(state.agreement.penalties || []); renderPenAg(); return; }
+  if (e.target.closest("#penAgNo")) { penAgEdit = null; showMsgs("penAgMsgs", []); renderPenAg(); return; }
+  if (e.target.closest("#penAgAddMiss")) { penAgEdit = clone(state.agreement.penalties || []); penAgEdit.push({ group: "", stations: [...penAgMissing], out: [null, null, null], in: [null, null, null], _new: true }); renderPenAg();
+    const ins = $("penAgT").querySelectorAll("tr.new input[data-pag]"); if (ins.length) ins[0].focus(); return; }
+  if (e.target.closest("#penAgNew")) { penAgEdit.push({ group: "", stations: [], out: [null, null, null], in: [null, null, null], _new: true }); renderPenAg(); const ins = $("penAgT").querySelectorAll("input.st"); if (ins.length) ins[ins.length - 1].focus(); return; }
+  const d = e.target.closest("[data-pagdel]"); if (d) { if (!d.classList.contains("armed")) { d.classList.add("armed"); d.textContent = L("حذف؟", "Sure?"); return; } penAgEdit.splice(Number(d.dataset.pagdel), 1); renderPenAg(); return; }
+  if (e.target.closest("#penAgSave")) {
+    const bad = []; const seen = {};
+    penAgEdit.forEach((g, i) => {
+      if (g.group !== "Domestic") { if (!g.stations.length) bad.push(L(`المجموعة ${i + 1}: أدخل محطة واحدة على الأقل.`, `Group ${i + 1}: add at least one station.`));
+        g.stations.forEach((s) => { if (!/^[A-Z]{3}$/.test(s)) bad.push(L(`«${s}» ليس رمز مطار صحيحًا (ثلاثة أحرف).`, `“${s}” is not a 3-letter airport code.`)); if (seen[s]) bad.push(L(`المحطة ${s} مكرّرة في أكثر من مجموعة.`, `${s} is in more than one group.`)); seen[s] = 1; });
+        g.group = g.stations.join(", "); }
+      if ([...g.out, ...g.in].some((v) => v === null || !(v >= 0))) bad.push(L(`المجموعة ${g.group || i + 1}: أكمل كل القيم (أرقام صفر أو أكثر).`, `Group ${g.group || i + 1}: fill every value (zero or more).`));
+    });
+    if (bad.length) { showMsgs("penAgMsgs", [...new Set(bad)].map((t) => ({ kind: "bad", text: t }))); return; }
+    const next = { ...clone(state.agreement), penalties: penAgEdit.map(({ _new, ...g }) => g) };
+    if (state.saved.agreement === undefined) state.saved.agreement = clone(state.agreement);
+    try { await persistDoc("agreement", next); state.agreement = next; penAgEdit = null; showMsgs("penAgMsgs", [{ kind: "good", text: L("حُفظت غرامات الاتفاقية، وتظهر في سجل التعديلات.", "Agreement penalties saved; the change is in the change log.") }]); renderPen(); try { renderAgr(); } catch (er) {} }
+    catch (er) { showMsgs("penAgMsgs", [{ kind: "bad", text: L("تعذّر الحفظ: ", "Not saved: ") + (er.code || er.message || er) }]); }
+  }
+});
+
 // events
 $("penStn").addEventListener("click", (e) => { const b = e.target.closest("[data-pstn]"); if (b) { state.pen.stn = b.dataset.pstn; penSaveDraft(); renderPen(); } });
 $("penSearch").addEventListener("input", () => { state.pen.search = $("penSearch").value; renderPen(); });
@@ -3862,14 +3978,38 @@ $("penAll").addEventListener("click", () => { const p = state.pen; const vis = p
 $("penLegs").addEventListener("click", (e) => { const b = e.target.closest("[data-pleg]"); if (!b) return; const r = b.dataset.pleg; const p = state.pen;
   p.legs = p.legs.includes(r) ? p.legs.filter((x) => x !== r) : [...p.legs, r]; renderPen(); });
 $("penClearSel").addEventListener("click", () => { state.pen.legs = []; renderPen(); });
-$("penCls").addEventListener("click", (e) => { const b = e.target.closest("[data-pcls]"); if (!b) return; const p = state.pen; const c = b.dataset.pcls;
-  p.classes = p.classes.includes(c) ? p.classes.filter((x) => x !== c) : PEN_CLASSES.filter((x) => p.classes.includes(x) || x === c); penSaveDraft(); renderPen(); });
-$("penCur").addEventListener("click", (e) => { const b = e.target.closest("[data-pcur]"); if (!b) return; const p = state.pen; p.cur = b.dataset.pcur;
+$("penCls").addEventListener("click", (e) => {
+  const p = state.pen;
+  const del = e.target.closest("[data-pclsdel]"); if (del) { e.stopPropagation(); const c = del.dataset.pclsdel;
+    if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = L("حذف؟", "Remove?"); setTimeout(() => renderPen(), 2500); return; }
+    p.set.extraClasses = penExtra().filter((x) => x.c !== c); p.classes = p.classes.filter((x) => x !== c); penSaveSettings(); penSaveDraft(); renderPen(); return; }
+  if (e.target.closest("#penClsAdd")) { p.addCls = true; renderPen(); setTimeout(() => $("penClsIn") && $("penClsIn").focus(), 30); return; }
+  if (e.target.closest("#penClsNo")) { p.addCls = false; renderPen(); return; }
+  if (e.target.closest("#penClsOk")) { penAddClass(); return; }
+  const b = e.target.closest("[data-pcls]"); if (!b) return; const c = b.dataset.pcls;
+  p.classes = p.classes.includes(c) ? p.classes.filter((x) => x !== c) : penClasses().filter((x) => p.classes.includes(x) || x === c); penSaveDraft(); renderPen(); });
+$("penCls").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "penClsIn") { e.preventDefault(); penAddClass(); } });
+function penAddClass() {
+  const p = state.pen; const raw = ($("penClsIn").value || "").trim(); if (!raw) return;
+  // a full Zenith fare name, or just a class code: then take the first fare name that starts with "<code>-"
+  let fare = PEN_REF.fare.find((f) => f[0] === raw); if (!fare) fare = PEN_REF.fare.find((f) => f[0].toUpperCase().startsWith(raw.toUpperCase() + "-"));
+  if (!fare) { showMsgs("penMsgs", [{ kind: "bad", text: L(`لم يُعثر على «${raw}» في قائمة Zenith. اختر من الاقتراحات التي تظهر أثناء الكتابة.`, `“${raw}” is not in the Zenith fare list. Pick one from the suggestions.`) }]); return; }
+  const c = penClassOf(fare[0]).toUpperCase();
+  if (penClasses().includes(c)) { showMsgs("penMsgs", [{ text: L(`الكلاس ${c} موجود مسبقًا.`, `Class ${c} is already there.`) }]); p.addCls = false; renderPen(); return; }
+  p.set.extraClasses = [...penExtra(), { c, fare: fare[0] }]; p.classes = [...p.classes, c]; p.addCls = false;
+  penSaveSettings(); penSaveDraft(); renderPen();
+  showMsgs("penMsgs", [{ kind: "good", text: L(`أُضيف الكلاس ${c} (${fare[0]})، وسيظهر لجميع المستخدمين.`, `Class ${c} (${fare[0]}) added for everyone.`) }]);
+}
+$("penCur").addEventListener("click", (e) => { const b = e.target.closest("[data-pcur]"); if (!b) return; const p = state.pen; const c = b.dataset.pcur; const before = penInCur();
+  if (e.ctrlKey || e.metaKey || e.shiftKey || penCurs().length > 1) { const cs = penCurs(); p.curs = cs.includes(c) ? (cs.length > 1 ? cs.filter((x) => x !== c) : cs) : PEN_CURS.filter((x) => cs.includes(x) || x === c); }
+  else p.curs = [c];
+  p.cur = penInCur(); if (p.cur === before) { penSaveDraft(); renderPen(); return; }
   // values typed for another currency must not be reused silently: refill from the agreement, or clear
   if (p.filledAgr) { const ag = p.legs.map((r) => penAgr(r, p.cur)).find(Boolean); if (ag) Object.assign(p.v, { bm: String(ag[0]), br: String(ag[1]), am: String(ag[0]), ar: String(ag[1]), nm: String(ag[2]), nr: String(ag[2]) }); else p.v = { bm: "", br: "", am: "", ar: "", nm: "", nr: "" }; }
   else if (Object.values(p.v).some((x) => x !== "")) { p.v = { bm: "", br: "", am: "", ar: "", nm: "", nr: "" }; showMsgs("penMsgs", [{ text: L("فضّيت الخانات لأنك غيّرت العملة.", "Cleared the fields because the currency changed.") }]); }
   penSaveDraft(); renderPen(); });
-["bm", "br", "am", "ar", "nm", "nr"].forEach((k) => $("pen_" + k).addEventListener("input", (e) => { state.pen.v[k] = e.target.value.trim(); state.pen.filledAgr = false; }));
+["bm", "br", "am", "ar", "nm", "nr"].forEach((k) => $("pen_" + k).addEventListener("input", (e) => { state.pen.v[k] = e.target.value.trim(); state.pen.filledAgr = false; if (penCurs().length > 1) { clearTimeout(penMtT); penMtT = setTimeout(renderPen, 250); } }));
+let penMtT = null;
 $("penNs").addEventListener("change", (e) => { state.pen.ns = e.target.checked; penSaveDraft(); renderPen(); });
 let penSetTimer = null;
 const penSetChanged = () => { clearTimeout(penSetTimer); penSetTimer = setTimeout(() => { penSaveSettings(); renderPen(); }, 700); };
@@ -3878,13 +4018,15 @@ $("penSdgIn").addEventListener("input", (e) => { const v = Number(e.target.value
 $("penRateList").addEventListener("input", (e) => { const c = e.target.dataset.prate; if (!c) return; const v = Number(e.target.value); if (!(v > 0)) return;
   state.pen.set.rates = { ...(state.pen.set.rates || {}), [c]: [v, penRate(c)[1]] }; clearTimeout(penSetTimer); penSetTimer = setTimeout(() => { penSaveSettings(); renderPenBatch(); }, 700); });
 document.addEventListener("click", (e) => {
-  if (e.target.closest("#penFill")) { const p = state.pen; const ag = p.legs.map((r) => penAgr(r, p.cur)).find(Boolean); if (!ag) return;
+  if (e.target.closest("#penFill")) { const p = state.pen; const ag = p.legs.map((r) => penAgr(r, penInCur())).find(Boolean); if (!ag) return;
     Object.assign(p.v, { bm: String(ag[0]), br: String(ag[1]), am: String(ag[0]), ar: String(ag[1]), nm: String(ag[2]), nr: String(ag[2]) }); p.filledAgr = true; renderPen(); }
   if (e.target.closest("#penAddAgr")) { const p = state.pen;
     if (!p.classes.length) { showMsgs("penMsgs", [{ kind: "bad", text: L("اختار كلاس واحد على الأقل.", "Pick at least one class.") }]); return; }
     const vals = {}; const legs = [];
-    p.legs.forEach((r) => { const v = penAgr(r, p.cur); if (!v) return; legs.push(r); vals[r] = { bm: v[0], br: v[1], am: v[0], ar: v[1], nm: v[2], nr: v[2] }; });
-    penAddRule({ legs, classes: [...p.classes], cur: p.cur, ns: p.ns, vals, agr: true });
+    for (const c of penCurs()) { const vals = {}; legs.length = 0;
+      p.legs.forEach((r) => { const v = penAgr(r, c); if (!v) return; legs.push(r); vals[r] = { bm: v[0], br: v[1], am: v[0], ar: v[1], nm: v[2], nr: v[2] }; });
+      state.pen.batch.push({ legs: [...legs], classes: [...p.classes], cur: c, ns: p.ns, vals, agr: true }); }
+    penSaveDraft(); renderPen();
     showMsgs("penMsgs", [{ kind: "good", text: L(`اتضاف ${legs.length} روت بقيم الاتفاقية.`, `Added ${legs.length} routes with agreement values.`) }]); }
   const rm = e.target.closest("[data-prm]"); if (rm) { state.pen.batch.splice(Number(rm.dataset.prm), 1); penSaveDraft(); renderPen(); }
   if (e.target.closest("#penFixAll")) { const list = penCheck(); const byRule = new Map();
@@ -3898,8 +4040,13 @@ $("penAdd").addEventListener("click", () => { const p = state.pen; const v = pen
   if (!p.classes.length) msgs.push(L("اختار كلاس واحد على الأقل.", "Pick at least one class."));
   const need = ["bm", "br", "am", "ar", ...(p.ns ? ["nm", "nr"] : [])]; if (need.some((k) => v[k] === null || !(v[k] >= 0))) msgs.push(L("اكتب كل الغرامات (أرقام صفر أو أكتر).", "Fill in every penalty (numbers, zero or more)."));
   if (msgs.length) { showMsgs("penMsgs", msgs.map((t) => ({ kind: "bad", text: t }))); return; }
-  penAddRule({ legs: [...p.legs], classes: [...p.classes], cur: p.cur, ns: p.ns, vals: { "*": v } });
-  showMsgs("penMsgs", [{ kind: "good", text: L(`اتضاف ${p.legs.length} روت للملف.`, `Added ${p.legs.length} routes to the file.`) }]); });
+  const curs = penCurs();
+  if (curs.length === 1) penAddRule({ legs: [...p.legs], classes: [...p.classes], cur: curs[0], ns: p.ns, vals: { "*": v } });
+  else { for (const c of curs) { const vals = {}; p.legs.forEach((r) => { const d = penDir(r); const o = {}; for (const k of Object.keys(v)) o[k] = c === "USD" ? v[k] : penConv(v[k], c, d); vals[r] = o; });
+    state.pen.batch.push({ legs: [...p.legs], classes: [...p.classes], cur: c, ns: p.ns, vals }); } penSaveDraft(); renderPen(); }
+  const nr = p.legs.filter((r) => !penRefLegs().has(r));
+  showMsgs("penMsgs", [{ kind: "good", text: L(`أُضيف ${p.legs.length} روت إلى الملف${curs.length > 1 ? ` بـ ${curs.length === 2 ? "عملتين" : curs.length + " عملات"}` : ""}.`, `Added ${p.legs.length} routes to the file${curs.length > 1 ? ` in ${curs.length} currencies` : ""}.`) },
+    ...(nr.length ? [{ kind: "bad", text: L(`⚠ الروتات التالية غير موجودة في قائمة Zenith وقد تُرفض: ${nr.join("، ")}`, `⚠ Not in the Zenith list, Zenith may reject them: ${nr.join(", ")}`) }] : [])]); });
 $("penClear").addEventListener("click", () => { if (!state.pen.batch.length) return; if (!$("penClear").classList.contains("armed")) { $("penClear").classList.add("armed"); $("penClear").textContent = L("متأكد؟ اضغط تاني", "Sure? Click again"); return; }
   $("penClear").classList.remove("armed"); state.pen.batch = []; penSaveDraft(); renderPen(); $("penClear").textContent = L("امسح الملف", "Clear file"); });
 $("penSkip").addEventListener("click", () => { state.pen.skipSame = !state.pen.skipSame; renderPenBatch(); });
