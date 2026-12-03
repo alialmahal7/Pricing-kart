@@ -623,7 +623,7 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
 /* users panel */
 #fbUsers { position: fixed; inset: 0; z-index: 150; background: rgba(11,27,51,.55); display: grid; place-items: center; padding: 16px; }
 #fbUsers[hidden] { display: none; }
-.fu-box { width: min(1120px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.35); font-family: var(--font-body); color: #0b1b33; }
+.fu-box { width: min(1240px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.35); font-family: var(--font-body); color: #0b1b33; }
 .fu-head { display: flex; align-items: center; gap: 12px; padding: 18px 24px; background: linear-gradient(160deg, #1e3a5f, #14304a); color: #fff; border-bottom: 4px solid #c9a24a; position: sticky; top: 0; z-index: 2; }
 .fu-head h2 { margin: 0; font: 800 22px Changa, var(--font-body); flex: 1; } .fu-head p { margin: 2px 0 0; font-size: 12.5px; color: #c8d3e3; }
 .fu-head button { border: 1px solid rgba(255,255,255,.35); background: none; color: #fff; border-radius: 8px; height: 36px; padding: 0 14px; cursor: pointer; font: 700 14px var(--font-body); }
@@ -663,6 +663,16 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
 .fu-ck i { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #cbd5e1; background: #fff; display: grid; place-items: center; transition: .12s; }
 .fu-ck input:checked + i { background: #1f8a4c; border-color: #1f8a4c; } .fu-ck input:checked + i::after { content: "✓"; color: #fff; font: 800 13px sans-serif; }
 .fu-ck input:disabled + i { opacity: .5; } .fu-ck:has(input:disabled) { cursor: default; }
+#fbOnline { display: inline-flex; align-items: center; margin-inline-end: 2px; } #fbOnline[hidden] { display: none; }
+.fo-av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #1f8a4c; color: #fff; font: 800 13px Changa, var(--font-body); border: 2px solid #fff; margin-inline-start: -8px; position: relative; cursor: default; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.fo-av:first-child { margin-inline-start: 0; } .fo-av::after { content: ""; position: absolute; bottom: -1px; inset-inline-end: -1px; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
+.fo-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; margin-inline-end: 5px; vertical-align: middle; } .fo-dot.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+.fu-st { display: block; font-size: 11.5px; color: #6b7280; margin-top: 2px; white-space: nowrap; }
+.fu-stl { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 2px; max-width: 200px; } .fu-st { margin: 0; }
+.fu-hist { border: 0; background: none; padding: 0; color: #2f6fb5; font: 600 11.5px var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; } .fu-hist.on { color: #8a6a1f; }
+.fu-hrow td { background: #fbfaf6 !important; text-align: start !important; padding: 0 !important; }
+.fu-hbox { padding: 12px 16px; display: grid; gap: 8px; font-size: 13px; } .fu-hnow { color: #15803d; font-weight: 600; }
+.fu-hlist { display: flex; flex-wrap: wrap; gap: 6px; } .fu-hlist span { background: #fff; border: 1px solid #e5e9f0; border-radius: 8px; padding: 4px 10px; } .fu-hlist small { color: #6b7280; margin-inline-start: 4px; }
 #fbBar #fbUsersBtn { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
 @media (max-width: 860px) { .fu-add { grid-template-columns: 1fr 1fr; } .fu-swg { grid-template-columns: 1fr 1fr; } .fu-cards { grid-template-columns: 1fr; } .fu-split { grid-template-columns: 1fr; } .fu-tbl-wrap { overflow-x: auto; } }
 </style>

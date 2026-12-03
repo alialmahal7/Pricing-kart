@@ -3,7 +3,7 @@
 // and claude.use("downloads") -> save({filename, data}).
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, get, set, remove, onValue, onDisconnect, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -118,11 +118,13 @@ else {
   const permBoxes = (p, dis) => PERMS.map(([k, l]) => `<label class="uk"><input type="checkbox" data-k="${k}" ${p[k] ? "checked" : ""} ${dis ? "disabled" : ""}>${l}</label>`).join("");
   const presetSel = (v, dis) => `<select class="u-pre" ${dis ? "disabled" : ""}>${Object.entries(PRESETS).map(([k, [l]]) => `<option value="${k}" ${v === k ? "selected" : ""}>${l}</option>`).join("")}<option value="custom" ${v === "custom" ? "selected" : ""}>صلاحيات خاصة</option></select>`;
   const uMsg = (t, k) => { $("fuMsg").textContent = t || ""; $("fuMsg").className = "fb-msg " + (k || ""); };
-  async function loadUsers() {
-    $("fuList").innerHTML = '<p class="muted">بيحمّل…</p>';
+  let fuHist = null; let fuLogins = {};
+  const sortedUsers = () => Object.entries(users).sort((a, b) => (a[1].role === "owner" ? 0 : 1) - (b[1].role === "owner" ? 0 : 1) || String(a[1].name).localeCompare(String(b[1].name)));
+  async function loadUsers(quiet) {
+    if (!quiet) $("fuList").innerHTML = '<p class="muted">بيحمّل…</p>';
+    try { fuLogins = (await get(ref(rtdb, "logins"))).val() || {}; } catch (e) { fuLogins = {}; }
     try { users = (await get(ref(rtdb, "users"))).val() || {}; } catch (e) { $("fuList").innerHTML = '<p class="fb-msg bad">ما قدرت أقرا المستخدمين. اتأكد إنك نزّلت الـ Rules الجديدة.</p>'; return; }
-    const rows = Object.entries(users).sort((a, b) => (a[1].role === "owner" ? 0 : 1) - (b[1].role === "owner" ? 0 : 1) || String(a[1].name).localeCompare(String(b[1].name)));
-    renderUsers(rows);
+    renderUsers(sortedUsers());
   }
   const ini = (n) => esc(String(n || "?").trim().charAt(0).toUpperCase());
   const PRE_CLS = { owner: "own", editor: "edt", viewer: "vw", custom: "cus" };
@@ -139,10 +141,21 @@ else {
     {
       $("fuList").innerHTML = `<table class="fu-tbl"><thead><tr><th class="l">المستخدم</th><th class="l">الصلاحية</th>${PERMS.map(([, l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>` +
         rows.map(([uid, u]) => { const b = userBits(uid, u);
-          return `<tr class="fu-row" data-uid="${uid}"><td class="l"><div class="fu-who"><span class="fu-av ${PRE_CLS[b.pre]}">${ini(u.name)}</span><div>${b.name}${b.self ? '<span class="fu-me">أنت</span>' : ""}<small dir="ltr">${esc(b.shown)}</small></div></div></td>
-            <td class="l">${presetSel(b.pre, b.lock)}</td>${PERMS.map(([k]) => `<td class="fu-perms"><label class="fu-ck"><input type="checkbox" data-k="${k}" ${b.p[k] ? "checked" : ""} ${b.dis ? "disabled" : ""}><i></i></label></td>`).join("")}<td><div class="fu-act">${b.acts}</div></td></tr>`; }).join("") + "</tbody></table>";
+          return `<tr class="fu-row" data-uid="${uid}"><td class="l"><div class="fu-who"><span class="fu-av ${PRE_CLS[b.pre]}">${ini(u.name)}</span><div>${b.name}${b.self ? '<span class="fu-me">أنت</span>' : ""}<small dir="ltr">${esc(b.shown)}</small><span class="fu-stl"><span class="fu-st" data-st="${uid}">${statusHtml(uid)}</span><button class="fu-hist${fuHist === uid ? " on" : ""}" type="button">${fuHist === uid ? "إخفاء السجل" : "سجل الدخول"}</button></span></div></div></td>
+            <td class="l">${presetSel(b.pre, b.lock)}</td>${PERMS.map(([k]) => `<td class="fu-perms"><label class="fu-ck"><input type="checkbox" data-k="${k}" ${b.p[k] ? "checked" : ""} ${b.dis ? "disabled" : ""}><i></i></label></td>`).join("")}<td><div class="fu-act">${b.acts}</div></td></tr>${fuHist === uid ? histRow(uid, u) : ""}`; }).join("") + "</tbody></table>";
     }
   }
+  function statusHtml(uid) {
+    if (isOnline(uid)) return `<i class="fo-dot on"></i>متصل الآن`;
+    const p = presence[uid]; const last = (p && p.last) || ((fuLogins[uid] || [])[0] || {}).t;
+    return last ? `<i class="fo-dot"></i>آخر ظهور: ${agoAr(last)}` : `<i class="fo-dot"></i>لم يدخل بعد`;
+  }
+  function histRow(uid, u) {
+    const list = fuLogins[uid] || []; const conns = Object.values((presence[uid] || {}).conns || {});
+    return `<tr class="fu-hrow"><td colspan="${PERMS.length + 3}"><div class="fu-hbox"><b>سجل دخول ${esc(u.name || "")}</b>${conns.length ? `<span class="fu-hnow"><i class="fo-dot on"></i>مفتوح الآن على: ${esc([...new Set(conns.map((c) => c.dev))].join("، "))}</span>` : ""}
+      ${list.length ? `<div class="fu-hlist">${list.map((x) => `<span><b>${agoAr(x.t)}</b> <small>${esc(x.dev || "")}</small></span>`).join("")}</div>` : `<p class="muted">لا يوجد دخول مسجّل بعد.</p>`}</div></td></tr>`;
+  }
+  const updateStatuses = () => document.querySelectorAll(".fu-st[data-st]").forEach((el) => { el.innerHTML = statusHtml(el.dataset.st); });
   const rowPerm = (row) => { const o = {}; row.querySelectorAll(".fu-perms input").forEach((c) => { if (c.checked) o[c.dataset.k] = true; }); return o; };
   const applyPreset = (row, k) => { if (!PRESETS[k]) return; const want = PRESETS[k][1]; row.querySelectorAll(".fu-perms input").forEach((c) => { c.checked = want.includes(c.dataset.k); c.disabled = k === "owner"; }); };
   $("fbUsersBtn").addEventListener("click", () => { $("fbUsers").hidden = false; uMsg(""); loadUsers(); });
@@ -156,6 +169,8 @@ else {
   });
   $("fbUsers").addEventListener("input", (e) => { if (!e.target.classList.contains("fu-name")) return; const sv = e.target.closest(".fu-row").querySelector(".fu-save"); if (sv) sv.disabled = false; });
   $("fuList").addEventListener("click", async (e) => {
+    const h = e.target.closest(".fu-hist"); if (h) { const uid = h.closest(".fu-row").dataset.uid; fuHist = fuHist === uid ? null : uid;
+      try { fuLogins = (await get(ref(rtdb, "logins"))).val() || {}; } catch (er) {} renderUsers(sortedUsers()); return; }
     const row = e.target.closest(".fu-row"); if (!row) return; const uid = row.dataset.uid; const u = users[uid];
     if (e.target.closest(".fu-save")) {
       const pre = row.querySelector(".u-pre").value; const nm = (row.querySelector(".fu-name") || {}).value; const next = { ...u, name: (nm || "").trim() || u.name, role: pre === "owner" ? "owner" : pre, perm: pre === "owner" ? null : rowPerm(row) };
@@ -189,6 +204,42 @@ else {
     } finally { $("fuAdd").disabled = false; }
   });
 
+  // ---------- who is online, and each person's sign-in history ----------
+  let presence = {}; let presStarted = false;
+  const devOf = () => { const ua = navigator.userAgent; const mob = /Mobi|Android|iPhone|iPad/i.test(ua);
+    const os = /Windows/i.test(ua) ? "Windows" : /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iPhone" : /Mac/i.test(ua) ? "Mac" : "Linux";
+    const br = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Browser";
+    return { mob, txt: `${mob ? "📱" : "💻"} ${os} · ${br}` }; };
+  const agoAr = (t) => { if (!t) return "—"; const m = Math.round((Date.now() - t) / 60000); const d = new Date(t);
+    const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); const today = new Date(); const yd = new Date(Date.now() - 864e5);
+    if (m < 1) return "الآن"; if (m < 60) return `قبل ${m} دقيقة`;
+    if (d.toDateString() === today.toDateString()) return `اليوم ${hm}`; if (d.toDateString() === yd.toDateString()) return `أمس ${hm}`;
+    return `<bdi dir="ltr">${d.toLocaleDateString("en-GB")} ${hm}</bdi>`; };
+  const isOnline = (uid) => { const p = presence[uid]; return !!(p && p.conns && Object.keys(p.conns).length); };
+  async function startPresence(user) {
+    if (presStarted) return; presStarted = true; const dev = devOf();
+    // one sign-in line per page open (kept to the last 30)
+    try { const lr = ref(rtdb, "logins/" + user.uid); const old = (await get(lr)).val(); const list = Array.isArray(old) ? old : [];
+      await set(lr, [{ t: Date.now(), dev: dev.txt }, ...list].slice(0, 30)); } catch (e) { console.warn("login log", e); }
+    const mine = ref(rtdb, "presence/" + user.uid);
+    onValue(ref(rtdb, ".info/connected"), async (snap) => {
+      if (snap.val() !== true) return;
+      try { const c = push(ref(rtdb, "presence/" + user.uid + "/conns"));
+        await onDisconnect(c).remove(); await onDisconnect(ref(rtdb, "presence/" + user.uid + "/last")).set(serverTimestamp());
+        await set(c, { t: serverTimestamp(), dev: dev.txt }); await set(ref(rtdb, "presence/" + user.uid + "/name"), me); } catch (e) { console.warn("presence", e); }
+    });
+    onValue(ref(rtdb, "presence"), (snap) => { presence = snap.val() || {}; renderOnline(); updateStatuses(); }, () => {});
+  }
+  function renderOnline() {
+    let box = $("fbOnline");
+    if (!box) { const anchor = document.getElementById("ntBtn") || document.getElementById("bellBtn"); if (!anchor) return;
+      box = document.createElement("div"); box.id = "fbOnline"; anchor.parentElement.insertBefore(box, anchor); }
+    const others = Object.entries(presence).filter(([uid]) => uid !== myUid && isOnline(uid));
+    box.innerHTML = others.map(([uid, p]) => { const n = String(p.name || "?"); const devs = Object.values(p.conns || {}).map((c) => c.dev).filter(Boolean);
+      return `<span class="fo-av" title="${esc(n)} · متصل الآن${devs.length ? "\n" + esc([...new Set(devs)].join("\n")) : ""}">${esc(n.trim().charAt(0).toUpperCase())}</span>`; }).join("");
+    box.hidden = !others.length;
+  }
+
   let started = false;
   onAuthStateChanged(auth, async (user) => {
     if (!user) { showLogin(""); return; }
@@ -216,5 +267,6 @@ else {
       $("fbNews").innerHTML = `<b>${news.length}</b> تعديل جديد من ${who} من آخر مرة فتحت فيها. <a href="#log">افتح سجل التعديلات</a>`; $("fbNews").hidden = false; }
     const markSeen = () => { if (location.hash === "#log") { localStorage.setItem(key, String(Date.now())); $("fbNews").hidden = true; } };
     window.addEventListener("hashchange", markSeen); markSeen();
+    startPresence(user);
   });
 }
