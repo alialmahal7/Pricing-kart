@@ -487,6 +487,16 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .nt-read { border: 1px solid currentColor; background: transparent; color: var(--muted); border-radius: 7px; height: 28px; padding: 0 10px; font: 600 12px var(--font-body); cursor: pointer; white-space: nowrap; } .nt-read:hover { color: var(--ink); background: rgba(255,255,255,.7); }
 #notesBar { gap: 6px !important; }
 .nt-card.flash { animation: lgflash 1.4s ease 2; }
+#shBox { position: fixed; inset: 0; z-index: 150; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #shBox[hidden] { display: none; }
+.sh-pop { width: min(940px, 100%); max-height: 92vh; overflow: auto; background: var(--surface); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.sh-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.sh-head button { border: 1px solid var(--line); background: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; color: var(--ink); }
+.sh-body { display: grid; grid-template-columns: 1fr 250px; gap: 18px; padding: 18px 20px; }
+.sh-prev { background: #eef1f6; border-radius: 12px; display: grid; place-items: center; padding: 6px; } .sh-prev img { width: 100%; max-width: 520px; display: block; }
+.sh-side { display: grid; gap: 14px; align-content: start; } .sh-lbl { font-weight: 700; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.sh-cls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; } .sh-ck { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font: 700 14px var(--font-num); }
+.sh-sw { font: 500 13px var(--font-body); width: 100%; } .sh-acts { display: grid; gap: 8px; }
+@media (max-width: 760px) { .sh-body { grid-template-columns: 1fr; } }
 tr.lg-sum { cursor: pointer; } tr.lg-sum:hover td { background: color-mix(in srgb, var(--gold) 8%, transparent); }
 tr.lg-sum.open td { background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .lg-car { display: inline-block; color: var(--muted); font-size: 11px; transition: transform .15s; } [dir="rtl"] .lg-car { transform: scaleX(-1); }
@@ -706,6 +716,13 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     <div class="kpis mkpis m-only" id="mKpis" aria-label="ملخص"></div>
   </header>
   <div id="notesBar" hidden></div>
+  <div id="shBox" hidden><div class="sh-pop">
+    <div class="sh-head"><b>📤 مشاركة كصورة · <span id="shTitle" dir="ltr"></span></b><button id="shClose" type="button" aria-label="إغلاق">✕</button></div>
+    <div class="sh-body"><div class="sh-prev"><img id="shImg" alt=""></div>
+      <div class="sh-side"><div id="shOpts"><div class="sh-lbl">الكلاسات</div><div id="shCls" class="sh-cls"></div>
+        <label class="sh-ck sh-sw"><input type="checkbox" id="shSdg" checked> إظهار سعر الجنيه السوداني</label></div>
+        <div class="sh-acts"><button class="btn" id="shCopy" type="button">📋 نسخ الصورة</button><button class="btn ghost" id="shDl" type="button">⬇ تنزيل PNG</button><button class="btn ghost" id="shShare" type="button" hidden>📱 مشاركة</button></div>
+        <div class="fb-msg" id="shMsg"></div></div></div></div></div>
   <div id="ntPanel" hidden><div class="nt-box">
     <div class="nt-head"><h2>💬 الملاحظات</h2><span class="muted">تظهر لجميع المستخدمين</span><button id="ntClose" type="button" aria-label="قفل">✕</button></div>
     <form id="ntForm" class="nt-form" autocomplete="off">
@@ -3594,6 +3611,7 @@ function ctxOpen(route, x, y) {
     <div class="ctx-info">🕘 ${le ? `${L("آخر تعديل", "Last edit")}: <bdi>${le.when}</bdi>${le.by ? ` · <bdi>${esc(le.by)}</bdi>` : ""}${le.what ? `<br><span>${le.what}</span>` : ""}` : L("ما في تعديل في السجل", "No edits in the log")}</div>
     <button data-ctx="rd" role="menuitem"><i>🔎</i>${L("تفاصيل الروت", "Route details")}</button>
     <button data-ctx="nr" role="menuitem"><i>✏️</i>${L("تعديل الروت", "Edit route")}</button>
+    <button data-ctx="share" role="menuitem"><i>📤</i>${L("مشاركة كصورة", "Share as image")}</button>
     ${state.me ? `<button data-ctx="nt" role="menuitem"><i>💬</i>${L("تعليق على الروت", "Comment on route")}${ntRouteNotes(route).length ? ` <span class="muted">(${ntRouteNotes(route).length})</span>` : ""}</button>` : ""}
     ${n ? `<button data-ctx="add" role="menuitem"><i>＋</i>${L("أضف للتصدير", "Add to export")}</button>` : ""}
     ${(state.data.iata[route] || []).length ? `<button data-ctx="ic" role="menuitem"><i>⧉</i>${L("انسخ الضرايب لروت تاني", "Copy taxes to other routes")}</button>` : ""}
@@ -3629,6 +3647,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "ic") { state.iataLeg = route; location.hash = "iata"; setTimeout(() => { renderIata(); $("icOpen").click(); $("iataCopy").scrollIntoView({ block: "center" }); }, 60); }
   else if (act === "pen") { penOpenFor(route); }
   else if (act === "nt") { notesOpen({ route }); }
+  else if (act === "share") { shOpen(route); }
   else if (act === "hide") {
     try { await setHidden(route, true); setStatus(L(`${route} اتخفى. ترجّعو من مربع «مخفية».`, `${route} hidden. Restore it from the "Hidden" tile.`), "good"); }
     catch (er) { setStatus(L("ما قدرت أخفي الروت: ", "Couldn't hide route: ") + (er.code || er), "bad"); }
@@ -4412,6 +4431,95 @@ setInterval(async () => {
   try { const s = await state.db.doc("pricing/notes").get(); const items = s.exists ? s.data().items || [] : [];
     if (JSON.stringify(items) !== JSON.stringify(state.notes)) { state.notes = items; notesRenderAll(); } } catch (e) {}
 }, 60000);
+
+// ---------- share a route's fares as a picture (for WhatsApp etc.) ----------
+const SH = { route: null, cls: null, sdg: true, canvas: null, blob: null };
+const SH_ENC = (a) => (CITY[a] ? CITY[a][1] : a);
+function shLastEdit(route) {
+  for (const e of state.log || []) if (e.doc === "fares" && (e.ch || []).some((c) => (c.p || [])[1] === route)) return e.t;
+  return null;
+}
+function shData(route) {
+  const rows = ((state.data.fares[route] || {}).rows || []).filter((r) => r.cls && r.USD !== null && r.USD !== undefined && r.USD !== "");
+  const [o, d] = baseLeg(route).split("-"); const out = SD_AIRPORTS.has(o);
+  const flt = (rows.find((r) => r.flt) || {}).flt || ((state.data.flights || {}).map || state.data.flights || {})[baseLeg(route)] || "";
+  return { route: baseLeg(route), o, d, out, flt, rows, t: shLastEdit(route) };
+}
+const shFmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const shRR = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+let shLogo = null;
+async function shDraw() {
+  const D = shData(SH.route); const rows = D.rows.filter((r) => !SH.cls || SH.cls.has(r.cls));
+  if (!shLogo) { const src = (document.querySelector("img.tarco-logo") || {}).src; if (src) { shLogo = new Image(); shLogo.src = src; await shLogo.decode().catch(() => {}); } }
+  await Promise.all(["700 52px Lexend", "500 24px Lexend", "400 24px Lexend"].map((f) => document.fonts.load(f).catch(() => {})));
+  const S = 2, W = 900, P = 30, CW = W - 2 * P, HH = 150, TH = 66, RH = SH.sdg ? 150 : 118, FH = 66;
+  const H = P * 2 + HH + TH + Math.max(rows.length, 1) * RH + FH;
+  const cv = SH.canvas || (SH.canvas = document.createElement("canvas")); cv.width = W * S; cv.height = H * S;
+  const c = cv.getContext("2d"); c.setTransform(S, 0, 0, S, 0, 0); c.textBaseline = "alphabetic";
+  const F = (w, s) => `${w} ${s}px Lexend, "Segoe UI", sans-serif`;
+  c.fillStyle = "#eef1f6"; c.fillRect(0, 0, W, H);
+  c.save(); c.shadowColor = "rgba(20,35,60,.12)"; c.shadowBlur = 24; c.shadowOffsetY = 6; c.fillStyle = "#fff"; shRR(c, P, P, CW, H - 2 * P, 26); c.fill(); c.restore();
+  c.save(); shRR(c, P, P, CW, H - 2 * P, 26); c.clip();
+  // header: green outbound, blue inbound (as on the colleagues' page)
+  c.fillStyle = D.out ? "#4a8a50" : "#3f63a3"; c.fillRect(P, P, CW, HH);
+  c.fillStyle = "#fff"; c.font = F(700, 52); c.textAlign = "left"; c.fillText(D.route, P + 40, P + 78);
+  c.font = F(400, 24); c.globalAlpha = 0.88; c.fillText(`${SH_ENC(D.o)} → ${SH_ENC(D.d)}${D.flt ? ` · Flight ${D.flt}` : ""} · One way`, P + 40, P + 118); c.globalAlpha = 1;
+  if (shLogo && shLogo.naturalWidth) { const lh = 46, lw = lh * shLogo.naturalWidth / shLogo.naturalHeight, bx = P + CW - 40 - lw - 28, by = P + (HH - lh - 20) / 2;
+    c.fillStyle = "#fff"; shRR(c, bx, by, lw + 28, lh + 20, 14); c.fill(); c.drawImage(shLogo, bx + 14, by + 10, lw, lh); }
+  // column titles
+  const y0 = P + HH; c.fillStyle = "#f6f8fb"; c.fillRect(P, y0, CW, TH); c.fillStyle = "#e6eaf0"; c.fillRect(P, y0 + TH - 2, CW, 2);
+  const xC = P + 40 + 60, xF = P + 330, xB = P + CW - 40;
+  c.fillStyle = "#7c8798"; c.font = F(500, 21); c.textAlign = "center"; c.fillText("CLASS", xC, y0 + 42); c.fillText(SH.sdg ? "FARE" : "USD", xF, y0 + 42); c.textAlign = "right"; c.fillText("BAGGAGE", xB, y0 + 42);
+  // rows
+  rows.forEach((r, i) => {
+    const y = y0 + TH + i * RH; if (i) { c.fillStyle = "#eef1f5"; c.fillRect(P, y, CW, 2); }
+    const mid = y + RH / 2;
+    c.textAlign = "center"; c.fillStyle = "#a8432c"; c.font = F(700, 42); c.fillText(r.cls, xC, mid + 15);
+    const amt = shFmt(r.USD); c.font = F(700, 58); const aw = c.measureText(amt).width; c.font = F(500, 34); const dw = c.measureText("$").width + 4;
+    const fy = SH.sdg ? mid + 6 : mid + 20; const sx = xF - (aw + dw) / 2;
+    c.textAlign = "left"; c.fillStyle = "#8b95a5"; c.fillText("$", sx, fy); c.font = F(700, 58); c.fillStyle = "#121826"; c.fillText(amt, sx + dw, fy);
+    if (SH.sdg && r.SDG) { c.textAlign = "center"; c.font = F(400, 24); c.fillStyle = "#a3abb8"; c.fillText(`SDG ${shFmt(r.SDG)}`, xF, fy + 38); }
+    const bag = [r.pc ? `${r.pc} PC` : "", r.kg ? `${r.kg} KG` : ""].filter(Boolean).join(" · ") || "—";
+    c.textAlign = "right"; c.font = F(400, 28); c.fillStyle = "#5c6677"; c.fillText(bag, xB, mid + 10);
+  });
+  if (!rows.length) { c.textAlign = "center"; c.font = F(400, 24); c.fillStyle = "#8b95a5"; c.fillText("No fares selected", W / 2, y0 + TH + RH / 2 + 8); }
+  // footer
+  const fy0 = H - P - FH; c.fillStyle = "#eef1f5"; c.fillRect(P, fy0, CW, 2);
+  const d = D.t ? new Date(D.t) : new Date();
+  const when = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  c.font = F(400, 21); c.fillStyle = "#8b95a5"; c.textAlign = "left"; c.fillText(`${D.t ? "Last updated" : "Issued"}: ${when}`, P + 40, fy0 + 42);
+  c.textAlign = "right"; c.fillText("Tarco Aviation · Fares", xB, fy0 + 42);
+  c.restore();
+  SH.blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+  const img = $("shImg"); if (img) { if (img.dataset.url) URL.revokeObjectURL(img.dataset.url); img.dataset.url = URL.createObjectURL(SH.blob); img.src = img.dataset.url; }
+}
+function shOpen(route) {
+  SH.route = route; const D = shData(route); SH.cls = new Set(D.rows.map((r) => r.cls));
+  $("shTitle").textContent = baseLeg(route);
+  $("shCls").innerHTML = D.rows.map((r) => `<label class="sh-ck"><input type="checkbox" data-shc="${esc(r.cls)}" checked>${esc(r.cls)}</label>`).join("") || `<span class="muted">${L("لا توجد أسعار لهذا الروت.", "No fares for this route.")}</span>`;
+  $("shSdg").checked = SH.sdg; $("shMsg").textContent = ""; $("shBox").hidden = false; $("shShare").hidden = !(navigator.canShare && navigator.share);
+  shDraw();
+}
+$("shBox").addEventListener("click", (e) => { if (e.target.id === "shBox" || e.target.closest("#shClose")) $("shBox").hidden = true; });
+$("shOpts").addEventListener("change", (e) => {
+  if (e.target.dataset.shc) { const k = e.target.dataset.shc; e.target.checked ? SH.cls.add(k) : SH.cls.delete(k); }
+  if (e.target.id === "shSdg") SH.sdg = e.target.checked;
+  shDraw();
+});
+const shName = () => `${baseLeg(SH.route)}-fares.png`;
+const shSay = (t, k) => { $("shMsg").textContent = t; $("shMsg").className = "fb-msg " + (k || ""); };
+$("shCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": SH.blob })]); shSay(L("نُسخت الصورة. الصقها في واتساب بـ Ctrl + V.", "Image copied. Paste it in WhatsApp with Ctrl + V."), "good"); }
+  catch (e) { shSay(L("المتصفح لم يسمح بالنسخ هنا. استخدم التنزيل بدلًا منه.", "The browser blocked copying here. Use Download instead."), "bad"); }
+});
+$("shDl").addEventListener("click", async () => {
+  if (!state.dl) { shSay(L("التنزيل غير متاح هنا.", "Downloads are not available here."), "bad"); return; }
+  try { await state.dl.save({ filename: shName(), data: SH.blob }); shSay(L(`نُزّلت ${shName()}.`, `Downloaded ${shName()}.`), "good"); } catch (e) { if (!e || e.code !== "declined") shSay(L("تعذّر التنزيل.", "Download failed."), "bad"); }
+});
+$("shShare").addEventListener("click", async () => {
+  const f = new File([SH.blob], shName(), { type: "image/png" });
+  try { await navigator.share({ files: [f], title: baseLeg(SH.route) }); } catch (e) { if (e && e.name !== "AbortError") shSay(L("تعذّرت المشاركة.", "Sharing failed."), "bad"); }
+});
 
 // ---------- language (AR / EN) ----------
 // The page is authored in Arabic; in English mode every Arabic text node / placeholder / title / aria-label
