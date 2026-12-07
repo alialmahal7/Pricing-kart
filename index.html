@@ -511,6 +511,28 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .add-ask { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 12px; border: 1px solid #ecd391; border-inline-start: 5px solid var(--gold); background: #fff9e8; }
 :root[data-theme="dark"] .add-ask { background: #33270f; } .add-ask[hidden] { display: none; }
 .aa-q { display: grid; gap: 3px; font-size: 14px; } .aa-q .muted { font-size: 13px; } .aa-b { display: flex; flex-wrap: wrap; gap: 8px; } .aa-danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+#zxBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #zxBox[hidden] { display: none; }
+.zx-pop { width: min(820px, 100%); } .zx-body { padding: 16px 22px 20px; display: grid; gap: 12px; }
+.zx-drop { border: 2px dashed color-mix(in srgb, var(--gold) 55%, var(--line)); border-radius: 14px; padding: 16px; display: grid; gap: 10px; background: color-mix(in srgb, var(--gold) 5%, transparent); }
+.zx-drop.busy { opacity: .6; pointer-events: none; }
+.zx-drop textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px var(--font-num); background: var(--surface); color: var(--ink); direction: ltr; }
+.zx-hint { font-size: 14px; display: flex; align-items: center; gap: 8px; } .zx-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.zx-msg { font-size: 13px; color: var(--muted); } .zx-msg:empty { display: none; } #zxIn[hidden], #zxRes[hidden], #zxImgWrap[hidden] { display: none; }
+.zx-sum { display: flex; flex-wrap: wrap; gap: 8px; } .zx-pill { border-radius: 99px; padding: 4px 12px; font-size: 13px; border: 1px solid var(--line); }
+.zx-pill b { font-family: var(--font-num); margin-inline-start: 4px; } .zx-pill.zero { opacity: .45; }
+.zx-pill.zx-ok { background: var(--good-soft); color: var(--good); } .zx-pill.zx-diff { background: var(--warn-soft); color: var(--warn); }
+.zx-pill.zx-gone { background: var(--bad-soft); color: var(--bad); } .zx-pill.zx-new { background: var(--accent-soft); color: var(--accent); }
+#zxTbl { width: 100%; border-collapse: collapse; font-size: 14px; } #zxTbl th { background: var(--side); color: #fff; font-weight: 600; padding: 9px 10px; text-align: start; }
+#zxTbl th:first-child { border-start-start-radius: 10px; } #zxTbl th:last-child { border-start-end-radius: 10px; }
+#zxTbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; } #zxTbl td:first-child { text-align: center; }
+#zxTbl tr.zx-diff td { background: color-mix(in srgb, var(--warn) 7%, transparent); } #zxTbl tr.zx-gone td { background: color-mix(in srgb, var(--bad) 6%, transparent); }
+#zxTbl tr.zx-new td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.zx-st { font-weight: 600; font-size: 13px; white-space: nowrap; } tr.zx-ok .zx-st { color: var(--good); } tr.zx-diff .zx-st { color: var(--warn); } tr.zx-gone .zx-st { color: var(--bad); } tr.zx-new .zx-st { color: var(--accent); }
+.zx-act { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.2; }
+.zx-ed { display: inline-flex; gap: 4px; } .zx-ed input { width: 70px; height: 30px; border: 1px solid var(--line); border-radius: 7px; text-align: center; font: 600 13px var(--font-num); background: var(--surface); color: var(--ink); }
+.zx-ed select { height: 30px; border: 1px solid var(--line); border-radius: 7px; font: 12px var(--font-num); background: var(--surface); color: var(--ink); }
+.zx-img { max-height: 160px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; } .zx-img img { width: 100%; display: block; }
+.zx-acts { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 #zdBox { position: fixed; inset: 0; z-index: 150; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #zdBox[hidden] { display: none; }
 .zd-pop { width: min(620px, 100%); } .zd-body { padding: 16px 22px 20px; display: grid; gap: 6px; } .zd-body .sh-lbl { margin-top: 8px; }
 .zd-rts { display: flex; flex-wrap: wrap; gap: 6px; } .zd-rt { background: #1e3a5f; color: #fff; border-radius: 7px; padding: 3px 10px; font: 700 13px var(--font-num); }
@@ -740,6 +762,22 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     <div class="kpis mkpis m-only" id="mKpis" aria-label="ملخص"></div>
   </header>
   <div id="notesBar" hidden></div>
+  <div id="zxBox" hidden><div class="sh-pop zx-pop">
+    <div class="sh-head"><b>🔍 مقارنة الضرائب مع Zenith · <bdi dir="ltr" id="zxLeg"></bdi> <span class="itip" tabindex="0" data-tip="تُقارن رموز الضرائب وقيمها في الكرتونة بما هو مسجّل في Zenith. تُحوَّل العملات المختلفة إلى الدولار بأسعار ROE، ولا تُعدّ فروق التقريب الصغيرة اختلافًا. لا تتم مقارنة الإعفاءات (الطفل والرضيع)، ولا يُميَّز لون الضرائب غير المطبّقة في Zenith.">!</span></b><button id="zxClose" type="button" aria-label="إغلاق">✕</button></div>
+    <div class="zx-body">
+      <div id="zxIn"><div class="zx-drop" id="zxDrop">
+        <div class="zx-hint"><b>الصق جدول الضرائب من Zenith هنا</b><span class="itip" tabindex="0" data-tip="الطريقة الأدق: حدّد جدول الضرائب في صفحة Zenith وانسخه (Ctrl+C) ثم الصقه هنا. ويمكن أيضًا لصق صورة الشاشة (Ctrl+V) أو سحبها إلى هذا المربع، فتُقرأ القيم منها.">!</span></div>
+        <textarea id="zxText" placeholder="Ctrl+V — نص الجدول أو صورة الشاشة" spellcheck="false"></textarea>
+        <div class="zx-row"><button class="btn" id="zxGo" type="button">مقارنة</button><button class="btn ghost" id="zxPick" type="button">🖼 اختيار صورة</button><input type="file" id="zxFile" accept="image/*" hidden></div>
+      </div></div>
+      <div class="zx-msg" id="zxMsg"></div>
+      <div id="zxRes" hidden style="display:grid;gap:12px">
+        <div class="zx-sum" id="zxSum"></div>
+        <div style="overflow:auto"><table id="zxTbl"></table></div>
+        <div id="zxImgWrap" hidden><div class="sh-lbl">الصورة المرفقة</div><div class="zx-img"><img id="zxImg" alt=""></div></div>
+        <div class="zx-acts"><button class="btn ghost" id="zxAgain" type="button">↺ مقارنة جديدة</button><span class="zx-row"><button class="btn ghost" id="zxNo" type="button">إغلاق</button><button class="btn gold" id="zxApply" type="button"></button></span></div>
+      </div>
+    </div></div></div>
   <div id="zdBox" hidden><div class="sh-pop zd-pop">
     <div class="sh-head"><b>🗑 مسح كلاس من Zenith <span class="itip" tabindex="0" data-tip="تُضاف إلى ملف التصدير سطور للكلاس المختار بقيم صفرية في السعر وYQ وYR والوزن والقطع، فيُمسح السعر من Zenith عند رفع الملف.">!</span></b><button id="zdClose" type="button" aria-label="إغلاق">✕</button></div>
     <div class="zd-body">
@@ -875,7 +913,7 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
       <div class="row"><input id="iataNewLeg" placeholder="مثلاً KRT-ADD" style="font:14px var(--font-num);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);direction:ltr"><button class="btn ghost" id="iataAddLeg">+ وجهة جديدة</button></div>
     </div>
     <div class="card">
-      <div class="row between"><h2 id="iataLegTitle">الوجهة</h2><div class="row"><button class="btn gold" id="icOpen">انسخ لروتات تانية…</button><button class="btn danger" id="iataDelLeg">امسح الوجهة دي</button></div></div>
+      <div class="row between"><h2 id="iataLegTitle">الوجهة</h2><div class="row"><button class="btn ghost" id="iataZx" type="button">🔍 مقارنة مع Zenith</button><button class="btn gold" id="icOpen">انسخ لروتات تانية…</button><button class="btn danger" id="iataDelLeg">امسح الوجهة دي</button></div></div>
       <div id="iataSuggest"></div>
       <div class="copy-panel" id="iataCopy" hidden>
         <div class="row between"><b id="icTitle"></b><button class="btn ghost" id="icClose" aria-label="قفل" style="padding:3px 10px">✕</button></div>
@@ -1137,7 +1175,7 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
       <div id="nrViaRow" class="row" style="gap:8px;align-items:center" hidden><label class="f" style="grid-auto-flow:column;align-items:center;gap:8px;justify-content:start">كونكشن عن طريق <input id="nrVia" placeholder="JUB" maxlength="3" style="width:80px;font:600 16px var(--font-num);direction:ltr;text-align:center;text-transform:uppercase"></label><span class="muted" style="font-size:12px">اكتب مطار الترانزيت</span></div>
       <div id="nrInfo"></div>
       <div id="nrMain" hidden style="display:grid;gap:14px">
-        <section class="nr-sec"><div class="row between"><h4>1. ضرايب IATA</h4><span class="muted nr-src" id="nrTaxSrc"></span></div><table id="nrTax"></table><button class="btn ghost" id="nrAddTax" style="justify-self:start;padding:5px 12px">+ كود</button>
+        <section class="nr-sec"><div class="row between"><h4>1. ضرايب IATA</h4><span class="muted nr-src" id="nrTaxSrc"></span></div><table id="nrTax"></table><div class="row" style="gap:8px"><button class="btn ghost" id="nrAddTax" style="padding:5px 12px">+ كود</button><button class="btn ghost" id="nrZx" type="button" style="padding:5px 12px">🔍 مقارنة مع Zenith</button></div>
           <div class="nr-tot" id="nrTaxTot"></div></section>
         <section class="nr-sec"><div class="row between"><h4>2. الأسعار</h4><span class="muted nr-src" id="nrFareSrc"></span></div><table id="nrFares"></table><button class="btn ghost" id="nrAddCls" style="justify-self:start;padding:5px 12px">+ كلاس</button></section>
         <section class="nr-sec nr-two">
@@ -4686,6 +4724,153 @@ $("zdAdd").addEventListener("click", () => {
 });
 $("zdOpenBtn").addEventListener("click", () => { const rs = state.multi ? state.multi.routes : state.route ? [state.route] : [];
   if (!rs.length) { showMsgs("exportMsgs", [{ kind: "bad", text: L("حدّد روتًا أو أكثر أولًا.", "Select one or more routes first.") }]); return; } zdOpen(rs); });
+
+// ---------- compare a leg's IATA taxes with Zenith (pasted table text or a screenshot read in the browser) ----------
+const ZX = { leg: "", get: null, done: null, z: [], apply: {}, busy: false, img: "" };
+const zxOn = (r) => (ZX.apply[r.k + r.st] !== undefined ? ZX.apply[r.k + r.st] : r.st === "diff" || r.st === "new");
+const ZX_CURS = ["USD", "EGP", "SDG", "SAR", "AED", "QAR", "OMR", "KWD", "ETB", "EUR", "GBP", "SSP", "UGX", "ERN"];
+const zxKey = (c) => String(c || "").toUpperCase().replace(/O/g, "0").trim();
+/** Lines of a Zenith tax table → [{code, val, cur}] */
+function zxParse(text) {
+  const out = [];
+  for (let line of String(text || "").split(/\r?\n/)) {
+    line = line.replace(/ /g, " ").toUpperCase();
+    const m = line.match(/(\d+(?:[.,]\d+)?)\s*([A-Z]{3})\b/);
+    if (!m || !ZX_CURS.includes(m[2])) continue;
+    const before = line.slice(0, m.index).split(/[\s\t|]+/).filter(Boolean);
+    const code = before.find((t) => /^[A-Z0-9]{2}$/.test(t));
+    if (!code) continue;
+    const val = Number(m[1].replace(",", "."));
+    if (!out.some((x) => zxKey(x.code) === zxKey(code))) out.push({ code, val, cur: m[2] });
+  }
+  return out;
+}
+const zxUsd = (v, cur) => (isNum(v) ? convertTax(v, "USD", state.data.roe, cur || "USD") : null);
+function zxRows() {
+  const mine = (ZX.get() || []).filter((c) => c.code);
+  const rows = [];
+  for (const c of mine) {
+    const z = ZX.z.find((x) => zxKey(x.code) === zxKey(c.code));
+    const cur = c.cur || "USD"; const a = zxUsd(c.usd, cur);
+    if (!z) { rows.push({ k: zxKey(c.code), code: c.code, mine: c, st: "gone" }); continue; }
+    const b = zxUsd(z.val, z.cur);
+    let st;
+    if (a === null || b === null) st = "norate";
+    else if (cur === z.cur) st = Math.abs(Number(c.usd) - z.val) <= Math.max(0.01, z.val * 0.005) ? "ok" : "diff";
+    else st = Math.abs(a - b) <= Math.max(0.06, b * 0.03) ? "ok" : "diff";
+    rows.push({ k: zxKey(c.code), code: c.code, mine: c, z, a, b, st });
+  }
+  for (const z of ZX.z) if (!mine.some((c) => zxKey(c.code) === zxKey(z.code))) rows.push({ k: zxKey(z.code), code: z.code, z, b: zxUsd(z.val, z.cur), st: "new" });
+  return rows;
+}
+const ZX_ST = {
+  ok: ["zx-ok", () => L("✅ متطابق", "✅ Match")], diff: ["zx-diff", () => L("⚠ قيمة مختلفة", "⚠ Different")],
+  gone: ["zx-gone", () => L("❌ غير موجود في Zenith", "❌ Not in Zenith")], new: ["zx-new", () => L("➕ غير موجود في الكرتونة", "➕ Not in the system")],
+  norate: ["zx-diff", () => L("⚠ لا يوجد سعر صرف", "⚠ No rate")]
+};
+function zxRender() {
+  $("zxLeg").textContent = ZX.leg;
+  const has = ZX.z.length > 0;
+  $("zxIn").hidden = has; $("zxRes").hidden = !has;
+  if (!has) { $("zxDrop").classList.toggle("busy", ZX.busy); return; }
+  const rows = zxRows();
+  const n = (s) => rows.filter((r) => r.st === s).length;
+  $("zxSum").innerHTML = [["ok", n("ok")], ["diff", n("diff") + n("norate")], ["gone", n("gone")], ["new", n("new")]]
+    .map(([s, c]) => `<span class="zx-pill ${ZX_ST[s][0]}${c ? "" : " zero"}">${ZX_ST[s][1]()} <b>${c}</b></span>`).join("");
+  const vv = (v, cur) => (isNum(v) ? `<bdi dir="ltr">${fmt(Number(v))} ${esc(cur || "USD")}</bdi>` : "—");
+  const usd = (x) => (isNum(x) ? `<bdi dir="ltr" class="muted">≈ ${fmt(x)} USD</bdi>` : "");
+  rows.sort((p, q) => ["diff", "norate", "new", "gone", "ok"].indexOf(p.st) - ["diff", "norate", "new", "gone", "ok"].indexOf(q.st));
+  $("zxTbl").innerHTML = `<thead><tr><th style="width:56px">${L("تطبيق", "Apply")}</th><th>${L("الكود", "Code")}</th><th>${L("في الكرتونة", "System")}</th><th>${L("في Zenith", "Zenith")}</th><th>${L("النتيجة", "Result")}</th></tr></thead><tbody>` +
+    rows.map((r) => {
+      const ck = r.st === "ok" ? "" : `<input type="checkbox" data-zxa="${esc(r.k + r.st)}" ${zxOn(r) ? "checked" : ""}>`;
+      const zi = ZX.z.indexOf(r.z);
+      const zc = r.z ? `<span class="zx-ed"><input data-zxv="${zi}" value="${esc(r.z.val)}" inputmode="decimal" dir="ltr"><select data-zxc="${zi}">${ZX_CURS.map((c) => `<option ${c === r.z.cur ? "selected" : ""}>${c}</option>`).join("")}</select></span> ${r.z.cur !== "USD" ? usd(r.b) : ""}` : "—";
+      const act = r.st === "gone" ? L("حذف من الكرتونة", "Remove") : r.st === "new" ? L("إضافة", "Add") : r.st === "ok" ? "" : L("اعتماد قيمة Zenith", "Use Zenith value");
+      return `<tr class="${ZX_ST[r.st][0]}"><td>${ck}${ck ? `<small class="zx-act">${act}</small>` : ""}</td><td><b dir="ltr">${esc(r.code)}</b></td><td>${r.mine ? vv(r.mine.usd, r.mine.cur) + " " + ((r.mine.cur || "USD") !== "USD" ? usd(r.a) : "") : "—"}</td><td>${zc}</td><td><span class="zx-st">${ZX_ST[r.st][1]()}</span></td></tr>`;
+    }).join("") + "</tbody>";
+  const k = rows.filter((r) => r.st !== "ok" && zxOn(r)).length;
+  $("zxApply").disabled = !k; $("zxApply").textContent = L(`اعتماد المحدد (${k})`, `Apply selected (${k})`);
+  $("zxImgWrap").hidden = !ZX.img; if (ZX.img) $("zxImg").src = ZX.img;
+}
+function zxOpen(leg, get, done) {
+  ZX.leg = leg; ZX.get = get; ZX.done = done; ZX.z = []; ZX.apply = {}; ZX.busy = false; ZX.img = "";
+  $("zxText").value = ""; $("zxMsg").textContent = ""; $("zxBox").hidden = false; zxRender(); setTimeout(() => $("zxText").focus(), 30);
+}
+function zxClose() { $("zxBox").hidden = true; }
+function zxFromText(t) {
+  const z = zxParse(t);
+  if (!z.length) { $("zxMsg").textContent = L("لم يُعثر على ضرائب في النص. انسخ جدول الضرائب من Zenith كاملًا (الكود والقيمة والعملة).", "No taxes found. Copy the whole Zenith tax table."); return; }
+  $("zxMsg").textContent = ""; ZX.z = z; zxRender();
+}
+function zxLoadOcr() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"; s.onload = () => res(window.Tesseract); s.onerror = () => rej(new Error("load")); document.head.appendChild(s); });
+}
+/** Enlarge ×3 and turn it black-on-white: dark text stays, light rows and white-on-blue names disappear */
+function zxPrep(img) {
+  const k = 3, c = document.createElement("canvas"); c.width = img.naturalWidth * k; c.height = img.naturalHeight * k;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const v = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2] < 110 ? 0 : 255; p[i] = p[i + 1] = p[i + 2] = v; }
+  g.putImageData(d, 0, 0); return c;
+}
+async function zxFromImage(file) {
+  if (ZX.busy) return;
+  ZX.busy = true; ZX.img = URL.createObjectURL(file); zxRender();
+  const msg = (t) => { $("zxMsg").textContent = t; };
+  msg(L("جارٍ قراءة الصورة…", "Reading the image…"));
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = ZX.img; });
+    const T = await zxLoadOcr();
+    const w = await T.createWorker("eng", 1, { logger: (m) => { if (m.status === "recognizing text") msg(L(`جارٍ قراءة الصورة… ${Math.round(m.progress * 100)}%`, `Reading… ${Math.round(m.progress * 100)}%`)); } });
+    await w.setParameters({ tessedit_pageseg_mode: "6" });
+    const r = await w.recognize(zxPrep(img)); await w.terminate();
+    ZX.busy = false; zxFromText(r.data.text);
+    if (ZX.z.length) msg(L("تحقّق من القيم المقروءة من الصورة، ويمكنك تصحيح أي قيمة في عمود Zenith.", "Check the values read from the image; you can correct any Zenith value."));
+  } catch (e) {
+    ZX.busy = false; zxRender();
+    msg(L("تعذّرت قراءة الصورة. تأكّد من اتصال الإنترنت، أو انسخ الجدول من Zenith والصقه نصًّا.", "Could not read the image. Check the connection, or paste the table as text."));
+  }
+}
+function zxApply() {
+  const list = ZX.get(); const rows = zxRows(); const opts = taxCurrencyOptions(ZX.leg, state.data.roe);
+  for (const r of rows) {
+    if (r.st === "ok" || r.st === "norate" || !zxOn(r)) continue;
+    if (r.st === "gone") { const i = list.indexOf(r.mine); if (i >= 0) list.splice(i, 1); continue; }
+    if (r.st === "new") {
+      const c = { code: r.z.code, usd: r.z.val, ex: "" };
+      if (r.z.cur !== "USD") { if (opts.includes(r.z.cur)) c.cur = r.z.cur; else c.usd = r.b; }
+      list.push(c); continue;
+    }
+    const cur = r.mine.cur || "USD";
+    r.mine.usd = cur === r.z.cur ? r.z.val : convertTax(r.z.val, cur, state.data.roe, r.z.cur);
+  }
+  zxClose(); ZX.done();
+}
+$("zxClose").addEventListener("click", zxClose); $("zxNo").addEventListener("click", zxClose);
+$("zxBox").addEventListener("click", (e) => { if (e.target.id === "zxBox") zxClose(); });
+$("zxGo").addEventListener("click", () => zxFromText($("zxText").value));
+$("zxPick").addEventListener("click", () => $("zxFile").click());
+$("zxFile").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) zxFromImage(f); });
+$("zxAgain").addEventListener("click", () => { ZX.z = []; ZX.apply = {}; ZX.img = ""; $("zxText").value = ""; $("zxMsg").textContent = ""; zxRender(); });
+$("zxApply").addEventListener("click", zxApply);
+document.addEventListener("paste", (e) => {
+  if ($("zxBox").hidden || ZX.z.length) return;
+  const it = [...((e.clipboardData || {}).items || [])].find((x) => x.type.startsWith("image/"));
+  if (it) { e.preventDefault(); zxFromImage(it.getAsFile()); return; }
+  if (e.target.id === "zxText") setTimeout(() => { if (zxParse($("zxText").value).length) zxFromText($("zxText").value); }, 0);
+});
+["dragover", "drop"].forEach((ev) => $("zxDrop").addEventListener(ev, (e) => {
+  e.preventDefault(); if (ev === "dragover") return;
+  const f = [...(e.dataTransfer.files || [])].find((x) => x.type.startsWith("image/")); if (f) zxFromImage(f);
+}));
+$("zxTbl").addEventListener("change", (e) => {
+  const a = e.target.dataset.zxa; if (a !== undefined) { ZX.apply[a] = e.target.checked; zxRender(); return; }
+  const c = e.target.dataset.zxc; if (c !== undefined) { ZX.z[+c].cur = e.target.value; zxRender(); return; }
+  const v = e.target.dataset.zxv; if (v !== undefined) { const n = numOrNull(e.target.value); if (n !== null) ZX.z[+v].val = n; zxRender(); }
+});
+$("nrZx").addEventListener("click", () => { const dr = state.nr.draft; if (!dr) return; zxOpen(dr.route, () => state.nr.draft.tax, () => nrRender()); });
+$("iataZx").addEventListener("click", () => { if (!state.data.iata[state.iataLeg]) return; zxOpen(state.iataLeg, () => state.data.iata[state.iataLeg], () => { markDirty("iata", "iataMsgs"); renderIata(); }); });
 
 // ---------- language (AR / EN) ----------
 // The page is authored in Arabic; in English mode every Arabic text node / placeholder / title / aria-label
