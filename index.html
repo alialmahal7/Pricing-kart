@@ -410,6 +410,12 @@ nav button[aria-selected="true"] { background: var(--gold); color: var(--gold-in
 .nr-two > div { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
 .nr-two h4 { width: 100%; }
 #nrTax { table-layout: fixed; }
+.rd.nr .rd-body { background: #e9edf3; } :root[data-theme="dark"] .rd.nr .rd-body { background: var(--bg); }
+.rd.nr .nr-sec { background: var(--surface); border: 1px solid #c8d1de; box-shadow: 0 4px 14px rgba(11,27,51,.10); border-radius: 14px; padding: 14px 16px; }
+:root[data-theme="dark"] .rd.nr .nr-sec { border-color: var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.rd.nr .nr-sec h4 { font-size: 15.5px; padding-bottom: 8px; border-bottom: 2px solid var(--gold); display: inline-block; }
+.nr-n { display: inline-block; margin-inline-start: 6px; padding: 1px 10px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-ink); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); font: 700 12px var(--font-body); vertical-align: middle; } .nr-n:empty { display: none; }
+td.nr-i { text-align: center; color: var(--muted); font: 600 13px var(--font-num); }
 .nr-tot { font: 600 12.5px var(--font-num); color: var(--muted); direction: ltr; text-align: left; }
 .rd.nr table td select { width: 100%; font: 13px var(--font-num); padding: 6px 4px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); }
 .rd-sum { background: var(--gold-soft); border: 1.5px solid var(--gold); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
@@ -1175,9 +1181,9 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
       <div id="nrViaRow" class="row" style="gap:8px;align-items:center" hidden><label class="f" style="grid-auto-flow:column;align-items:center;gap:8px;justify-content:start">كونكشن عن طريق <input id="nrVia" placeholder="JUB" maxlength="3" style="width:80px;font:600 16px var(--font-num);direction:ltr;text-align:center;text-transform:uppercase"></label><span class="muted" style="font-size:12px">اكتب مطار الترانزيت</span></div>
       <div id="nrInfo"></div>
       <div id="nrMain" hidden style="display:grid;gap:14px">
-        <section class="nr-sec"><div class="row between"><h4>1. ضرايب IATA</h4><span class="muted nr-src" id="nrTaxSrc"></span></div><table id="nrTax"></table><div class="row" style="gap:8px"><button class="btn ghost" id="nrAddTax" style="padding:5px 12px">+ كود</button><button class="btn ghost" id="nrZx" type="button" style="padding:5px 12px">🔍 مقارنة مع Zenith</button></div>
+        <section class="nr-sec"><div class="row between"><h4>1. ضرايب IATA <span class="nr-n" id="nrTaxN"></span></h4><span class="muted nr-src" id="nrTaxSrc"></span></div><table id="nrTax"></table><div class="row" style="gap:8px"><button class="btn ghost" id="nrAddTax" style="padding:5px 12px">+ كود</button><button class="btn ghost" id="nrZx" type="button" style="padding:5px 12px">🔍 مقارنة مع Zenith</button></div>
           <div class="nr-tot" id="nrTaxTot"></div></section>
-        <section class="nr-sec"><div class="row between"><h4>2. الأسعار</h4><span class="muted nr-src" id="nrFareSrc"></span></div><table id="nrFares"></table><button class="btn ghost" id="nrAddCls" style="justify-self:start;padding:5px 12px">+ كلاس</button></section>
+        <section class="nr-sec"><div class="row between"><h4>2. الأسعار <span class="nr-n" id="nrClsN"></span></h4><span class="muted nr-src" id="nrFareSrc"></span></div><table id="nrFares"></table><button class="btn ghost" id="nrAddCls" style="justify-self:start;padding:5px 12px">+ كلاس</button></section>
         <section class="nr-sec nr-two">
           <div><h4>3. رقم الرحلة</h4><input id="nrFlight" style="width:120px;font:600 14px var(--font-num);direction:ltr;text-align:center"> <span class="muted nr-src" id="nrFltSrc"></span></div>
           <div><h4>4. الوزن الزائد (سعر الكيلو)</h4><input id="nrExcess" inputmode="decimal" style="width:100px;font:600 14px var(--font-num);direction:ltr;text-align:center"> <b id="nrExCur" style="font-family:var(--font-num)"></b> <span class="muted nr-src" id="nrExSrc"></span></div>
@@ -3293,12 +3299,14 @@ function nrRender() {
     (clash.length ? `<div class="msg bad">${L(`الكلاسات دي موجودة كمان في ${baseLeg(dr.route)} المباشر: ${clash.join("، ")}. غيّرها لكلاسات تانية، لأنو الاتنين بيتصدّروا بنفس الروت في Zenith.`, `These classes also exist on direct ${baseLeg(dr.route)}: ${clash.join(", ")}. Use other classes, since both are exported as the same route in Zenith.`)}</div>` : "");
   $("nrTaxSrc").textContent = dr.src.tax; $("nrFareSrc").innerHTML = `<bdi dir="ltr">${esc(dr.src.fare || "")}</bdi>`; $("nrFltSrc").textContent = dr.src.flt; $("nrExSrc").textContent = dr.src.ex;
   const opts = taxCurrencyOptions(dr.route, state.data.roe);
-  $("nrTax").innerHTML = `<colgroup><col style="width:22%"><col style="width:22%"><col style="width:20%"><col><col style="width:44px"></colgroup><thead><tr><th>${L("الكود", "Code")}</th><th>${L("القيمة", "Amount")}</th><th>${L("العملة", "Currency")}</th><th>${L("معفي", "Exempt")}</th><th style="width:34px"></th></tr></thead><tbody>` + dr.tax.map((c, i) => {
+  const nTax = dr.tax.length, nCls = dr.rows.length;
+  $("nrTaxN").textContent = nTax ? L(`${nTax} رمز`, `${nTax} codes`) : ""; $("nrClsN").textContent = nCls ? L(`${nCls} كلاس`, `${nCls} classes`) : "";
+  $("nrTax").innerHTML = `<colgroup><col style="width:36px"><col style="width:21%"><col style="width:22%"><col style="width:20%"><col><col style="width:44px"></colgroup><thead><tr><th>#</th><th>${L("الكود", "Code")}</th><th>${L("القيمة", "Amount")}</th><th>${L("العملة", "Currency")}</th><th>${L("معفي", "Exempt")}</th><th style="width:34px"></th></tr></thead><tbody>` + dr.tax.map((c, i) => {
     const cc = c.cur || "USD"; const oo = opts.includes(cc) ? opts : [...opts, cc];
-    return `<tr><td><input data-t="${i}" data-k="code" value="${esc(c.code || "")}"></td><td><input data-t="${i}" data-k="usd" value="${esc(c.usd ?? "")}" inputmode="decimal"></td><td><select data-t="${i}" data-k="cur">${oo.map((x) => `<option ${x === cc ? "selected" : ""}>${x}</option>`).join("")}</select></td><td><select data-t="${i}" data-k="ex">${EX_OPTS.map(([v, l]) => `<option value="${v}" ${(c.ex || "") === v ? "selected" : ""}>${tr(l)}</option>`).join("")}</select></td><td><button class="btn danger" style="padding:5px 9px" data-tdel="${i}" aria-label="${L("امسح الكود", "Delete code")}">✕</button></td></tr>`; }).join("") + "</tbody>";
+    return `<tr><td class="nr-i">${i + 1}</td><td><input data-t="${i}" data-k="code" value="${esc(c.code || "")}"></td><td><input data-t="${i}" data-k="usd" value="${esc(c.usd ?? "")}" inputmode="decimal"></td><td><select data-t="${i}" data-k="cur">${oo.map((x) => `<option ${x === cc ? "selected" : ""}>${x}</option>`).join("")}</select></td><td><select data-t="${i}" data-k="ex">${EX_OPTS.map(([v, l]) => `<option value="${v}" ${(c.ex || "") === v ? "selected" : ""}>${tr(l)}</option>`).join("")}</select></td><td><button class="btn danger" style="padding:5px 9px" data-tdel="${i}" aria-label="${L("امسح الكود", "Delete code")}">✕</button></td></tr>`; }).join("") + "</tbody>";
   nrTaxTotal();
-  $("nrFares").innerHTML = `<thead><tr><th>${L("الكلاس", "Class")}</th><th>USD</th><th>${L("القطع", "Pieces")}</th><th>KG</th><th style="width:34px"></th></tr></thead><tbody>` + dr.rows.map((r, i) =>
-    `<tr>${["cls", "USD", "pc", "kg"].map((k) => `<td><input id="nr-${i}-${k}" data-f="${i}" data-k="${k}" value="${esc(r[k] ?? "")}" ${k === "USD" && i === 0 ? 'class="base"' : ""}></td>`).join("")}<td><button class="btn danger" style="padding:5px 9px" data-fdel="${i}" aria-label="${L("امسح الكلاس", "Delete class")}">✕</button></td></tr>`).join("") + "</tbody>";
+  $("nrFares").innerHTML = `<thead><tr><th style="width:36px">#</th><th>${L("الكلاس", "Class")}</th><th>USD</th><th>${L("القطع", "Pieces")}</th><th>KG</th><th style="width:34px"></th></tr></thead><tbody>` + dr.rows.map((r, i) =>
+    `<tr><td class="nr-i">${i + 1}</td>${["cls", "USD", "pc", "kg"].map((k) => `<td><input id="nr-${i}-${k}" data-f="${i}" data-k="${k}" value="${esc(r[k] ?? "")}" ${k === "USD" && i === 0 ? 'class="base"' : ""}></td>`).join("")}<td><button class="btn danger" style="padding:5px 9px" data-fdel="${i}" aria-label="${L("امسح الكلاس", "Delete class")}">✕</button></td></tr>`).join("") + "</tbody>";
   if (document.activeElement !== $("nrFlight")) $("nrFlight").value = dr.flight || "";
   if (document.activeElement !== $("nrExcess")) $("nrExcess").value = dr.exVal ?? "";
   $("nrExCur").textContent = dr.exBase;
