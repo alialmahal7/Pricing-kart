@@ -517,6 +517,22 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .add-ask { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 12px; border: 1px solid #ecd391; border-inline-start: 5px solid var(--gold); background: #fff9e8; }
 :root[data-theme="dark"] .add-ask { background: #33270f; } .add-ask[hidden] { display: none; }
 .aa-q { display: grid; gap: 3px; font-size: 14px; } .aa-q .muted { font-size: 13px; } .aa-b { display: flex; flex-wrap: wrap; gap: 8px; } .aa-danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.pv-lock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.pv-lock:empty { display: none; } .pv-lock:not(.on) { justify-content: flex-end; }
+.pv-lock.on { padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, #7a1f2b 8%, var(--surface)); border: 1px solid color-mix(in srgb, #7a1f2b 35%, var(--line)); color: #7a1f2b; font-size: 14px; }
+:root[data-theme="dark"] .pv-lock.on { color: #f0a4ae; }
+#dxBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #dxBox[hidden] { display: none; }
+.dx-pop { width: min(860px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; } .dx-body { padding: 16px 22px; display: grid; gap: 12px; overflow: auto; }
+.dx-sum { display: flex; flex-wrap: wrap; gap: 8px; } .dx-sum span { border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: 13px; } .dx-sum b { font-family: var(--font-num); margin-inline-start: 4px; }
+.dx-alert { padding: 10px 14px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); font-size: 14px; border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); }
+.dx-sec { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .dx-sec summary { cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 14px; background: var(--bg); }
+.dx-sec summary b { font-family: var(--font-num); margin-inline-start: 6px; padding: 0 8px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-size: 12px; }
+.dx-ch summary { background: var(--warn-soft); color: var(--warn); } .dx-del summary, .dx-lk summary { background: var(--bad-soft); color: var(--bad); }
+.dx-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; } .dx-tbl th { text-align: start; padding: 7px 12px; color: var(--muted); font-weight: 600; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+.dx-tbl td { padding: 7px 12px; border-bottom: 1px solid var(--line); } .dx-tbl td small { display: block; color: var(--muted); font-size: 11px; }
+.dx-tbl bdi, .dx-tbl td[dir="ltr"] { font-family: var(--font-num); } .dx-up { color: var(--bad); font-weight: 700; } .dx-dn { color: var(--good); font-weight: 700; }
+.dx-bigrow td { background: color-mix(in srgb, var(--warn) 9%, transparent); } .dx-lock td { background: color-mix(in srgb, var(--bad) 6%, transparent); } .dx-bad { color: var(--bad); } .dx-big { color: var(--warn); }
+.dx-note { font-size: 12px; color: var(--muted); } .dx-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px; border-top: 1px solid var(--line); background: var(--bg); }
 #zxBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #zxBox[hidden] { display: none; }
 .zx-pop { width: min(820px, 100%); } .zx-body { padding: 16px 22px 20px; display: grid; gap: 12px; }
 .zx-drop { border: 2px dashed color-mix(in srgb, var(--gold) 55%, var(--line)); border-radius: 14px; padding: 16px; display: grid; gap: 10px; background: color-mix(in srgb, var(--gold) 5%, transparent); }
@@ -768,6 +784,11 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     <div class="kpis mkpis m-only" id="mKpis" aria-label="ملخص"></div>
   </header>
   <div id="notesBar" hidden></div>
+  <div id="dxBox" hidden><div class="sh-pop dx-pop">
+    <div class="sh-head"><b>📋 مراجعة ملف التصدير قبل التنزيل <span class="itip" tabindex="0" data-tip="يُقارَن كل سعر في الملف بآخر سعر نُزِّل من النظام للروت والعملة والكلاس نفسها، فتظهر التغييرات غير المقصودة قبل رفع الملف إلى Zenith. التغيير الذي يتجاوز 15% يُميَّز بعلامة ⚠.">!</span></b><button id="dxX" type="button" aria-label="إغلاق">✕</button></div>
+    <div class="dx-body" id="dxBody"></div>
+    <div class="dx-acts"><button class="btn ghost" id="dxNo" type="button">إلغاء</button><button class="btn gold" id="dxGo" type="button">تنزيل</button></div>
+  </div></div>
   <div id="zxBox" hidden><div class="sh-pop zx-pop">
     <div class="sh-head"><b>🔍 مقارنة الضرائب مع Zenith · <bdi dir="ltr" id="zxLeg"></bdi> <span class="itip" tabindex="0" data-tip="تُقارن رموز الضرائب وقيمها في الكرتونة بما هو مسجّل في Zenith. تُحوَّل العملات المختلفة إلى الدولار بأسعار ROE، ولا تُعدّ فروق التقريب الصغيرة اختلافًا. لا تتم مقارنة الإعفاءات (الطفل والرضيع)، ولا يُميَّز لون الضرائب غير المطبّقة في Zenith.">!</span></b><button id="zxClose" type="button" aria-label="إغلاق">✕</button></div>
     <div class="zx-body">
@@ -843,6 +864,7 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     <div class="card">
       <div class="row between"><h2 id="pvTitle">2. المعاينة</h2><span class="muted" id="pvNote"></span></div>
       <div class="pv-tabs" id="pvTabs"></div>
+      <div id="pvLock"></div>
       <div class="tbl"><table id="pvTable"></table></div>
     </div>
     <div class="card">
@@ -1794,7 +1816,7 @@ function renderPreview() {
   const results = {}; const msgs = [];
   for (const c of curs) { const res = exportRoute(state.route, c, state.data, state.data.settings); results[c] = res;
     if (res.error) msgs.push({ kind: "bad", text: `${c}: ${res.error}` }); else res.warnings.forEach((w) => msgs.push({ text: `${c}: ${w}` })); }
-  $("pvTabs").innerHTML = curs.length > 1 ? curs.map((c) => `<button type="button" data-pvcur="${c}" aria-pressed="${c === state.pvCur}">${c}${results[c].error || (results[c].warnings || []).length ? '<span class="w">⚠</span>' : ""}</button>`).join("") : "";
+  $("pvTabs").innerHTML = curs.length > 1 ? curs.map((c) => `<button type="button" data-pvcur="${c}" aria-pressed="${c === state.pvCur}">${isLocked(state.route, c) ? "🔒 " : ""}${c}${results[c].error || (results[c].warnings || []).length ? '<span class="w">⚠</span>' : ""}</button>`).join("") : "";
   const taxCell = (k) => (k.tax === k.taxChd && k.tax === k.infTax ? fmt(k.tax) : `${fmt(k.tax)} / ${fmt(k.taxChd)} / ${fmt(k.infTax)}`) + (k.taxSource !== "iata" ? " ⚠" : "");
   let html = `<thead><tr><th>الكلاس</th><th class="num">السعر</th><th class="num">Tax</th><th class="num">Fare AD</th><th class="num">YQ AD</th><th class="num">Fare CHD</th><th class="num">YQ CHD</th><th class="num">YQ INF</th><th class="num">قطع / KG</th><th class="num">الكيلو الزايد</th><th class="num">القطعة الزايدة</th></tr></thead><tbody>`;
   for (const c of [state.pvCur]) {
@@ -1807,7 +1829,7 @@ function renderPreview() {
   }
   $("pvTable").innerHTML = html + "</tbody>";
   if (!hasTax(state.route) && ((state.data.fares[state.route] || {}).rows || []).length) msgs.unshift({ kind: "bad", text: `⚠ ${state.route} ما عندو ضرايب IATA. ضيفها قبل ما تصدّر.` });
-  showMsgs("exportMsgs", msgs);
+  showMsgs("exportMsgs", msgs); lkPreviewBar();
   $("pvNote").textContent = `كل كلاس بيطلع 4 سطور · الجنيه بي ROE ${roeDirection(state.route, state.data.settings)} = ${roeFor(state.route, state.data.settings).toLocaleString("en-US")}`;
 }
 
@@ -1827,12 +1849,12 @@ function renderBasket() {
 
 let noTaxArmed = "";
 // build the lines first; when the export file already has lines, ask: add to them or start over
-function buildAddBatch() {
-  const msgs = []; const batch = []; const rs = state.multi ? state.multi.routes : [state.route];
-  for (const r of rs) for (const c of previewCurrencies()) { const res = exportRoute(r, c, state.data, state.data.settings);
+function buildAddBatch(withLocked) {
+  const msgs = []; const batch = []; const locked = []; const rs = state.multi ? state.multi.routes : [state.route];
+  for (const r of rs) for (const c of previewCurrencies()) { if (!withLocked && isLocked(r, c)) { locked.push(r + " " + c); continue; } const res = exportRoute(r, c, state.data, state.data.settings);
     if (res.error) { msgs.push({ kind: "bad", text: state.multi ? `${r} ${c}: ${res.error}` : `${c}: ${L("ما اتضاف.", "not added.")} ${res.error}` }); continue; }
     batch.push(...blocksToRows(res.blocks)); }
-  return { rs, batch, msgs };
+  return { rs, batch, msgs, locked };
 }
 function commitAdd(mode, pack) {
   const { rs, batch, msgs } = pack; const kOf = (b) => b.Leg + "|" + b.Currency + "|" + b.FareBasis; const keys = new Set(batch.map(kOf));
@@ -1855,6 +1877,19 @@ $("addBtn").addEventListener("click", () => {
   }
   noTaxArmed = "";
   const pack = buildAddBatch();
+  if (pack.locked.length) {
+    $("addAsk").innerHTML = `<div class="aa-q"><b>🔒 ${L("عملات مقفولة (سعرها خاص):", "Locked currencies (special prices):")} <bdi dir="ltr">${pack.locked.join("، ")}</bdi></b>
+      <span class="muted">${L("هذه العملات لا تُضاف إلى ملف التصدير تلقائيًا. هل تريد تضمينها؟", "These aren't added to the export automatically. Include them?")}</span></div>
+    <div class="aa-b"><button class="btn" data-lk="skip" type="button">${L("تخطّي المقفولة وإضافة الباقي", "Skip locked, add the rest")}</button>
+      <button class="btn ghost aa-danger" data-lk="all" type="button">${L("تضمين المقفولة أيضًا", "Include locked too")}</button>
+      <button class="btn ghost" data-lk="cancel" type="button">${L("إلغاء", "Cancel")}</button></div>`;
+    $("addAsk").hidden = false; $("addAsk").scrollIntoView({ block: "nearest" }); return;
+  }
+  addContinue(pack);
+});
+function addContinue(pack) {
+  if (pack.locked && pack.locked.length && !pack.batch.length) { $("addAsk").hidden = true; showMsgs("bkMsgs", [{ text: L(`لم يُضف شيء: كل العملات المختارة مقفولة (${pack.locked.join("، ")}).`, "Nothing added: all selected currencies are locked.") }]); return; }
+  if (pack.locked && pack.locked.length) pack.msgs.push({ text: L(`🔒 تُخطّيت العملات المقفولة: ${pack.locked.join("، ")}.`, `🔒 Skipped locked: ${pack.locked.join(", ")}.`) });
   if (!state.basket.length || !pack.batch.length) { commitAdd("append", pack); return; }
   addPack = pack;
   const legs = new Set(state.basket.map((b) => b.Leg)); const kOf = (b) => b.Leg + "|" + b.Currency + "|" + b.FareBasis; const keys = new Set(pack.batch.map(kOf));
@@ -1865,7 +1900,9 @@ $("addBtn").addEventListener("click", () => {
       <button class="btn ghost aa-danger" data-aa="replace" type="button">🗑 ${L("مسح القديم والبدء من جديد", "Clear and start over")}</button>
       <button class="btn ghost" data-aa="cancel" type="button">${L("إلغاء", "Cancel")}</button></div>`;
   $("addAsk").hidden = false; $("addAsk").scrollIntoView({ block: "nearest" });
-});
+}
+$("addAsk").addEventListener("click", (e) => { const k = e.target.closest("[data-lk]"); if (!k) return; const m = k.dataset.lk;
+  if (m === "cancel") { $("addAsk").hidden = true; return; } addContinue(m === "all" ? buildAddBatch(true) : buildAddBatch()); });
 $("addAsk").addEventListener("click", (e) => { const b = e.target.closest("[data-aa]"); if (!b) return; const m = b.dataset.aa;
   if (m === "cancel" || !addPack) { $("addAsk").hidden = true; addPack = null; return; } commitAdd(m, addPack); addPack = null; });
 let clearArmed = false;
@@ -1874,23 +1911,18 @@ $("clrBtn").addEventListener("click", () => {
   clearArmed = false; $("clrBtn").textContent = "امسح الكل"; state.basket = []; saveBasket(); renderBasket(); showMsgs("bkMsgs", []);
 });
 function b64ToU8(b64) { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-let dlDelArmed = false;
-$("dlBtn").addEventListener("click", async () => {
-  const dels = state.basket.filter((r) => r._del);
-  if (dels.length && !dlDelArmed) { dlDelArmed = true; setTimeout(() => { dlDelArmed = false; }, 8000);
-    const g = [...new Set(dels.map((r) => `${r.Leg} ${r.FareBasis} ${r.Currency}`))];
-    showMsgs("bkMsgs", [{ kind: "bad", text: L(`⚠ الملف يحتوي على ${dels.length} سطر مسح ستصفّر الأسعار في Zenith: ${g.slice(0, 8).join("، ")}${g.length > 8 ? ` و${g.length - 8} أخرى` : ""}. اضغط «نزّل» مرة أخرى للتأكيد.`, `⚠ The file has ${dels.length} delete lines that will zero these fares in Zenith: ${g.slice(0, 8).join(", ")}. Click Download again to confirm.`) }]); return; }
-  dlDelArmed = false;
+async function dlNow(msgId) {
   try {
     const xlsx = await buildXlsx(b64ToU8(TEMPLATE_B64), state.basket);
-    if (!state.dl) { showMsgs("bkMsgs", [{ kind: "bad", text: "التنزيل ما متاح في العرض ده. افتح الصفحة من claude.ai وجرّب تاني." }]); return; }
+    if (!state.dl) { showMsgs(msgId, [{ kind: "bad", text: "التنزيل ما متاح في العرض ده. افتح الصفحة من claude.ai وجرّب تاني." }]); return false; }
     await state.dl.save({ filename: "Almahal.xlsx", data: new Blob([xlsx]) });
-    showMsgs("bkMsgs", [{ kind: "good", text: `اتنزّل Almahal.xlsx فيهو ${state.basket.length} سطر.` }]);
+    showMsgs(msgId, [{ kind: "good", text: `اتنزّل Almahal.xlsx فيهو ${state.basket.length} سطر.` }]); return true;
   } catch (e) {
-    if (e && e.code === "declined") return;
-    showMsgs("bkMsgs", [{ kind: "bad", text: "التنزيل فشل: " + (e && (e.message || e.code) || e) }]);
+    if (e && e.code === "declined") return false;
+    showMsgs(msgId, [{ kind: "bad", text: "التنزيل فشل: " + (e && (e.message || e.code) || e) }]); return false;
   }
-});
+}
+$("dlBtn").addEventListener("click", () => { if (state.basket.length) dxOpen(() => dlNow("bkMsgs")); });
 function renderKpis() {
   const rl = allRoutes(); const priced = rl.filter((r) => ((state.data.fares[r] || {}).rows || []).length);
   const noTax = priced.filter((r) => !hasTax(r));
@@ -2339,7 +2371,7 @@ function onHeaderRoe() {
 $("h_roeOut").addEventListener("input", onHeaderRoe); $("h_roeIn").addEventListener("input", onHeaderRoe);
 
 function renderAll() {
-  try { bellRender(); notesBar(); notesBtn(); } catch (e) {}
+  try { bellRender(); notesBar(); notesBtn(); lkEnsure(); } catch (e) {}
   if (!renderAll._wn && state.me) { try { wnCheck(); renderAll._wn = 1; } catch (e) {} }
   renderHeaderRoe(); renderKpis();
   const tab = (location.hash || "#export").slice(1);
@@ -3454,16 +3486,12 @@ async function qmDoExport(download) {
   const r = state.rd.route; if (!hasTax(r)) return;
   if (rdIsDirty() && !(await rdSave(true))) { showMsgs("qmExpMsgs", [{ kind: "bad", text: L("الحفظ فشل، فما صدّرت.", "Saving failed, so nothing was exported.") }]); return; }
   let added = 0; const msgs = [];
-  for (const c of state.rd.curs) { const res = exportRoute(r, c, state.data, state.data.settings); if (res.error) { msgs.push({ kind: "bad", text: `${c}: ${res.error}` }); continue; } const rr = blocksToRows(res.blocks); state.basket = [...rr, ...state.basket]; added += rr.length; }
+  const skipped = state.rd.curs.filter((c) => isLocked(r, c)); if (skipped.length) msgs.push({ text: L(`🔒 تُخطّيت العملات المقفولة لهذا الروت: ${skipped.join("، ")}. أضفها من صفحة التصدير إن أردت.`, `🔒 Skipped locked currencies: ${skipped.join(", ")}.`) });
+  for (const c of state.rd.curs) { if (isLocked(r, c)) continue; const res = exportRoute(r, c, state.data, state.data.settings); if (res.error) { msgs.push({ kind: "bad", text: `${c}: ${res.error}` }); continue; } const rr = blocksToRows(res.blocks); state.basket = [...rr, ...state.basket]; added += rr.length; }
   saveBasket(); renderBasket();
   if (added) msgs.unshift({ kind: "good", text: L(`اتضاف ${added} سطر لملف التصدير.`, `Added ${added} lines to the export file.`) });
-  if (download && added) {
-    try { if (!state.dl) throw { message: L("التنزيل ما متاح في العرض ده", "Downloads aren't available in this view") };
-      const xlsx = await buildXlsx(b64ToU8(TEMPLATE_B64), state.basket); await state.dl.save({ filename: "Almahal.xlsx", data: new Blob([xlsx]) });
-      msgs.push({ kind: "good", text: L(`اتنزّل Almahal.xlsx فيهو ${state.basket.length} سطر.`, `Downloaded Almahal.xlsx with ${state.basket.length} lines.`) });
-    } catch (e) { if (!(e && e.code === "declined")) msgs.push({ kind: "bad", text: L("التنزيل فشل: ", "Download failed: ") + (e && (e.message || e.code) || e) }); }
-  }
   showMsgs("qmExpMsgs", msgs); qmRenderExp();
+  if (download && added) dxOpen(async () => { const ok = await dlNow("qmExpMsgs"); qmRenderExp(); return ok; });
 }
 $("qmSearch").addEventListener("input", () => { const q = $("qmSearch").value.trim(); const m = rdMatches(q); if (/^\d+$/.test(q) && m.length === 1) { qmOpenRoute(m[0]); return; } qmRenderHome(); });
 $("qm").addEventListener("click", (e) => {
@@ -4882,6 +4910,96 @@ $("zxTbl").addEventListener("change", (e) => {
 });
 $("nrZx").addEventListener("click", () => { const dr = state.nr.draft; if (!dr) return; zxOpen(dr.route, () => state.nr.draft.tax, () => nrRender()); });
 $("iataZx").addEventListener("click", () => { if (!state.data.iata[state.iataLeg]) return; zxOpen(state.iataLeg, () => state.data.iata[state.iataLeg], () => { markDirty("iata", "iataMsgs"); renderIata(); }); });
+
+// ---------- locked currencies (special-priced, kept out of the export) + review against the last export before downloading ----------
+state.locks = {}; state.lastexp = null; let lkLoaded = false;
+const lkCan = () => (typeof can === "function" ? can("fares") : true);
+const isLocked = (route, cur) => ((state.locks[route] || []).includes(cur));
+async function lkEnsure(force) {
+  if (!state.db || (lkLoaded && !force)) return;
+  lkLoaded = true;
+  try { const d = await state.db.doc("pricing/explocks").get(); state.locks = (d.exists && d.data().locks) || {}; } catch (e) { console.warn("locks load failed", e); }
+  if (location.hash === "#export" || !location.hash) try { renderPreview(); } catch (e) {}
+}
+async function lkToggle(route, cur) {
+  if (!lkCan()) return;
+  const cur0 = state.locks[route] || []; const on = !cur0.includes(cur);
+  const next = clone(state.locks); next[route] = on ? [...cur0, cur].sort() : cur0.filter((c) => c !== cur); if (!next[route].length) delete next[route];
+  try { await state.db.doc("pricing/explocks").set({ locks: next }); state.locks = next; }
+  catch (e) { showMsgs("exportMsgs", [{ kind: "bad", text: L("تعذّر حفظ القفل.", "Could not save the lock.") }]); return; }
+  renderPreview();
+  showMsgs("exportMsgs", [{ kind: "good", text: on
+    ? L(`🔒 قُفلت عملة ${cur} للروت ${route}: لن تُضاف إلى ملف التصدير إلا بعد تأكيدك.`, `🔒 ${cur} locked for ${route}: it won't be added to the export without your confirmation.`)
+    : L(`🔓 فُتح قفل عملة ${cur} للروت ${route}.`, `🔓 ${cur} unlocked for ${route}.`) }]);
+}
+/** Lock control for the currency shown in the preview */
+function lkPreviewBar() {
+  const el = $("pvLock"); if (!el) return;
+  const r = state.route, c = state.pvCur; if (!r || !c) { el.innerHTML = ""; return; }
+  const on = isLocked(r, c);
+  el.className = "pv-lock" + (on ? " on" : "");
+  el.innerHTML = (on ? `<span>🔒 ${L(`عملة <b>${c}</b> مقفولة لهذا الروت`, `<b>${c}</b> is locked for this route`)} <span class="itip" tabindex="0" data-tip="${L("سعر هذه العملة يُحدَّد بشكل خاص، فلا يُضاف إلى ملف التصدير تلقائيًا. عند الإضافة يسألك النظام: تخطّيها أو تضمينها.", "This currency is priced separately, so it isn't added to the export automatically; you'll be asked first.")}">!</span></span>` : "") +
+    (lkCan() ? `<button class="btn ghost sm" id="pvLockBtn" type="button">${on ? L(`🔓 فتح القفل`, "🔓 Unlock") : L(`🔒 قفل ${c} لهذا الروت`, `🔒 Lock ${c} for this route`)}</button>` : "");
+}
+document.addEventListener("click", (e) => { if (e.target.closest("#pvLockBtn")) lkToggle(state.route, state.pvCur); });
+
+// ---- last export (what Zenith should have now) ----
+const lxKey = (b) => `${b.Leg}|${b.Currency}|${b.FareBasis}`.replace(/[.#$/\[\]]/g, "_");
+const lxVal = (b) => Math.round((Number(b.AmountOW) || 0) + (Number(b.AmountYQ) || 0) + (Number(b.AmountYR) || 0));
+async function lxLoad() {
+  try { const d = await state.db.doc("pricing/lastexp").get(); state.lastexp = (d.exists && d.data().map) || {}; } catch (e) { state.lastexp = state.lastexp || {}; }
+}
+async function lxRecord(rows) {
+  if (!state.db) return; await lxLoad();
+  const map = clone(state.lastexp || {}); const t = Date.now();
+  for (const b of rows) if (b.PassengerType === "AD") map[lxKey(b)] = { v: b._del ? 0 : lxVal(b), t, ...(b._del ? { del: 1 } : {}), ...(state.me ? { by: state.me } : {}) };
+  try { await state.db.doc("pricing/lastexp").set({ map }); state.lastexp = map; } catch (e) { console.warn("last export save failed", e); }
+}
+const dxDate = (t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+let dxRun = null;
+/** Review the file against the last export, then download on confirmation */
+async function dxOpen(run) {
+  dxRun = run; $("dxBody").innerHTML = `<div class="muted">${L("جارٍ التحضير…", "Preparing…")}</div>`; $("dxBox").hidden = false;
+  await lxLoad();
+  const ad = state.basket.filter((b) => b.PassengerType === "AD");
+  const ch = [], fresh = [], same = [], dels = [], locked = [];
+  for (const b of ad) {
+    const k = lxKey(b), p = (state.lastexp || {})[k], v = lxVal(b);
+    const row = { b, p, v, lock: isLocked(b.Leg, b.Currency) };
+    if (row.lock && !b._del) locked.push(row);
+    if (b._del) dels.push(row); else if (row.lock && (!p || p.del || Math.abs(p.v - v) < 1)) continue; else if (!p || p.del) fresh.push(row); else if (Math.abs(p.v - v) >= 1) ch.push(row); else same.push(row);
+  }
+  ch.sort((x, y) => Math.abs((y.v - y.p.v) / (y.p.v || 1)) - Math.abs((x.v - x.p.v) / (x.p.v || 1)));
+  const legs = new Set(state.basket.map((b) => b.Leg)), curs = [...new Set(state.basket.map((b) => b.Currency))];
+  const pct = (r) => (r.p.v ? ((r.v - r.p.v) / r.p.v) * 100 : 0);
+  const tr = (r, kind) => {
+    const big = kind === "ch" && Math.abs(pct(r)) >= 15;
+    const prev = r.p && !r.p.del ? `<bdi dir="ltr">${fmt(r.p.v)}</bdi><small><bdi dir="ltr">${dxDate(r.p.t)}</bdi>${r.p.by ? " · " + esc(r.p.by) : ""}</small>` : `<span class="muted">${L("لم يُصدَّر من قبل", "Never exported")}</span>`;
+    const now = kind === "del" ? `<b class="dx-bad">${L("مسح (0)", "Delete (0)")}</b>` : `<bdi dir="ltr"><b>${fmt(r.v)}</b></bdi>`;
+    const d = kind === "ch" ? `<bdi dir="ltr" class="${r.v > r.p.v ? "dx-up" : "dx-dn"}">${r.v > r.p.v ? "▲" : "▼"} ${Math.abs(pct(r)).toFixed(1)}%</bdi>${big ? ' <span class="dx-big">⚠</span>' : ""}` : "";
+    return `<tr class="${r.lock && kind !== "del" ? "dx-lock" : ""}${big ? " dx-bigrow" : ""}"><td><b dir="ltr">${esc(r.b.Leg)}</b></td><td dir="ltr">${esc(r.b.Currency)}${r.lock ? " 🔒" : ""}</td><td dir="ltr">${esc(r.b.FareBasis)}</td><td>${prev}</td><td>${now}</td><td>${d}</td></tr>`;
+  };
+  const head = `<thead><tr><th>${L("الروت", "Route")}</th><th>${L("العملة", "Cur")}</th><th>${L("الكلاس", "Class")}</th><th>${L("آخر تصدير", "Last export")}</th><th>${L("في الملف الآن", "In this file")}</th><th>${L("التغيير", "Change")}</th></tr></thead>`;
+  const sec = (title, cls, rows, kind, open) => rows.length ? `<details class="dx-sec ${cls}" ${open ? "open" : ""}><summary>${title} <b>${rows.length}</b></summary><div style="overflow:auto"><table class="dx-tbl">${head}<tbody>${rows.map((r) => tr(r, kind)).join("")}</tbody></table></div></details>` : "";
+  $("dxBody").innerHTML =
+    `<div class="dx-sum"><span>${L("سطور الملف", "Lines")} <b>${state.basket.length}</b></span><span>${L("الروتات", "Routes")} <b>${legs.size}</b></span><span>${L("العملات", "Currencies")} <b dir="ltr">${curs.join(" · ")}</b></span></div>` +
+    (locked.length ? `<div class="dx-alert">🔒 ${L(`الملف يحتوي على عملات مقفولة (سعرها خاص): `, "The file includes locked currencies: ")}<b dir="ltr">${[...new Set(locked.map((r) => r.b.Leg + " " + r.b.Currency))].join("، ")}</b></div>` : "") +
+    (dels.length ? `<div class="dx-alert">🗑 ${L(`الملف يحتوي على ${dels.length} كلاس سيُصفَّر سعره في Zenith.`, `${dels.length} classes will be zeroed in Zenith.`)}</div>` : "") +
+    sec(L("⚠ تغيّر سعرها منذ آخر تصدير", "⚠ Changed since the last export"), "dx-ch", ch, "ch", true) +
+    sec(L("🗑 سطور مسح", "🗑 Delete lines"), "dx-del", dels, "del", true) +
+    sec(L("🔒 عملات مقفولة", "🔒 Locked currencies"), "dx-lk", locked.filter((r) => !ch.includes(r)), "fresh", true) +
+    sec(L("🆕 لم تُصدَّر من قبل", "🆕 Never exported before"), "dx-new", fresh, "fresh", !ch.length && fresh.length <= 12) +
+    sec(L("✓ بدون تغيير", "✓ Unchanged"), "dx-same", same, "same", false) +
+    `<div class="dx-note">${L("المقارنة بسعر البالغ (AD) شاملًا OW وYQ وYR، مقابل آخر ملف نُزِّل من النظام لكل روت وعملة وكلاس.", "Compared on the adult total (OW+YQ+YR) against the last file downloaded for each route, currency and class.")}</div>`;
+  $("dxGo").textContent = L(`تنزيل Almahal.xlsx (${state.basket.length} سطر)`, `Download Almahal.xlsx (${state.basket.length} lines)`);
+}
+function dxClose() { $("dxBox").hidden = true; dxRun = null; }
+$("dxX").addEventListener("click", dxClose); $("dxNo").addEventListener("click", dxClose);
+$("dxBox").addEventListener("click", (e) => { if (e.target.id === "dxBox") dxClose(); });
+$("dxGo").addEventListener("click", async () => {
+  const run = dxRun; const rows = state.basket.slice(); dxClose(); if (!run) return;
+  const ok = await run(); if (ok) lxRecord(rows);
+});
 
 // ---------- language (AR / EN) ----------
 // The page is authored in Arabic; in English mode every Arabic text node / placeholder / title / aria-label
