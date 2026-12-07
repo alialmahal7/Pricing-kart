@@ -1,13 +1,35 @@
 {
   "rules": {
     "users": {
-      "$uid": { ".read": "auth != null && auth.uid === $uid" },
-      ".write": false
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('perm').child('users').val() === true)",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || (root.child('users').child(auth.uid).child('perm').child('users').val() === true && $uid !== auth.uid && (!data.exists() || data.child('role').val() !== 'owner') && (!newData.exists() || (newData.child('role').val() !== 'owner' && newData.child('perm').child('users').val() !== true))))"
+      }
     },
     "pricing": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('role').val() === 'editor')",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
       "$doc": {
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || (root.child('users').child(auth.uid).child('role').val() === 'editor' && ($doc === 'fares' || $doc === 'iata' || $doc === 'log')))"
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || (($doc === 'log' || $doc === 'notes' || $doc === 'lastexp') && root.child('users').child(auth.uid).exists()) || (($doc === 'fares' || $doc === 'flights' || $doc === 'explocks') && (root.child('users').child(auth.uid).child('perm').child('fares').val() === true || (root.child('users').child(auth.uid).child('role').val() === 'editor' && !root.child('users').child(auth.uid).child('perm').exists()))) || (($doc === 'iata') && (root.child('users').child(auth.uid).child('perm').child('iata').val() === true || (root.child('users').child(auth.uid).child('role').val() === 'editor' && !root.child('users').child(auth.uid).child('perm').exists()))) || (($doc === 'excess') && root.child('users').child(auth.uid).child('perm').child('excess').val() === true) || (($doc === 'settings' || $doc === 'roe' || $doc === 'roehist') && root.child('users').child(auth.uid).child('perm').child('settings').val() === true) || (($doc === 'agreement') && root.child('users').child(auth.uid).child('perm').child('agreement').val() === true) || (($doc === 'proposals') && root.child('users').child(auth.uid).child('perm').child('prop').val() === true) || (($doc === 'pensettings' || $doc === 'penmeta' || $doc.beginsWith('penex-')) && root.child('users').child(auth.uid).child('perm').child('pen').val() === true))"
+      }
+    },
+    "public": {
+      ".read": true,
+      "fares": {
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || (root.child('users').child(auth.uid).child('perm').child('fares').val() === true || (root.child('users').child(auth.uid).child('role').val() === 'editor' && !root.child('users').child(auth.uid).child('perm').exists())))"
+      }
+    },
+    "presence": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "logins": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('perm').child('users').val() === true)",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".read": "auth != null && auth.uid === $uid"
       }
     }
   }
