@@ -4650,8 +4650,11 @@ $("shShare").addEventListener("click", async () => {
 });
 
 // ---------- "What's new": shown once to each signed-in person after an update ----------
-const WN_VER = "2026-12-06";
+const WN_VER = "2026-12-07";
 const WN_ITEMS = [
+  ["🔍", ["مقارنة الضرائب مع Zenith", "Compare taxes with Zenith"], ["من نافذة «إضافة أو تعديل روت» أو من تبويب ضرائب IATA، الصق جدول الضرائب من Zenith نصًّا أو صورةً، فتظهر الرموز المتطابقة والمختلفة والناقصة، ويمكن اعتماد قيم Zenith بنقرة.", "From “Add or edit route” or the IATA taxes tab, paste Zenith’s tax table as text or a screenshot to see matching, different and missing codes, and apply Zenith’s values in one click."], "iata"],
+  ["🗑", ["مسح كلاس من Zenith", "Delete a class from Zenith"], ["زر «مسح من Zenith» بجوار «أضف للتصدير» يضيف إلى ملف التصدير سطورًا بقيم صفرية للكلاس المختار، فيُمسح سعره عند رفع الملف إلى Zenith.", "The “Delete from Zenith” button adds zero-value lines for the chosen class to the export file, so its fare is removed when uploaded to Zenith."], "export"],
+  ["➕", ["الإضافة إلى ملف التصدير", "Adding to the export file"], ["إذا كان ملف التصدير يحتوي على سطور سابقة، يسألك النظام: الإضافة إليها، أو مسحها والبدء من جديد.", "If the export file already has lines, you choose to add to them or clear them and start again."], "export"],
   ["📤", ["مشاركة الروت كصورة", "Share a route as an image"], ["انقر بزر الفأرة الأيمن على أي روت، واختر «مشاركة كصورة» لإرسال أسعاره عبر واتساب بتصميم أنيق.", "Right-click any route and choose “Share as image” to send its fares on WhatsApp."], "export"],
   ["💬", ["الملاحظات والتعليقات", "Notes and comments"], ["اكتب ملاحظة تظهر لجميع الزملاء أعلى الصفحة، أو علّق على روت محدد من قائمة النقر الأيمن، ويمكن الرد على أي ملاحظة.", "Post a note everyone sees at the top, or comment on a route from the right-click menu; anyone can reply."], "notes"],
   ["🔔", ["الإشعارات", "Notifications"], ["يجمع الجرس كل تعديل أو تصدير يقوم به زملاؤك، والملاحظات والردود الجديدة، مع عدد ما لم تطّلع عليه.", "The bell gathers your colleagues’ changes, exports, notes and replies, with an unread count."], "bell"],
