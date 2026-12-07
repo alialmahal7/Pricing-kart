@@ -508,6 +508,18 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .wn-it b { font-size: 15.5px; } .wn-it p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
 .wn-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 26px 20px; border-top: 1px solid var(--line); font-size: 12.5px; } .wn-foot .btn { min-width: 110px; }
 .wn-btn { margin: 0 0 10px; border: 1px solid var(--side-line); background: rgba(255,255,255,.04); color: var(--side-ink); border-radius: 10px; padding: 8px; font: 600 13px var(--font-body); cursor: pointer; width: 100%; } .wn-btn:hover { border-color: var(--gold); color: #fff; } .wn-btn[hidden] { display: none; }
+.add-ask { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 12px; border: 1px solid #ecd391; border-inline-start: 5px solid var(--gold); background: #fff9e8; }
+:root[data-theme="dark"] .add-ask { background: #33270f; } .add-ask[hidden] { display: none; }
+.aa-q { display: grid; gap: 3px; font-size: 14px; } .aa-q .muted { font-size: 13px; } .aa-b { display: flex; flex-wrap: wrap; gap: 8px; } .aa-danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+#zdBox { position: fixed; inset: 0; z-index: 150; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #zdBox[hidden] { display: none; }
+.zd-pop { width: min(620px, 100%); } .zd-body { padding: 16px 22px 20px; display: grid; gap: 6px; } .zd-body .sh-lbl { margin-top: 8px; }
+.zd-rts { display: flex; flex-wrap: wrap; gap: 6px; } .zd-rt { background: #1e3a5f; color: #fff; border-radius: 7px; padding: 3px 10px; font: 700 13px var(--font-num); }
+.zd-extra { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font: 14px var(--font-num); text-transform: uppercase; max-width: 260px; }
+.zd-sum { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--bad) 7%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 25%, var(--line)); font-size: 13px; line-height: 1.8; }
+.zd-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.zd-open { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+tr.bk-del td { background: color-mix(in srgb, var(--bad) 9%, transparent) !important; color: var(--bad); }
+.bk-dcount { display: inline-block; margin-inline-start: 6px; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); border-radius: 99px; padding: 0 8px; font-size: 12px; font-weight: 700; }
 tr.lg-sum { cursor: pointer; } tr.lg-sum:hover td { background: color-mix(in srgb, var(--gold) 8%, transparent); }
 tr.lg-sum.open td { background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .lg-car { display: inline-block; color: var(--muted); font-size: 11px; transition: transform .15s; } [dir="rtl"] .lg-car { transform: scaleX(-1); }
@@ -728,6 +740,16 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     <div class="kpis mkpis m-only" id="mKpis" aria-label="ملخص"></div>
   </header>
   <div id="notesBar" hidden></div>
+  <div id="zdBox" hidden><div class="sh-pop zd-pop">
+    <div class="sh-head"><b>🗑 مسح كلاس من Zenith <span class="itip" tabindex="0" data-tip="تُضاف إلى ملف التصدير سطور للكلاس المختار بقيم صفرية في السعر وYQ وYR والوزن والقطع، فيُمسح السعر من Zenith عند رفع الملف.">!</span></b><button id="zdClose" type="button" aria-label="إغلاق">✕</button></div>
+    <div class="zd-body">
+      <div class="sh-lbl">الروتات</div><div id="zdRoutes" class="zd-rts"></div>
+      <div class="sh-lbl">الكلاسات الموجودة في النظام</div><div id="zdCls" class="sh-cls"></div>
+      <div class="sh-lbl">كلاس غير موجود في النظام (اختياري)</div><input id="zdExtra" class="zd-extra" dir="ltr" placeholder="T2, ZXX" autocomplete="off">
+      <div class="sh-lbl">العملات</div><div id="zdCur" class="sh-cls"></div>
+      <p id="zdSum" class="zd-sum"></p>
+      <div class="zd-acts"><button class="btn ghost" id="zdNo" type="button">إلغاء</button><button class="btn danger" id="zdAdd" type="button"></button></div>
+    </div></div></div>
   <div id="wnBox" hidden><div class="wn-pop">
     <div class="wn-head"><div><span class="wn-tag">تحديث جديد · <span id="wnDate" dir="ltr"></span></span><h2>ما الجديد في هذا التحديث</h2></div><button id="wnX" type="button" aria-label="إغلاق">✕</button></div>
     <div id="wnList"></div>
@@ -767,9 +789,11 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
       <div class="row between">
         <div class="row" id="curChips"></div>
         <div class="row">
+          <button class="btn ghost zd-open" id="zdOpenBtn" type="button" title="سطور بقيم صفرية لمسح كلاس من Zenith">🗑 مسح من Zenith</button>
           <button class="btn" id="addBtn">أضف للتصدير</button>
         </div>
       </div>
+      <div id="addAsk" class="add-ask" hidden></div>
       <div class="msgs" id="exportMsgs"></div>
     </div>
     <div class="card">
@@ -1746,51 +1770,73 @@ function renderPreview() {
 $("pvTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-pvcur]"); if (!b) return; state.pvCur = b.dataset.pvcur; renderPreview(); });
 function renderBasket() {
   if ($("kpis")) renderKpis();
-  $("bkCount").textContent = state.basket.length + " سطر";
+  const nd = state.basket.filter((r) => r._del).length;
+  $("bkCount").innerHTML = state.basket.length + " سطر" + (nd ? ` <span class="bk-dcount">🗑 ${nd} مسح</span>` : "");
   const cols = ["Leg", "FareBasis", "PassengerType", "Currency", "AmountOW", "AmountRT", "AmountYQ", "BagConceptType", "BaggageWeightAllowance", "BaggageExcessWeightAmount", "BagPieceAllowance", "BagWeightAllowancePerPiece", "BagPieceExcedentAmount"];
   if (!state.basket.length) { $("bkTable").innerHTML = `<tbody><tr><td class="muted">لسه ما أضفت حاجة. اختار خط وعملة واضغط «أضف للتصدير».</td></tr></tbody>`; }
   else {
     $("bkTable").innerHTML = `<thead><tr>${cols.map((c) => `<th class="num">${c}</th>`).join("")}</tr></thead><tbody>` +
-      state.basket.map((r, i) => `<tr class="${r.PassengerType === "AD" && i ? "blk" : ""}">${cols.map((c) => `<td class="num">${fmt(r[c])}</td>`).join("")}</tr>`).join("") + "</tbody>";
+      state.basket.map((r, i) => `<tr class="${r.PassengerType === "AD" && i ? "blk" : ""}${r._del ? " bk-del" : ""}">${cols.map((c, k) => `<td class="num">${!k && r._del ? "🗑 " : ""}${fmt(r[c])}</td>`).join("")}</tr>`).join("") + "</tbody>";
   }
   $("dlBtn").disabled = !state.basket.length; $("clrBtn").disabled = !state.basket.length;
 }
 
 let noTaxArmed = "";
+// build the lines first; when the export file already has lines, ask: add to them or start over
+function buildAddBatch() {
+  const msgs = []; const batch = []; const rs = state.multi ? state.multi.routes : [state.route];
+  for (const r of rs) for (const c of previewCurrencies()) { const res = exportRoute(r, c, state.data, state.data.settings);
+    if (res.error) { msgs.push({ kind: "bad", text: state.multi ? `${r} ${c}: ${res.error}` : `${c}: ${L("ما اتضاف.", "not added.")} ${res.error}` }); continue; }
+    batch.push(...blocksToRows(res.blocks)); }
+  return { rs, batch, msgs };
+}
+function commitAdd(mode, pack) {
+  const { rs, batch, msgs } = pack; const kOf = (b) => b.Leg + "|" + b.Currency + "|" + b.FareBasis; const keys = new Set(batch.map(kOf));
+  let replaced = 0;
+  if (mode === "replace") { replaced = state.basket.length; state.basket = [...batch]; }
+  else { const keep = state.basket.filter((b) => !keys.has(kOf(b))); replaced = state.basket.length - keep.length; state.basket = [...batch, ...keep]; }
+  saveBasket(); renderBasket(); $("addAsk").hidden = true;
+  if (batch.length) msgs.unshift({ kind: "good", text: mode === "replace"
+    ? L(`مُسح الملف القديم (${replaced} سطر)، وأُضيف ${batch.length} سطرًا جديدًا.`, `Old file cleared (${replaced} lines); ${batch.length} new lines added.`)
+    : L(`أُضيف ${batch.length} سطرًا إلى ملف التصدير${rs.length > 1 ? ` (${rs.length} روت · ${previewCurrencies().join(" + ")})` : ""}${replaced ? `، واستُبدل ${replaced} سطرًا مكرّرًا لنفس الروت والكلاس والعملة` : ""}.`, `Added ${batch.length} lines${replaced ? `; ${replaced} duplicate lines for the same route and currency were replaced` : ""}.`) });
+  showMsgs("bkMsgs", msgs);
+}
+let addPack = null;
 $("addBtn").addEventListener("click", () => {
-  if (state.multi) {
-    const rs = state.multi.routes; if (!rs.length) { showMsgs("bkMsgs", [{ kind: "bad", text: L("ما في روت محدد.", "No routes selected.") }]); return; }
-    const msgs = []; let added = 0; const batch = [];
-    for (const r of rs) for (const c of previewCurrencies()) { const res = exportRoute(r, c, state.data, state.data.settings);
-      if (res.error) { msgs.push({ kind: "bad", text: `${r} ${c}: ${res.error}` }); continue; } const rows = blocksToRows(res.blocks); batch.push(...rows); added += rows.length; }
-    state.basket = [...batch, ...state.basket]; saveBasket(); renderBasket();
-    if (added) msgs.unshift({ kind: "good", text: L(`اتضاف ${added} سطر لملف التصدير (${rs.length} روت · ${previewCurrencies().join(" + ")}).`, `Added ${added} lines (${rs.length} routes · ${previewCurrencies().join(" + ")}).`) });
-    showMsgs("bkMsgs", msgs); return;
-  }
-  if (!hasTax(state.route) && noTaxArmed !== state.route) {
+  if (state.multi && !state.multi.routes.length) { showMsgs("bkMsgs", [{ kind: "bad", text: L("ما في روت محدد.", "No routes selected.") }]); return; }
+  if (!state.multi && !hasTax(state.route) && noTaxArmed !== state.route) {
     noTaxArmed = state.route;
-    showMsgs("exportMsgs", [{ kind: "bad", text: `${state.route} ما عندو ضرايب نازلة في IATA، والضريبة حتتحسب 0. ضيف الضرايب من تبويب «ضرايب IATA»، أو اضغط «أضف للتصدير» تاني لو داير تصدّر كدا.` }]);
+    showMsgs("exportMsgs", [{ kind: "bad", text: `${state.route} ما عندو ضرايب نازلة في IATA، والضريبة حتتحسب 0. ضيف الضرايب من تبويب «ضرايب IATA»، أو اضغط «أضف للتصدير» تاني لو متأكد.` }]);
     return;
   }
   noTaxArmed = "";
-  const msgs = []; let added = 0;
-  for (const c of previewCurrencies()) {
-    const res = exportRoute(state.route, c, state.data, state.data.settings);
-    if (res.error) { msgs.push({ kind: "bad", text: `${c}: ما اتضاف. ${res.error}` }); continue; }
-    const rows = blocksToRows(res.blocks);
-    state.basket = [...rows, ...state.basket]; added += rows.length; // newest on top, like inserting at row 2
-  }
-  saveBasket(); renderBasket();
-  if (added) msgs.unshift({ kind: "good", text: `اتضاف ${added} سطر لملف التصدير.` });
-  showMsgs("bkMsgs", msgs);
+  const pack = buildAddBatch();
+  if (!state.basket.length || !pack.batch.length) { commitAdd("append", pack); return; }
+  addPack = pack;
+  const legs = new Set(state.basket.map((b) => b.Leg)); const kOf = (b) => b.Leg + "|" + b.Currency + "|" + b.FareBasis; const keys = new Set(pack.batch.map(kOf));
+  const dup = state.basket.filter((b) => keys.has(kOf(b))).length;
+  $("addAsk").innerHTML = `<div class="aa-q"><b>${L(`ملف التصدير فيه ${state.basket.length} سطرًا من ${legs.size} روت.`, `The export file already has ${state.basket.length} lines from ${legs.size} routes.`)}</b>
+      <span class="muted">${L(`ستُضاف ${pack.batch.length} سطرًا جديدًا.`, `${pack.batch.length} new lines will be added.`)}${dup ? " " + L(`منها ${dup} سطرًا لنفس الروت والكلاس والعملة موجودة مسبقًا، وستُستبدل بالجديدة.`, `${dup} existing lines for the same route, class and currency will be replaced.`) : ""}</span></div>
+    <div class="aa-b"><button class="btn" data-aa="append" type="button">➕ ${L("إضافة إلى الموجود", "Add to existing")}</button>
+      <button class="btn ghost aa-danger" data-aa="replace" type="button">🗑 ${L("مسح القديم والبدء من جديد", "Clear and start over")}</button>
+      <button class="btn ghost" data-aa="cancel" type="button">${L("إلغاء", "Cancel")}</button></div>`;
+  $("addAsk").hidden = false; $("addAsk").scrollIntoView({ block: "nearest" });
 });
+$("addAsk").addEventListener("click", (e) => { const b = e.target.closest("[data-aa]"); if (!b) return; const m = b.dataset.aa;
+  if (m === "cancel" || !addPack) { $("addAsk").hidden = true; addPack = null; return; } commitAdd(m, addPack); addPack = null; });
 let clearArmed = false;
 $("clrBtn").addEventListener("click", () => {
   if (!clearArmed) { clearArmed = true; $("clrBtn").textContent = "متأكد؟ اضغط تاني"; setTimeout(() => { clearArmed = false; $("clrBtn").textContent = "امسح الكل"; }, 3000); return; }
   clearArmed = false; $("clrBtn").textContent = "امسح الكل"; state.basket = []; saveBasket(); renderBasket(); showMsgs("bkMsgs", []);
 });
 function b64ToU8(b64) { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+let dlDelArmed = false;
 $("dlBtn").addEventListener("click", async () => {
+  const dels = state.basket.filter((r) => r._del);
+  if (dels.length && !dlDelArmed) { dlDelArmed = true; setTimeout(() => { dlDelArmed = false; }, 8000);
+    const g = [...new Set(dels.map((r) => `${r.Leg} ${r.FareBasis} ${r.Currency}`))];
+    showMsgs("bkMsgs", [{ kind: "bad", text: L(`⚠ الملف يحتوي على ${dels.length} سطر مسح ستصفّر الأسعار في Zenith: ${g.slice(0, 8).join("، ")}${g.length > 8 ? ` و${g.length - 8} أخرى` : ""}. اضغط «نزّل» مرة أخرى للتأكيد.`, `⚠ The file has ${dels.length} delete lines that will zero these fares in Zenith: ${g.slice(0, 8).join(", ")}. Click Download again to confirm.`) }]); return; }
+  dlDelArmed = false;
   try {
     const xlsx = await buildXlsx(b64ToU8(TEMPLATE_B64), state.basket);
     if (!state.dl) { showMsgs("bkMsgs", [{ kind: "bad", text: "التنزيل ما متاح في العرض ده. افتح الصفحة من claude.ai وجرّب تاني." }]); return; }
@@ -2680,6 +2726,7 @@ async function logExport(file) {
   if (/^Almahal\.xlsx$/i.test(file) && state.basket && state.basket.length) {
     const legs = [...new Set(state.basket.map((b) => b.Leg))]; const curs = [...new Set(state.basket.map((b) => b.Currency))];
     info = `${legs.slice(0, 6).join(", ")}${legs.length > 6 ? ` +${legs.length - 6}` : ""} · ${state.basket.length} lines · ${curs.join("/")}`;
+    const nd = state.basket.filter((b) => b._del).length; if (nd) info += ` · 🗑 ${nd} delete lines`;
   }
   const entry = { t: Date.now(), doc: "export", ch: [], more: 0, file, ...(info ? { info } : {}), ...(state.me ? { by: state.me } : {}) };
   state.log = [entry, ...state.log].slice(0, 250);
@@ -3629,6 +3676,7 @@ function ctxOpen(route, x, y) {
     <div class="ctx-info">🕘 ${le ? `${L("آخر تعديل", "Last edit")}: <bdi>${le.when}</bdi>${le.by ? ` · <bdi>${esc(le.by)}</bdi>` : ""}${le.what ? `<br><span>${le.what}</span>` : ""}` : L("ما في تعديل في السجل", "No edits in the log")}</div>
     <button data-ctx="rd" role="menuitem"><i>🔎</i>${L("تفاصيل الروت", "Route details")}</button>
     <button data-ctx="nr" role="menuitem"><i>✏️</i>${L("تعديل الروت", "Edit route")}</button>
+    <button data-ctx="zd" role="menuitem" class="ctx-danger-soft"><i>🗑</i>${L("مسح كلاس من Zenith", "Delete a class from Zenith")}</button>
     <button data-ctx="share" role="menuitem"><i>📤</i>${L("مشاركة كصورة", "Share as image")}</button>
     ${state.me ? `<button data-ctx="nt" role="menuitem"><i>💬</i>${L("تعليق على الروت", "Comment on route")}${ntRouteNotes(route).length ? ` <span class="muted">(${ntRouteNotes(route).length})</span>` : ""}</button>` : ""}
     ${n ? `<button data-ctx="add" role="menuitem"><i>＋</i>${L("أضف للتصدير", "Add to export")}</button>` : ""}
@@ -3666,6 +3714,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "pen") { penOpenFor(route); }
   else if (act === "nt") { notesOpen({ route }); }
   else if (act === "share") { shOpen(route); }
+  else if (act === "zd") { zdOpen(state.multi && state.multi.routes.includes(route) ? state.multi.routes : [route]); }
   else if (act === "hide") {
     try { await setHidden(route, true); setStatus(L(`${route} اتخفى. ترجّعو من مربع «مخفية».`, `${route} hidden. Restore it from the "Hidden" tile.`), "good"); }
     catch (er) { setStatus(L("ما قدرت أخفي الروت: ", "Couldn't hide route: ") + (er.code || er), "bad"); }
@@ -4147,7 +4196,7 @@ async function propLoad() {
 }
 async function propSave(msg) {
   if (!state.db) { showMsgs("propMsgs", [{ kind: "bad", text: L("الحفظ ما متاح هنا.", "Saving isn't available here.") }]); return false; }
-  const p = state.prop.cur; if (p) { const i = state.prop.list.findIndex((x) => x.id === p.id); const c = clone(p); if (i < 0) state.prop.list.unshift(c); else state.prop.list[i] = c; }
+  const p = state.prop.cur; if (p) { if (state.me) { p.by = state.me; p.byT = Date.now(); } const i = state.prop.list.findIndex((x) => x.id === p.id); const c = clone(p); if (i < 0) state.prop.list.unshift(c); else state.prop.list[i] = c; }
   try { await state.db.doc("pricing/proposals").set({ items: state.prop.list }); if (msg) showMsgs("propMsgs", [{ kind: "good", text: msg }]); return true; }
   catch (e) { showMsgs("propMsgs", [{ kind: "bad", text: L("الحفظ فشل، جرّب تاني.", "Saving failed. Try again.") }]); return false; }
 }
@@ -4164,40 +4213,63 @@ function propText(p) {
     if (l.remark) s += ` — ${l.remark}`;
     out.push(s); });
   if (p.note) out.push("", `Notes: ${p.note}`);
-  out.push("", "Prepared by Ali Al Mahal");
+  out.push("", `Prepared by ${propBy(p)}`);
   return out.join("\n");
 }
+const propBy = (p) => p.by || state.me || "Ali Al Mahal";
+const propBagTxt = (pc, kgpp) => (isNum(pc) && Number(pc) ? `${pc} PC · ${isNum(kgpp) ? Number(pc) * Number(kgpp) : "?"} KG` : "—");
+/** the picture: same look as the route share card (light card, coloured header, big fares) */
 async function propImage(p) {
-  const ls = propLines(p); const partner = p.type === "partner";
-  const cols = [["Route", 130, "l"], [partner ? "Agreement" : "Current", 130, "c"], ["Proposed", 130, "c"], ["Change", 170, "c"], ["Baggage", 160, "c"], ["Remarks", 260, "l"]];
-  const W = cols.reduce((a, c) => a + c[1], 0) + 64; const rowH = 38; const H = 150 + 44 + ls.length * rowH + (p.note ? 70 : 0) + 60;
-  const sc = 2; const cv = document.createElement("canvas"); cv.width = W * sc; cv.height = H * sc; const g = cv.getContext("2d"); g.scale(sc, sc);
-  try { await document.fonts.ready; } catch (e) {}
-  const navy = "#0b1b33", gold = "#c9a24a", line = "#e3e6ec", muted = "#6b7280";
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-  g.fillStyle = navy; g.fillRect(0, 0, W, 92); g.fillStyle = gold; g.fillRect(0, 92, W, 4);
-  g.fillStyle = "#ffffff"; g.font = "700 24px Lexend, Inter, Arial, sans-serif"; g.textBaseline = "middle"; g.fillText(p.title, 32, 38);
-  g.fillStyle = "#c8d0dd"; g.font = "400 14px Lexend, Inter, Arial, sans-serif"; g.fillText(`${propDate(p.t)}  ·  Lowest fare per route  ·  USD  ·  ${ls.length} route${ls.length === 1 ? "" : "s"}`, 32, 68);
-  let y = 120; let x = 32;
-  g.fillStyle = "#f3f5f8"; g.fillRect(32, y, W - 64, 40); g.fillStyle = navy; g.font = "700 13px Lexend, Inter, Arial, sans-serif";
-  cols.forEach(([h, w, a]) => { g.textAlign = a === "r" ? "right" : a === "c" ? "center" : "left"; g.fillText(h.toUpperCase(), a === "r" ? x + w - 12 : a === "c" ? x + w / 2 : x + 12, y + 20); x += w; });
-  y += 40;
-  const mono = "500 15px 'IBM Plex Mono', 'JetBrains Mono', Consolas, monospace";
+  const ls = propLines(p); const partner = p.type === "partner"; const hasRem = ls.some((l) => l.remark);
+  const cols = [["ROUTE", 170, "l"], [partner ? "AGREEMENT" : "CURRENT", 150, "c"], ["PROPOSED", 170, "c"], ["CHANGE", 190, "c"], ["BAGGAGE", 190, "c"], ...(hasRem ? [["REMARKS", 260, "l"]] : [])];
+  await Promise.all(["700 34px Lexend", "400 20px Lexend", "500 21px Lexend"].map((f) => document.fonts.load(f).catch(() => {})));
+  // wide enough for the title and the logo; extra room is shared between the columns
+  const mc = document.createElement("canvas").getContext("2d"); mc.font = `700 34px Lexend, "Segoe UI", sans-serif`;
+  const need = mc.measureText(p.title).width + 300; const base = cols.reduce((a, c) => a + c[1], 0);
+  if (base + 80 < need) { const k = (need - 80) / base; cols.forEach((c) => { c[1] = Math.round(c[1] * k); }); }
+  const P = 30, IN = 40, CW = cols.reduce((a, c) => a + c[1], 0) + IN * 2, W = CW + P * 2;
+  const HH = 150, TH = 62, RH = 96, NH = p.note ? 96 : 0, FH = 66, H = P * 2 + HH + TH + Math.max(ls.length, 1) * RH + NH + FH;
+  const S = 2, cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S; const g = cv.getContext("2d"); g.setTransform(S, 0, 0, S, 0, 0);
+  await Promise.all(["700 34px Lexend", "400 20px Lexend", "500 21px Lexend"].map((f) => document.fonts.load(f).catch(() => {})));
+  if (!shLogo) { const src = (document.querySelector("img.tarco-logo") || {}).src; if (src) { shLogo = new Image(); shLogo.src = src; await shLogo.decode().catch(() => {}); } }
+  const F = (w, z) => `${w} ${z}px Lexend, "Segoe UI", sans-serif`;
+  g.fillStyle = "#eef1f6"; g.fillRect(0, 0, W, H);
+  g.save(); g.shadowColor = "rgba(20,35,60,.12)"; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = "#fff"; shRR(g, P, P, CW, H - 2 * P, 26); g.fill(); g.restore();
+  g.save(); shRR(g, P, P, CW, H - 2 * P, 26); g.clip(); g.textBaseline = "alphabetic";
+  // header
+  g.fillStyle = "#22324f"; g.fillRect(P, P, CW, HH); g.fillStyle = "#c9a24a"; g.fillRect(P, P + HH - 5, CW, 5);
+  g.fillStyle = "#fff"; g.textAlign = "left"; g.font = F(700, 34); g.fillText(p.title, P + IN, P + 68);
+  g.font = F(400, 20); g.fillStyle = "#c8d3e3"; g.fillText(`${propDate(p.t)}  ·  Lowest fare per route  ·  USD  ·  ${ls.length} route${ls.length === 1 ? "" : "s"}`, P + IN, P + 108);
+  if (shLogo && shLogo.naturalWidth) { const lh = 46, lw = lh * shLogo.naturalWidth / shLogo.naturalHeight, bx = P + CW - IN - lw - 28, by = P + (HH - lh - 20) / 2 - 2;
+    g.fillStyle = "#fff"; shRR(g, bx, by, lw + 28, lh + 20, 14); g.fill(); g.drawImage(shLogo, bx + 14, by + 10, lw, lh); }
+  // column titles
+  let y = P + HH; g.fillStyle = "#f6f8fb"; g.fillRect(P, y, CW, TH); g.fillStyle = "#e6eaf0"; g.fillRect(P, y + TH - 2, CW, 2);
+  const cx = []; let x = P + IN; cols.forEach(([, w, a]) => { cx.push(a === "c" ? x + w / 2 : x); x += w; });
+  g.font = F(500, 19); g.fillStyle = "#7c8798";
+  cols.forEach(([h, , a], k) => { g.textAlign = a === "c" ? "center" : "left"; g.fillText(h, cx[k], y + 39); });
+  y += TH;
   ls.forEach((l, i) => {
-    if (i % 2) { g.fillStyle = "#fafbfc"; g.fillRect(32, y, W - 64, rowH); }
-    g.strokeStyle = line; g.beginPath(); g.moveTo(32, y + rowH); g.lineTo(W - 32, y + rowH); g.stroke();
-    const vals = [l.route, isNum(l.cur.usd) ? String(l.cur.usd) : "—", l.nu !== null ? String(l.nu) : "—",
-      l.diff !== null ? `${l.diff > 0 ? "+" : ""}${l.diff}  (${l.pct > 0 ? "+" : ""}${l.pct.toFixed(1)}%)` : "", l.bagNew ? `${propBag(l.cur.pc, l.cur.kgpp)} → ${propBag(l.newPc, l.newKgpp)}` : propBag(l.newPc, l.newKgpp), l.remark || ""];
-    x = 32;
-    cols.forEach(([, w, a], j) => { g.textAlign = a === "r" ? "right" : a === "c" ? "center" : "left";
-      g.font = j === 2 ? "700 16px 'IBM Plex Mono', Consolas, monospace" : j === 5 ? "400 13.5px Lexend, Inter, Arial, sans-serif" : mono;
-      g.fillStyle = j === 3 && l.diff ? (l.diff > 0 ? "#047857" : "#b91c1c") : j === 2 ? navy : j === 4 && l.bagNew ? "#92400e" : "#1f2937";
-      let v = vals[j]; while (g.measureText(v).width > w - 20 && v.length > 3) v = v.slice(0, -2) + "…";
-      g.fillText(v, a === "r" ? x + w - 12 : a === "c" ? x + w / 2 : x + 12, y + rowH / 2); x += w; });
-    y += rowH; });
-  g.textAlign = "left";
-  if (p.note) { y += 22; g.fillStyle = navy; g.font = "700 13px Lexend, Inter, Arial, sans-serif"; g.fillText("NOTES", 32, y); g.fillStyle = "#1f2937"; g.font = "400 14px Lexend, Inter, Arial, sans-serif"; let n = p.note; while (g.measureText(n).width > W - 64 && n.length > 3) n = n.slice(0, -2) + "…"; g.fillText(n, 32, y + 24); y += 40; }
-  g.fillStyle = muted; g.font = "400 12.5px Lexend, Inter, Arial, sans-serif"; g.fillText("Prepared by Ali Al Mahal · Fare Pricing", 32, H - 26);
+    if (i) { g.fillStyle = "#eef1f5"; g.fillRect(P, y, CW, 2); } const m = y + RH / 2;
+    g.textAlign = "left"; g.font = F(700, 28); g.fillStyle = "#121826"; g.fillText(l.route, cx[0], m + 10);
+    g.textAlign = "center"; g.font = F(400, 28); g.fillStyle = "#8b95a5"; g.fillText(isNum(l.cur.usd) ? "$" + l.cur.usd : "—", cx[1], m + 10);
+    if (l.nu !== null) { const amt = String(l.nu); g.font = F(700, 44); const aw = g.measureText(amt).width; g.font = F(500, 26); const dw = g.measureText("$").width + 3;
+      const sx = cx[2] - (aw + dw) / 2; g.textAlign = "left"; g.fillStyle = "#8b95a5"; g.fillText("$", sx, m + 15); g.font = F(700, 44); g.fillStyle = "#121826"; g.fillText(amt, sx + dw, m + 15); }
+    else { g.textAlign = "center"; g.font = F(400, 24); g.fillStyle = "#8b95a5"; g.fillText("unchanged", cx[2], m + 9); }
+    g.textAlign = "center";
+    if (l.diff !== null) { const up = l.diff > 0; g.font = F(700, 28); g.fillStyle = l.diff ? (up ? "#1f8a4c" : "#c0392b") : "#5c6677"; g.fillText(`${up ? "+" : ""}${l.diff}`, cx[3], m + 2);
+      g.font = F(400, 19); g.fillStyle = "#a3abb8"; g.fillText(`${l.pct > 0 ? "+" : ""}${l.pct.toFixed(1)}%`, cx[3], m + 30); }
+    g.font = F(l.bagNew ? 500 : 400, 24); g.fillStyle = l.bagNew ? "#92400e" : "#5c6677"; g.fillText(propBagTxt(l.newPc, l.newKgpp), cx[4], m + (l.bagNew ? 2 : 9));
+    if (l.bagNew) { g.font = F(400, 18); g.fillStyle = "#a3abb8"; g.fillText(`was ${propBagTxt(l.cur.pc, l.cur.kgpp)}`, cx[4], m + 30); }
+    if (hasRem && l.remark) { g.textAlign = "left"; g.font = F(400, 20); g.fillStyle = "#3b4454"; let v = l.remark; while (g.measureText(v).width > cols[5][1] - 10 && v.length > 3) v = v.slice(0, -2) + "…"; g.fillText(v, cx[5], m + 8); }
+    y += RH; });
+  if (p.note) { g.fillStyle = "#eef1f5"; g.fillRect(P, y, CW, 2); g.textAlign = "left"; g.font = F(500, 18); g.fillStyle = "#7c8798"; g.fillText("NOTES", P + IN, y + 36);
+    g.font = F(400, 21); g.fillStyle = "#1f2937"; let n = p.note; while (g.measureText(n).width > CW - IN * 2 && n.length > 3) n = n.slice(0, -2) + "…"; g.fillText(n, P + IN, y + 68); y += NH; }
+  // footer: who prepared it, and when it was last changed
+  g.fillStyle = "#eef1f5"; g.fillRect(P, y, CW, 2);
+  const d = new Date(p.byT || p.t); const when = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  g.font = F(400, 20); g.fillStyle = "#8b95a5"; g.textAlign = "left"; g.fillText(`Last updated: ${when}`, P + IN, y + 41);
+  g.textAlign = "right"; g.fillText(`Prepared by ${propBy(p)} · Tarco Aviation`, P + CW - IN, y + 41);
+  g.restore();
   return new Promise((res) => cv.toBlob((b) => res(b), "image/png"));
 }
 
@@ -4567,6 +4639,53 @@ function wnCheck() {
   let seen = null; try { seen = localStorage.getItem(wnKey()); } catch (e) {}
   if (seen !== WN_VER) setTimeout(wnOpen, 900);
 }
+
+// ---------- "delete from Zenith": lines with the fare, YQ, YR, weight and pieces set to 0 ----------
+const ZD_PAX = ["AD", "WCHR", "CHD", "INF"];
+const ZD = { routes: [], cls: new Set(), extra: "", curs: new Set() };
+const zdClassesOf = (r) => [...new Set(((state.data.fares[r] || {}).rows || []).map((x) => x.cls).filter(Boolean))];
+function zdRows(route, cls, cur) {
+  let src = [];
+  try { const res = exportRoute(route, cur, state.data, state.data.settings); if (!res.error) src = blocksToRows(res.blocks); } catch (e) {}
+  const leg = baseLeg(route); const mine = src.filter((x) => x.FareBasis === cls); const any = src.filter((x) => x.FareBasis === (src[0] || {}).FareBasis);
+  return ZD_PAX.map((pt) => {
+    const t = mine.find((x) => x.PassengerType === pt) || any.find((x) => x.PassengerType === pt) || {};
+    return { Leg: leg, FareBasis: cls, PassengerType: pt, Currency: cur, AmountOW: 0, AmountRT: 0, AmountYQ: 0, AmountYR: 0,
+      BagConceptType: t.BagConceptType ?? 0, BaggageWeightAllowance: 0, BaggageExcessWeightAmount: t.BaggageExcessWeightAmount ?? 0,
+      BagPieceAllowance: 0, BagWeightAllowancePerPiece: 0, BagPieceExcedentAmount: t.BagPieceExcedentAmount ?? 0, _del: true };
+  });
+}
+const zdExtra = () => ZD.extra.toUpperCase().split(/[\s,،]+/).filter(Boolean);
+const zdAllCls = () => [...new Set([...ZD.cls, ...zdExtra()])];
+function zdRender() {
+  const sysCls = [...new Set(ZD.routes.flatMap(zdClassesOf))];
+  $("zdRoutes").innerHTML = ZD.routes.map((r) => `<span class="zd-rt" dir="ltr">${esc(r)}</span>`).join("");
+  $("zdCls").innerHTML = sysCls.map((c) => `<label class="sh-ck"><input type="checkbox" data-zdc="${esc(c)}" ${ZD.cls.has(c) ? "checked" : ""}>${esc(c)}</label>`).join("") || `<span class="muted">${L("لا توجد كلاسات لهذه الروتات في النظام.", "No classes for these routes in the system.")}</span>`;
+  $("zdCur").innerHTML = CURRENCIES.map((c) => `<label class="sh-ck"><input type="checkbox" data-zdcur="${c}" ${ZD.curs.has(c) ? "checked" : ""}>${c}</label>`).join("");
+  const n = ZD.routes.length * zdAllCls().length * ZD.curs.size * ZD_PAX.length;
+  $("zdAdd").disabled = !n; $("zdAdd").textContent = L(`🗑 إضافة إلى ملف التصدير (${n} سطرًا)`, `🗑 Add to the export file (${n} lines)`);
+  $("zdSum").innerHTML = n ? L(`سيُضاف ${ZD.routes.length} روت × ${zdAllCls().length} كلاس × ${ZD.curs.size} عملة × 4 فئات ركاب، بقيم صفرية في: <b dir="ltr">AmountOW · AmountYQ · AmountYR · Weight · Pieces</b>.`, `${ZD.routes.length} routes × ${zdAllCls().length} classes × ${ZD.curs.size} currencies × 4 passenger types, with zeros in AmountOW · AmountYQ · AmountYR · weight · pieces.`) : L("اختر كلاسًا وعملة واحدة على الأقل.", "Pick at least one class and one currency.");
+}
+function zdOpen(routes) {
+  ZD.routes = routes.map(baseLeg).filter((r, i, a) => a.indexOf(r) === i); ZD.cls = new Set(); ZD.extra = ""; ZD.curs = new Set(previewCurrencies());
+  $("zdExtra").value = ""; $("zdBox").hidden = false; zdRender();
+}
+$("zdBox").addEventListener("click", (e) => { if (e.target.id === "zdBox" || e.target.closest("#zdClose") || e.target.closest("#zdNo")) $("zdBox").hidden = true; });
+$("zdBox").addEventListener("change", (e) => { const t = e.target;
+  if (t.dataset.zdc) t.checked ? ZD.cls.add(t.dataset.zdc) : ZD.cls.delete(t.dataset.zdc);
+  if (t.dataset.zdcur) t.checked ? ZD.curs.add(t.dataset.zdcur) : ZD.curs.delete(t.dataset.zdcur);
+  zdRender(); });
+$("zdExtra").addEventListener("input", (e) => { ZD.extra = e.target.value; zdRender(); });
+$("zdAdd").addEventListener("click", () => {
+  const batch = []; for (const r of ZD.routes) for (const c of zdAllCls()) for (const cur of CURRENCIES.filter((x) => ZD.curs.has(x))) batch.push(...zdRows(r, c, cur));
+  $("zdBox").hidden = true;
+  const pack = { rs: ZD.routes, batch, msgs: [] };
+  if (!state.basket.length) commitAdd("append", pack); else { commitAdd("append", pack); }
+  showMsgs("bkMsgs", [{ kind: "good", text: L(`أُضيف ${batch.length} سطر مسح (🗑) إلى ملف التصدير: ${ZD.routes.join("، ")} · ${zdAllCls().join("، ")}.`, `Added ${batch.length} delete lines (🗑): ${ZD.routes.join(", ")} · ${zdAllCls().join(", ")}.`) }]);
+  $("bkTable").scrollIntoView({ block: "nearest" });
+});
+$("zdOpenBtn").addEventListener("click", () => { const rs = state.multi ? state.multi.routes : state.route ? [state.route] : [];
+  if (!rs.length) { showMsgs("exportMsgs", [{ kind: "bad", text: L("حدّد روتًا أو أكثر أولًا.", "Select one or more routes first.") }]); return; } zdOpen(rs); });
 
 // ---------- language (AR / EN) ----------
 // The page is authored in Arabic; in English mode every Arabic text node / placeholder / title / aria-label
