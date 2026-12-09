@@ -521,6 +521,14 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .pv-lock:empty { display: none; } .pv-lock:not(.on) { justify-content: flex-end; }
 .pv-lock.on { padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, #7a1f2b 8%, var(--surface)); border: 1px solid color-mix(in srgb, #7a1f2b 35%, var(--line)); color: #7a1f2b; font-size: 14px; }
 :root[data-theme="dark"] .pv-lock.on { color: #f0a4ae; }
+#rmBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #rmBox[hidden] { display: none; }
+.rm-pop { width: min(560px, 100%); } .rm-body { padding: 16px 22px; display: grid; gap: 12px; font-size: 14px; }
+.rm-sec { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); } .rm-sec ul { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.rm-go { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); } .rm-go > b { color: var(--bad); }
+.rm-keep { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 25%, transparent); } .rm-keep > b { color: var(--good); }
+.rm-cls { font: 600 13px var(--font-num); } .rm-note { font-size: 12.5px; color: var(--muted); }
+.rm-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px; border-top: 1px solid var(--line); background: var(--bg); }
+.btn.rm-red { background: var(--bad); border-color: var(--bad); color: #fff; }
 #dxBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #dxBox[hidden] { display: none; }
 .dx-pop { width: min(860px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; } .dx-body { padding: 16px 22px; display: grid; gap: 12px; overflow: auto; }
 .dx-sum { display: flex; flex-wrap: wrap; gap: 8px; } .dx-sum span { border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: 13px; } .dx-sum b { font-family: var(--font-num); margin-inline-start: 4px; }
@@ -792,6 +800,11 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
     <div class="kpis mkpis m-only" id="mKpis" aria-label="ملخص"></div>
   </header>
   <div id="notesBar" hidden></div>
+  <div id="rmBox" hidden><div class="sh-pop rm-pop">
+    <div class="sh-head"><b>🗑 حذف الروت نهائيًا · <span id="rmTitle"></span></b><button id="rmX" type="button" aria-label="إغلاق">✕</button></div>
+    <div class="rm-body" id="rmBody"></div><div class="msgs" id="rmMsgs" style="padding:0 22px"></div>
+    <div class="rm-acts"><button class="btn ghost" id="rmNo" type="button">إلغاء</button><button class="btn rm-red" id="rmGo" type="button">🗑 حذف نهائي</button></div>
+  </div></div>
   <div id="dxBox" hidden><div class="sh-pop dx-pop">
     <div class="sh-head"><b>📋 مراجعة ملف التصدير قبل التنزيل <span class="itip" tabindex="0" data-tip="يُقارَن كل سعر في الملف بآخر سعر نُزِّل من النظام للروت والعملة والكلاس نفسها، فتظهر التغييرات غير المقصودة قبل رفع الملف إلى Zenith. التغيير الذي يتجاوز 15% يُميَّز بعلامة ⚠.">!</span></b><button id="dxX" type="button" aria-label="إغلاق">✕</button></div>
     <div class="dx-body" id="dxBody"></div>
@@ -3766,7 +3779,8 @@ function ctxOpen(route, x, y) {
     ${n ? `<button data-ctx="add" role="menuitem"><i>＋</i>${L("أضف للتصدير", "Add to export")}</button>` : ""}
     ${(state.data.iata[route] || []).length ? `<button data-ctx="ic" role="menuitem"><i>⧉</i>${L("انسخ الضرايب لروت تاني", "Copy taxes to other routes")}</button>` : ""}
     <button data-ctx="pen" role="menuitem"><i>⚖</i>${L("غرامات الروت", "Route penalties")}</button>
-    <hr><button data-ctx="hide" class="danger" role="menuitem"><i>⏸</i>${L("إخفاء الروت", "Hide route")}</button>`;
+    <hr><button data-ctx="hide" class="danger" role="menuitem"><i>⏸</i>${L("إخفاء الروت", "Hide route")}</button>
+    ${typeof rmCan === "function" && rmCan() ? `<button data-ctx="rm" class="danger" role="menuitem"><i>🗑</i>${L("حذف الروت نهائيًا", "Delete route permanently")}</button>` : ""}`;
   document.body.appendChild(m);
   const r = m.getBoundingClientRect(); const W = innerWidth, H = innerHeight;
   m.style.left = Math.max(6, Math.min(x - (document.dir === "rtl" || document.documentElement.dir === "rtl" ? r.width : 0), W - r.width - 6)) + "px";
@@ -3798,6 +3812,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "pen") { penOpenFor(route); }
   else if (act === "nt") { notesOpen({ route }); }
   else if (act === "share") { shOpen(route); }
+  else if (act === "rm") { rmOpen(route); }
   else if (act === "zd") { zdOpen(state.multi && state.multi.routes.includes(route) ? state.multi.routes : [route]); }
   else if (act === "hide") {
     try { await setHidden(route, true); setStatus(L(`${route} اتخفى. ترجّعو من مربع «مخفية».`, `${route} hidden. Restore it from the "Hidden" tile.`), "good"); }
@@ -5009,6 +5024,55 @@ $("dxBox").addEventListener("click", (e) => { if (e.target.id === "dxBox") dxClo
 $("dxGo").addEventListener("click", async () => {
   const run = dxRun; const rows = state.basket.slice(); dxClose(); if (!run) return;
   const ok = await run(); if (ok) lxRecord(rows);
+});
+
+// ---------- delete a route permanently (owners): fares, flight number, hidden flag and currency locks; IATA taxes and excess stay on the leg ----------
+const rmList = () => (Array.isArray(state.data.settings.deletedRoutes) ? state.data.settings.deletedRoutes : []);
+const isDeletedRoute = (r) => rmList().includes(r) && !((state.data.fares || {})[r] || {}).rows;
+const _allRoutesRm = allRoutes; allRoutes = function () { return _allRoutesRm().filter((r) => !isDeletedRoute(r)); };
+const _rdMatchesRm = rdMatches; rdMatches = function (q) { return _rdMatchesRm(q).filter((r) => !isDeletedRoute(r)); };
+const rmCan = () => state.role === "owner" || typeof can !== "function";
+let rmRoute = "";
+function rmOpen(route) {
+  rmRoute = route;
+  const rows = ((state.data.fares[route] || {}).rows || []); const fl = flightsOf(route);
+  const locks = (state.locks || {})[route] || []; const hid = isHidden(route);
+  const tax = (state.data.iata[route] || []).length; const ex = (state.data.excess || []).some((e) => String(e.leg).trim() === baseLeg(route));
+  const back = route.split("@")[0].split("-").reverse().join("-") + (viaOf(route) ? "@" + viaOf(route) : "");
+  $("rmTitle").innerHTML = `<bdi dir="ltr">${esc(routeLabel(route))}</bdi>`;
+  $("rmBody").innerHTML = `
+    <div class="rm-sec rm-go"><b>${L("سيُحذف نهائيًا:", "Will be deleted:")}</b><ul>
+      <li>${rows.length ? L(`أسعار <b>${rows.length}</b> كلاس:`, `<b>${rows.length}</b> class fares:`) + ` <bdi dir="ltr" class="rm-cls">${rows.map((r) => `${esc(r.cls)} $${fmt(r.USD)}`).join(" · ")}</bdi>` : L("لا توجد أسعار.", "No fares.")}</li>
+      ${fl ? `<li>${L("رقم الرحلة", "Flight number")} <bdi dir="ltr"><b>${esc(fl)}</b></bdi></li>` : ""}
+      ${hid ? `<li>${L("حالة الإخفاء", "Hidden flag")}</li>` : ""}
+      ${locks.length ? `<li>${L("أقفال العملات:", "Currency locks:")} <bdi dir="ltr">${locks.join(", ")}</bdi></li>` : ""}
+    </ul></div>
+    <div class="rm-sec rm-keep"><b>${L("يبقى كما هو:", "Stays:")}</b><ul>
+      ${tax ? `<li>${L(`ضرائب IATA (${tax} رمز)`, `IATA taxes (${tax} codes)`)}</li>` : ""}
+      ${ex ? `<li>${L(`الوزن الزائد للخط ${baseLeg(route)}`, `Excess baggage of ${baseLeg(route)}`)}</li>` : ""}
+      <li>${L("الروت العكسي", "The return route")} <bdi dir="ltr">${esc(routeLabel(back))}</bdi></li>
+    </ul></div>
+    <div class="rm-note">${L("يُسجَّل الحذف في سجل التعديلات باسمك، ويمكن التراجع عنه من زر «رجّع» في السجل.", "The deletion is logged under your name and can be undone from the log.")}</div>`;
+  $("rmGo").disabled = false; $("rmGo").textContent = L("🗑 حذف نهائي", "🗑 Delete permanently");
+  showMsgs("rmMsgs", []); $("rmBox").hidden = false;
+}
+const rmClose = () => { $("rmBox").hidden = true; rmRoute = ""; };
+$("rmX").addEventListener("click", rmClose); $("rmNo").addEventListener("click", rmClose);
+$("rmBox").addEventListener("click", (e) => { if (e.target.id === "rmBox") rmClose(); });
+$("rmGo").addEventListener("click", async () => {
+  const route = rmRoute; if (!route || !rmCan()) return;
+  if (!state.db) { showMsgs("rmMsgs", [{ kind: "bad", text: L("الحفظ غير متاح هنا.", "Saving unavailable.") }]); return; }
+  $("rmGo").disabled = true; $("rmGo").textContent = L("جارٍ الحذف…", "Deleting…");
+  try {
+    if (state.data.fares[route]) { delete state.data.fares[route]; await persistDoc("fares", { routes: state.data.fares }); dirty.fares = false; }
+    if (flightsOf(route)) { delete state.data.flights[route]; await persistDoc("flights", { map: state.data.flights }); }
+    const s = state.data.settings; s.hiddenRoutes = hiddenList().filter((x) => x !== route);
+    s.deletedRoutes = [...new Set([...rmList(), route])].sort(); await persistDoc("settings", s);
+    if ((state.locks || {})[route]) { const nx = clone(state.locks); delete nx[route]; try { await state.db.doc("pricing/explocks").set({ locks: nx }); state.locks = nx; } catch (e) {} }
+    if (state.route === route) state.route = null;
+    if (state.multi) { state.multi.routes = state.multi.routes.filter((r) => r !== route); if (!state.multi.routes.length) state.multi = null; }
+    rmClose(); renderAll(); setStatus(L(`🗑 حُذف الروت ${route} نهائيًا. للتراجع: سجل التعديلات ← «رجّع».`, `🗑 ${route} deleted. Undo from the log.`), "good");
+  } catch (e) { $("rmGo").disabled = false; $("rmGo").textContent = L("🗑 حذف نهائي", "🗑 Delete permanently"); showMsgs("rmMsgs", [{ kind: "bad", text: L("تعذّر الحذف: ", "Couldn't delete: ") + (e.code || e.message || e) }]); }
 });
 
 // ---------- language (AR / EN) ----------
