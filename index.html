@@ -417,7 +417,7 @@ nav button[aria-selected="true"] { background: var(--gold); color: var(--gold-in
 .nr-n { display: inline-block; margin-inline-start: 6px; padding: 1px 10px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-ink); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); font: 700 12px var(--font-body); vertical-align: middle; } .nr-n:empty { display: none; }
 td.nr-i { text-align: center; color: var(--muted); font: 600 13px var(--font-num); }
 .nr-tot { font: 600 12.5px var(--font-num); color: var(--muted); direction: ltr; text-align: left; }
-.rd.nr table td select { width: 100%; font: 13px var(--font-num); padding: 6px 4px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); }
+.rd.nr table td select { width: 100%; font: 500 13px var(--font-body); padding: 6px 4px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); }
 .rd-sum { background: var(--gold-soft); border: 1.5px solid var(--gold); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
 .btn.danger { background: transparent; color: var(--bad); border-color: var(--bad); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -595,6 +595,13 @@ tr.lg-det td { font-size: 13px; background: color-mix(in srgb, var(--gold) 4%, t
 td input { width: 100%; min-width: 70px; font: 13px var(--font-num); padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); direction: ltr; }
 label.f { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 label.f input, label.f select { font: 14px var(--font-num); padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); min-width: 110px; direction: ltr; }
+
+label.f select { font: 500 14px var(--font-body); direction: rtl; height: 38px; padding: 0 12px 0 30px; min-width: 150px; cursor: pointer; appearance: none; -webkit-appearance: none;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235f6b7d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 11px center; }
+label.f select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
+label.f select option { font: 500 14px var(--font-body); }
+label.f input:not([type="checkbox"]):not([type="file"]):not([type="radio"]) { height: 38px; }
+
 .grid-f { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .msgs { display: grid; gap: 6px; }
 .msg { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); }
@@ -656,6 +663,7 @@ td.wrap { white-space: normal; min-width: 220px; font-size: 12px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
 .tile b { display: block; font: 600 18px var(--font-num); direction: ltr; text-align: right; }
+.tile-pct { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font: 600 12px var(--font-num); vertical-align: middle; }
 .tile span { font-size: 12px; color: var(--muted); }
 [hidden] { display: none !important; }
 :root[lang="en"] { --font-body: "Lexend", "Alexandria", "Segoe UI", Tahoma, sans-serif; }
@@ -2194,7 +2202,9 @@ function renderCompare() {
   $("cmpStatus").value = state.cmp.status;
   const r = state.cmp.result;
   if (!r) { $("cmpTiles").innerHTML = ""; $("cmpTable").innerHTML = `<tbody><tr><td class="muted">ارفع ملف FareExport عشان تبدأ المقارنة.</td></tr></tbody>`; $("cmpCount").textContent = ""; $("cmpMore").hidden = true; return; }
-  $("cmpTiles").innerHTML = ST_ORDER.map((k) => `<div class="tile click" role="button" tabindex="0" data-st="${k}" aria-pressed="${state.cmp.status === k}"><span><span class="st st-${k}">${ST[k]}</span></span><b>${(r.summary[k] || 0).toLocaleString("en-US")}</b></div>`).join("");
+  const cmpTot = ST_ORDER.reduce((t, k) => t + (r.summary[k] || 0), 0) || 1;
+  const cmpP = (n) => { const p = n / cmpTot * 100; return !n ? "0%" : p < 0.1 ? "<0.1%" : (p < 10 ? p.toFixed(1) : Math.round(p)) + "%"; };
+  $("cmpTiles").innerHTML = ST_ORDER.map((k) => `<div class="tile click" role="button" tabindex="0" data-st="${k}" aria-pressed="${state.cmp.status === k}"><span><span class="st st-${k}">${ST[k]}</span></span><b>${(r.summary[k] || 0).toLocaleString("en-US")}<small class="tile-pct">${cmpP(r.summary[k] || 0)}</small></b></div>`).join("");
   const list = cmpFiltered(); const shown = list.slice(0, state.cmp.limit);
   $("cmpCount").textContent = `${list.length.toLocaleString("en-US")} سطر${list.length > shown.length ? ` · معروض ${shown.length}` : ""}`;
   $("cmpMore").hidden = list.length <= shown.length;
