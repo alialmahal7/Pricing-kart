@@ -982,7 +982,7 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
   <!-- AGREEMENT -->
   <section id="tab-agr" hidden>
     <div class="card">
-      <div class="row between"><div><h2 id="agTitle">الاتفاقيات</h2><span class="muted" id="agSub" style="font-size:12.5px"></span></div><div class="row"><label class="f" style="grid-auto-flow:column;align-items:center;gap:8px">بحث <input id="agSearch" placeholder="PZU أو KRT-CAI" style="width:160px"></label><button class="btn gold" id="agCmp" aria-pressed="false">قارن بالسيستم</button></div></div>
+      <div class="row between"><div><h2 id="agTitle">الاتفاقيات</h2><span class="muted" id="agSub" style="font-size:12.5px"></span></div><div class="row"><label class="f" style="grid-auto-flow:column;align-items:center;gap:8px">بحث <input id="agSearch" placeholder="PZU أو KRT-CAI" style="width:160px"></label><button class="btn gold" id="agCmp" aria-pressed="false">قارن بالكرتونة</button></div></div>
       <div id="agSummary"></div>
       <h3 class="ag-h">الأسعار (USD) والعفش</h3>
       <div class="tbl" style="max-height:none"><table id="agFares" class="ag-t"></table></div>
@@ -1100,8 +1100,8 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
   <!-- COMPARE -->
   <section id="tab-compare" hidden style="display:grid;gap:16px">
     <div class="card">
-      <div class="row between"><h2>مقارنة الأسعار مع السيستم</h2><span class="muted" id="cmpFile">ما في ملف مرفوع</span></div>
-      <p class="muted" style="margin:0">ارفع ملف FareExport من السيستم. سعر السيستم = AmountOW + AmountYR + AmountYQ + ضريبة IATA حسب نوع الراكب، وبيتقارن بالسعر الفي الصفحة (الطفل 85%، الرضيع 25%) وبالعفش. الفروقات الصغيرة بتتجاهل: SDG أقل من 1,000، EGP أقل من 50، OMR و KWD أقل من 0.5، والباقي أقل من 1.</p>
+      <div class="row between"><h2>مقارنة الأسعار مع Zenith</h2><span class="muted" id="cmpFile">ما في ملف مرفوع</span></div>
+      <p class="muted" style="margin:0">ارفع ملف FareExport من Zenith. سعر Zenith = AmountOW + AmountYR + AmountYQ + ضريبة IATA حسب نوع الراكب، ويُقارَن بسعر الكرتونة (الطفل 85%، الرضيع 25%) وبالعفش. تُتجاهَل الفروقات الصغيرة: SDG أقل من 1,000، EGP أقل من 50، OMR و KWD أقل من 0.5، والباقي أقل من 1.</p>
       <div class="row"><input type="file" id="cmpInput" accept=".xlsx"><button class="btn ghost" id="cmpCsv">نزّل النتيجة CSV</button></div>
       <div class="msgs" id="cmpMsgs"></div>
       <div class="tiles" id="cmpTiles"></div>
@@ -1585,22 +1585,22 @@ function compareSystem(sysRows, data, s) {
     const ow = numv(r.AmountOW), yr = numv(r.AmountYR), yq = numv(r.AmountYQ);
     const it = { leg, fb, pax, cur, ow, yr, yq, tax: null, sysTotal: null, expected: null, diff: null, status: "", note: "", bag: [] };
     items.push(it);
-    if (!CURRENCIES.includes(cur)) { it.status = "nocur"; it.note = "عملة ما موجودة في الصفحة"; it.sysTotal = r2(ow + yr + yq); continue; }
+    if (!CURRENCIES.includes(cur)) { it.status = "nocur"; it.note = "العملة غير موجودة في الكرتونة"; it.sysTotal = r2(ow + yr + yq); continue; }
     const lt = legTaxes(leg, cur, data);
     const tax = lt && !lt.error ? (pax === "INF" ? lt.inf : pax === "CHD" ? lt.chd : lt.ad) : null;
     it.tax = tax; it.sysTotal = r2(ow + yr + yq + (tax || 0));
     const fareRow = (((data.fares || {})[leg] || {}).rows || []).find((x) => String(x.cls || "").trim().toUpperCase() === fb.toUpperCase());
-    if (!fareRow) { it.status = "noref"; it.note = (((data.fares || {})[leg] || {}).rows || []).length ? "الكلاس ما موجود في الصفحة" : "الوجهة ما عندها أسعار في الصفحة"; continue; }
+    if (!fareRow) { it.status = "noref"; it.note = (((data.fares || {})[leg] || {}).rows || []).length ? "الكلاس غير موجود في الكرتونة" : "الوجهة ليس لها أسعار في الكرتونة"; continue; }
     seen.add(leg + "|" + fareRow.cls.toUpperCase() + "|" + pax + "|" + cur);
     const P = cur === "SDG" && isNum(fareRow.USD) ? Number(fareRow.USD) * roeFor(leg, s) : Number(fareRow[cur]);
-    if (!isNum(P)) { it.status = "noref"; it.note = `ما في سعر ${cur} في الصفحة`; continue; }
+    if (!isNum(P)) { it.status = "noref"; it.note = `لا يوجد سعر ${cur} في الكرتونة`; continue; }
     const res = priceClass({ flt: fareRow.flt, cls: fareRow.cls, total: P, cur, pc: fareRow.pc, kg: fareRow.kg, route: leg }, data, s);
     const k = res.breakdown;
     it.expected = pax === "INF" ? k.totINF : pax === "CHD" ? k.totCHD : r2(P);
     if (tax === null) { it.status = "notax"; it.note = "الوجهة ما عندها ضرايب IATA"; }
     it.diff = r2(it.sysTotal - it.expected);
     const line = res.lines[paxIdx[pax] !== undefined ? paxIdx[pax] : 0];
-    for (const [f, label] of BAG_FIELDS) { const a = numv(r[f]), b = numv(line[f]); if (Math.abs(a - b) > 0.001) it.bag.push(`${label}: السيستم ${a} · الصفحة ${b}`); }
+    for (const [f, label] of BAG_FIELDS) { const a = numv(r[f]), b = numv(line[f]); if (Math.abs(a - b) > 0.001) it.bag.push(`${label}: Zenith ${a} · الكرتونة ${b}`); }
     if (it.status) continue;
     const tol = tolFor(cur);
     if (it.diff > tol) it.status = "over"; else if (it.diff < -tol) it.status = "under"; else if (it.bag.length) it.status = "bag"; else it.status = "ok";
@@ -1613,7 +1613,7 @@ function compareSystem(sysRows, data, s) {
       if (!isNum(P)) continue;
       for (const pax of ["AD", "CHD", "INF"]) {
         if (seen.has(leg + "|" + String(row.cls).toUpperCase() + "|" + pax + "|" + cur)) continue;
-        items.push({ leg, fb: row.cls, pax, cur, ow: null, yr: null, yq: null, tax: null, sysTotal: null, expected: null, diff: null, status: "missing", note: sysLegs.has(leg) ? "موجود في الصفحة وما نازل في السيستم" : "الوجهة كلها ما نازلة في السيستم", bag: [] });
+        items.push({ leg, fb: row.cls, pax, cur, ow: null, yr: null, yq: null, tax: null, sysTotal: null, expected: null, diff: null, status: "missing", note: sysLegs.has(leg) ? "موجود في الكرتونة وغير موجود في Zenith" : "الوجهة كلها غير موجودة في Zenith", bag: [] });
       }
     }
   }
@@ -1639,7 +1639,7 @@ function setStatus(text, kind) { const s = $("status"); s.textContent = text; s.
 function showMsgs(id, list) { $(id).innerHTML = list.map((m) => `<div class="msg ${m.kind || ""}">${esc(m.text)}</div>`).join(""); }
 
 // ---------- tabs ----------
-const TABS = [["export", "التصدير"], ["calc", "حاسبة"], ["fares", "الأسعار"], ["sheet", "كشف الأسعار"], ["iata", "ضرايب IATA"], ["excess", "الوزن الزائد"], ["compare", "مقارنة مع السيستم"], ["log", "سجل التعديلات"], ["agr", "الاتفاقيات"], ["pen", "الغرامات"], ["settings", "الإعدادات"]];
+const TABS = [["export", "التصدير"], ["calc", "حاسبة"], ["fares", "الأسعار"], ["sheet", "كشف الأسعار"], ["iata", "ضرايب IATA"], ["excess", "الوزن الزائد"], ["compare", "مقارنة مع Zenith"], ["log", "سجل التعديلات"], ["agr", "الاتفاقيات"], ["pen", "الغرامات"], ["settings", "الإعدادات"]];
 const ICONS = {
   export: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
@@ -2179,7 +2179,7 @@ $("iataDelLeg").addEventListener("click", () => { if (!state.data.iata[state.iat
 $("iataSave").addEventListener("click", () => saveDoc("iata", { legs: state.data.iata }, "iataMsgs"));
 
 // ---------- compare ----------
-const ST = { over: "سعر زايد", under: "سعر ناقص", bag: "عفش مختلف", notax: "بدون ضرايب", missing: "ما نازل في السيستم", ok: "مطابق", noref: "ما ليهو مرجع", nocur: "عملة ما مدعومة" };
+const ST = { over: "سعر زايد", under: "سعر ناقص", bag: "عفش مختلف", notax: "بدون ضرايب", missing: "غير موجود في Zenith", ok: "مطابق", noref: "ما ليهو مرجع", nocur: "عملة ما مدعومة" };
 const ST_ORDER = ["over", "under", "bag", "notax", "missing", "ok", "noref", "nocur"];
 state.cmp = { rows: null, result: null, file: "", limit: 300, status: "problems" };
 function runCompare() { if (!state.cmp.rows) return; state.cmp.result = compareSystem(state.cmp.rows, state.data, state.data.settings); }
@@ -2208,7 +2208,7 @@ function renderCompare() {
   const list = cmpFiltered(); const shown = list.slice(0, state.cmp.limit);
   $("cmpCount").textContent = `${list.length.toLocaleString("en-US")} سطر${list.length > shown.length ? ` · معروض ${shown.length}` : ""}`;
   $("cmpMore").hidden = list.length <= shown.length;
-  $("cmpTable").innerHTML = `<thead><tr><th>النتيجة</th><th>الوجهة</th><th>الكلاس</th><th>الراكب</th><th>العملة</th><th class="num">السيستم</th><th class="num">المفروض</th><th class="num">الفرق</th><th>العفش / ملاحظة</th></tr></thead><tbody>` +
+  $("cmpTable").innerHTML = `<thead><tr><th>النتيجة</th><th>الوجهة</th><th>الكلاس</th><th>الراكب</th><th>العملة</th><th class="num">Zenith</th><th class="num">الكرتونة</th><th class="num">الفرق</th><th>العفش / ملاحظة</th></tr></thead><tbody>` +
     shown.map((i) => `<tr><td><span class="st st-${i.status}">${ST[i.status]}</span></td><td class="num">${esc(i.leg)}</td><td class="num">${esc(i.fb)}</td><td>${i.pax}</td><td>${i.cur}</td><td class="num">${fmt(i.sysTotal)}</td><td class="num">${fmt(i.expected)}</td><td class="num" style="color:${i.diff > 0 ? "var(--bad)" : i.diff < 0 ? "var(--accent)" : "inherit"}">${i.diff === null ? "" : (i.diff > 0 ? "+" : "") + fmt(i.diff) + " " + cmpPct(i)}</td><td class="wrap">${esc([i.note, ...i.bag].filter(Boolean).join(" · "))}</td></tr>`).join("") + "</tbody>";
 }
 $("cmpInput").addEventListener("change", async (e) => {
@@ -2233,7 +2233,7 @@ $("cmpCsv").addEventListener("click", async () => {
   const list = cmpFiltered(); const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const csv = "﻿" + ["Status,Leg,FareBasis,PassengerType,Currency,AmountOW,AmountYR,AmountYQ,Tax,SystemTotal,Expected,Diff,Notes"].concat(list.map((i) => [tr(ST[i.status]), i.leg, i.fb, i.pax, i.cur, i.ow, i.yr, i.yq, i.tax, i.sysTotal, i.expected, i.diff, [i.note, ...i.bag].filter(Boolean).map(tr).join(" | ")].map(q).join(","))).join("\r\n");
   if (!state.dl) { showMsgs("cmpMsgs", [{ kind: "bad", text: "التنزيل ما متاح في العرض ده." }]); return; }
-  try { await state.dl.save({ filename: LANG === "en" ? "system-audit.csv" : "مقارنة-السيستم.csv", data: new Blob([csv]) }); } catch (err) { if (err && err.code !== "declined") showMsgs("cmpMsgs", [{ kind: "bad", text: "التنزيل فشل." }]); }
+  try { await state.dl.save({ filename: LANG === "en" ? "system-audit.csv" : "مقارنة-Zenith.csv", data: new Blob([csv]) }); } catch (err) { if (err && err.code !== "declined") showMsgs("cmpMsgs", [{ kind: "bad", text: "التنزيل فشل." }]); }
 });
 
 // ---------- excess ----------
@@ -2621,7 +2621,7 @@ function parseTaxRows(rows) { // rows: objects keyed by the header row (readXlsx
   if (!rows.length) return { error: "الملف فاضي." };
   const keys = Object.keys(rows[0]); const k = (n) => keys.find((h) => h.trim().toLowerCase() === n) || keys.find((h) => h.trim().toLowerCase().startsWith(n));
   const ci = { route: k("route"), code: k("code"), amt: k("amount"), cur: k("currency"), ex: k("exempt") };
-  if (!ci.route || !ci.code || !ci.amt) return { error: "الملف ما فيهو عناوين Route و Code و Amount. نزّل الملف من السيستم وعدّل فيهو." };
+  if (!ci.route || !ci.code || !ci.amt) return { error: "الملف ما فيهو عناوين Route و Code و Amount. نزّل الملف من الكرتونة وعدّل فيه." };
   const curs = new Set(taxCurList()); const out = {}; const errors = []; let last = "";
   rows.forEach((r, i) => {
     const line = i + 2; const route = norm(r[ci.route]).toUpperCase().replace(/\s+/g, "") || last; const code = norm(r[ci.code]).toUpperCase();
@@ -3646,7 +3646,7 @@ function renderAgr() {
   const gl = { PZU: L("بورتسودان", "Port Sudan"), KRT: L("الخرطوم", "Khartoum"), TRN: L("ترانزيت", "Transit") };
   // fares
   let nDiff = 0, nMiss = 0;
-  const fh = `<colgroup><col style="width:110px"><col><col>${cmp ? "<col><col><col><col>" : ""}</colgroup><thead><tr><th>${L("الروت", "Route")}</th><th>${L("الاتفاقية USD", "Agreement USD")}</th><th>${L("العفش", "Baggage")}</th>${cmp ? `<th>${L("السيستم (أقل كلاس)", "System (lowest class)")}</th><th>${L("الفرق", "Diff")}</th><th>${L("عفش السيستم", "System baggage")}</th><th>${L("الحالة", "Status")}</th>` : ""}</tr></thead><tbody>`;
+  const fh = `<colgroup><col style="width:110px"><col><col>${cmp ? "<col><col><col><col>" : ""}</colgroup><thead><tr><th>${L("الروت", "Route")}</th><th>${L("الاتفاقية USD", "Agreement USD")}</th><th>${L("العفش", "Baggage")}</th>${cmp ? `<th>${L("الكرتونة (أقل كلاس)", "System (lowest class)")}</th><th>${L("الفرق", "Diff")}</th><th>${L("عفش الكرتونة", "System baggage")}</th><th>${L("الحالة", "Status")}</th>` : ""}</tr></thead><tbody>`;
   let body = "";
   for (const g of ["PZU", "KRT", "TRN"]) {
     const list = a.fares.filter((f) => agGroup(f.route) === g && match(f.route)); if (!list.length) continue;
@@ -3655,7 +3655,7 @@ function renderAgr() {
       let extra = "", cls = "";
       if (cmp) {
         const sr = agSysFare(f.route); const hid = isHidden(f.route);
-        if (!sr) { nMiss++; cls = "diff"; extra = `<td class="muted">—</td><td></td><td></td><td class="d-up st">${hid ? L("مخفي", "hidden") : L("ما موجود في السيستم", "not in system")}</td>`; }
+        if (!sr) { nMiss++; cls = "diff"; extra = `<td class="muted">—</td><td></td><td></td><td class="d-up st">${hid ? L("مخفي", "hidden") : L("غير موجود في الكرتونة", "not in system")}</td>`; }
         else { const d = Number(sr.USD) - Number(f.usd); const sbPer = isNum(sr.pc) && Number(sr.pc) ? Math.round(Number(sr.kg) / Number(sr.pc)) : null;
           const bagOk = Number(sr.pc) === Number(f.pc) && sbPer === Number(f.kgPerPc); const ok = d === 0 && bagOk; if (!ok) { nDiff++; cls = "diff"; }
           extra = `<td>${fmt(sr.USD)} <span class="muted">${esc(sr.cls || "")}</span></td><td class="${d > 0 ? "d-up" : d < 0 ? "d-dn" : "d-ok"}">${d === 0 ? "✓" : `<bdi dir="ltr">${(d > 0 ? "+" : "") + fmt(d)}</bdi>`}</td><td class="${bagOk ? "d-ok" : "d-up"}">${agBag(sr.pc, sbPer)}</td><td class="st ${ok ? "d-ok" : "d-up"}">${ok ? L("مطابق", "match") : L("مختلف", "differs")}${hid ? " · " + L("مخفي", "hidden") : ""}</td>`; }
@@ -3666,7 +3666,7 @@ function renderAgr() {
   $("agFares").innerHTML = fh + (body || `<tr><td colspan="${cmp ? 7 : 3}" class="muted">${L("ما في نتيجة.", "No results.")}</td></tr>`) + "</tbody>";
   // excess
   let eDiff = 0;
-  const eh = `<thead><tr><th>${L("الروت", "Route")}</th><th>USD</th><th>SDG (${fmt(a.excessSdgRate)})</th>${cmp ? `<th>${L("السيستم USD", "System USD")}</th><th>${L("الفرق", "Diff")}</th>` : ""}</tr></thead><tbody>`;
+  const eh = `<thead><tr><th>${L("الروت", "Route")}</th><th>USD</th><th>SDG (${fmt(a.excessSdgRate)})</th>${cmp ? `<th>${L("الكرتونة USD", "System USD")}</th><th>${L("الفرق", "Diff")}</th>` : ""}</tr></thead><tbody>`;
   $("agExcess").innerHTML = eh + a.excess.filter((e) => match(e.route)).map((e) => { let x = "", c = "";
     if (cmp) { const sv = agSysExcess(e.route); if (sv === null) { eDiff++; c = "diff"; x = `<td class="muted">—</td><td class="d-up st">${L("ما موجود", "missing")}</td>`; }
       else { const d = Math.round((Number(sv) - Number(e.usd)) * 100) / 100; if (d) { eDiff++; c = "diff"; } x = `<td>${fmt(sv)}</td><td class="${d > 0 ? "d-up" : d < 0 ? "d-dn" : "d-ok"}">${d === 0 ? "✓" : `<bdi dir="ltr">${(d > 0 ? "+" : "") + fmt(d)}</bdi>`}</td>`; } }
@@ -3675,7 +3675,7 @@ function renderAgr() {
   const pt = [L("تعديل", "Modify"), L("استرجاع", "Refund"), L("عدم حضور", "No-show")];
   $("agPen").innerHTML = `<colgroup><col style="width:30%"><col><col><col><col><col><col></colgroup><thead><tr><th rowspan="2">${L("المحطات", "Stations")}</th><th colspan="3">${L("طالع", "Outbound")}</th><th colspan="3">${L("جاي", "Inbound")}</th></tr><tr>${[...pt, ...pt].map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>` +
     a.penalties.filter((p) => !q || p.stations.some((s) => q.includes(s) || s.includes(q))).map((p) => `<tr><td class="rt" style="font-size:12.5px;white-space:normal;line-height:1.5"><bdi dir="ltr">${esc(p.group === "Domestic" ? L("الداخلي", "Domestic") : p.group)}</bdi></td>${[...p.out, ...p.in].map((v) => `<td>${fmt(v)}</td>`).join("")}</tr>`).join("") + "</tbody>";
-  $("agSummary").innerHTML = cmp ? `<div class="sugg"><span>${L(`المقارنة: <b>${nDiff}</b> روت سعرو أو عفشو مختلف، و<b>${nMiss}</b> روت ما موجود في السيستم، و<b>${eDiff}</b> روت وزنو الزائد مختلف. «السيستم» هنا يعني أسعار الصفحة دي.`, `Comparison: <b>${nDiff}</b> routes differ in fare or baggage, <b>${nMiss}</b> not in the system, <b>${eDiff}</b> excess rates differ.`)}</span></div>` : "";
+  $("agSummary").innerHTML = cmp ? `<div class="sugg"><span>${L(`المقارنة: <b>${nDiff}</b> روت سعرو أو عفشو مختلف، و<b>${nMiss}</b> روت غير موجود في الكرتونة، و<b>${eDiff}</b> روت وزنو الزائد مختلف.`, `Comparison: <b>${nDiff}</b> routes differ in fare or baggage, <b>${nMiss}</b> not in the system, <b>${eDiff}</b> excess rates differ.`)}</span></div>` : "";
 }
 $("agSearch").addEventListener("input", renderAgr);
 $("agCmp").addEventListener("click", () => { state.agCmp = !state.agCmp; renderAgr(); });
@@ -4382,7 +4382,7 @@ function renderProp() {
   $("propLegs").innerHTML = `<div class="routes">${all.length ? all.map((r) => { const c = propCurrent(p, r);
     return `<button class="chip ${propAgrFare(r) ? "agr" : ""}" aria-pressed="${chosen.has(r)}" data-propleg="${r}"><span class="rn">${r}</span><span class="meta" dir="ltr">${c && isNum(c.usd) ? "$" + c.usd : "—"}</span></button>`; }).join("") : `<p class="muted">${p.type === "partner" ? L("ما في اتفاقية محفوظة.", "No agreement saved.") : L("ما في روت بالبحث ده.", "No routes match.")}</p>`}</div>`;
   const curH = p.type === "partner" ? L("سعر الاتفاقية", "Agreement") : L("السعر الحالي", "Current");
-  $("propTable").innerHTML = p.lines.length ? `<thead><tr><th>${L("الروت", "Route")}</th><th>${L("رحلة", "Flight")}</th>${p.type === "partner" ? `<th class="num">${L("في السيستم", "System")}</th>` : ""}<th class="num">${curH}</th><th class="num">${L("المقترح", "Proposed")}</th><th class="num">${L("الفرق", "Change")}</th><th>${L("العفش الحالي", "Baggage")}</th><th>${L("عفش جديد (قطع × كيلو)", "New baggage (pc × kg)")}</th><th>${L("ملاحظة", "Remark")}</th><th></th></tr></thead><tbody>` +
+  $("propTable").innerHTML = p.lines.length ? `<thead><tr><th>${L("الروت", "Route")}</th><th>${L("رحلة", "Flight")}</th>${p.type === "partner" ? `<th class="num">${L("في الكرتونة", "System")}</th>` : ""}<th class="num">${curH}</th><th class="num">${L("المقترح", "Proposed")}</th><th class="num">${L("الفرق", "Change")}</th><th>${L("العفش الحالي", "Baggage")}</th><th>${L("عفش جديد (قطع × كيلو)", "New baggage (pc × kg)")}</th><th>${L("ملاحظة", "Remark")}</th><th></th></tr></thead><tbody>` +
     p.lines.map((l, i) => { const c = propCurrent(p, l.route) || {}; const s = propSys(l.route); const nu = isNum(l.usd) ? Number(l.usd) : null; const d = nu !== null && isNum(c.usd) ? nu - c.usd : null;
       return `<tr><td class="num"><b>${l.route}</b></td><td class="num muted">${esc(flightsOf(l.route) || "")}</td>${p.type === "partner" ? `<td class="num muted">${s && isNum(s.usd) ? s.usd : "—"}</td>` : ""}<td class="num">${isNum(c.usd) ? c.usd : "—"}${propLocal(l.route, c.usd)}</td>
         <td><input class="prop-in" data-pi="${i}" data-pk="usd" value="${esc(l.usd ?? "")}" inputmode="decimal" placeholder="${isNum(c.usd) ? c.usd : ""}">${propLocal(l.route, nu)}</td>
@@ -4453,7 +4453,7 @@ async function propApply(id) {
     }
     x.status = "applied"; x.appliedAt = Date.now(); if (state.prop.cur && state.prop.cur.id === id) state.prop.cur.status = "applied";
     await propSave(); renderAll();
-    showMsgs("propMsgs", [{ kind: "good", text: L(`اتطبّق على ${done.length} روت${x.type === "partner" ? " واتحدّثت الاتفاقية" : ""}. باقي الكلاسات اتحسبت بالـ ladder.`, `Applied to ${done.length} routes${x.type === "partner" ? " and updated the agreement" : ""}. Other classes follow the ladder.`) }, ...(skipped.length ? [{ kind: "bad", text: L(`ما عندها أسعار في السيستم فاتخطّت: ${skipped.join("، ")}`, `No fares in the system, skipped: ${skipped.join(", ")}`) }] : [])]);
+    showMsgs("propMsgs", [{ kind: "good", text: L(`اتطبّق على ${done.length} روت${x.type === "partner" ? " واتحدّثت الاتفاقية" : ""}. باقي الكلاسات اتحسبت بالـ ladder.`, `Applied to ${done.length} routes${x.type === "partner" ? " and updated the agreement" : ""}. Other classes follow the ladder.`) }, ...(skipped.length ? [{ kind: "bad", text: L(`ليس لها أسعار في الكرتونة، فتُخطّيت: ${skipped.join("، ")}`, `No fares in the system, skipped: ${skipped.join(", ")}`) }] : [])]);
   } catch (e) { showMsgs("propMsgs", [{ kind: "bad", text: L("التطبيق فشل: ", "Applying failed: ") + (e.code || e) }]); }
 }
 
@@ -5017,7 +5017,7 @@ $("dxGo").addEventListener("click", async () => {
 const I18N_EXACT = {
   "أقسام النظام": "System sections", "نظام التسعير": "Pricing System", "قالب 900": "900 template",
   "لوحة التسعير والتصدير": "Pricing & Export Console", "بيحمّل البيانات…": "Loading data…",
-  "التصدير": "Export", "حاسبة": "Calculator", "الأسعار": "Fares", "ضرايب IATA": "IATA Taxes", "الوزن الزائد": "Excess Baggage", "مقارنة مع السيستم": "System Audit", "الإعدادات": "Settings",
+  "التصدير": "Export", "حاسبة": "Calculator", "الأسعار": "Fares", "ضرايب IATA": "IATA Taxes", "الوزن الزائد": "Excess Baggage", "مقارنة مع Zenith": "Zenith Audit", "الإعدادات": "Settings",
   "الخرطوم": "Khartoum", "بورتسودان": "Port Sudan", "كسلا": "Kassala", "دنقلا": "Dongola", "الداخلي": "Domestic", "ترانزيت": "Transit", "الكل": "All",
   "1. اختار الوجهة": "1. Choose a destination", "الرقم تحت الخط = عدد الكلاسات": "Number under the route = number of classes",
   "بحث": "Search", "KRT أو JED أو 204": "KRT, JED or 204", "أضف للتصدير": "Add to export",
@@ -5047,15 +5047,15 @@ const I18N_EXACT = {
   "البالغ": "Adult", "الطفل": "Child", "الرضيع": "Infant", "ما معفي": "Not exempt", "الرضيع معفي": "Infant exempt", "الطفل والرضيع معفيين": "Child & infant exempt",
   "اكتب الوجهة بالشكل ده: KRT-ADD": "Write the leg like this: KRT-ADD",
   "سعر كيلو الوزن الزائد لكل خط": "Excess baggage rate per kg, by route", "+ خط": "+ Route", "احفظ": "Save",
-  "مقارنة الأسعار مع السيستم": "Compare fares with the booking system", "ما في ملف مرفوع": "No file uploaded",
-  "ارفع ملف FareExport من السيستم. سعر السيستم = AmountOW + AmountYR + AmountYQ + ضريبة IATA حسب نوع الراكب، وبيتقارن بالسعر الفي الصفحة (الطفل 85%، الرضيع 25%) وبالعفش. الفروقات الصغيرة بتتجاهل: SDG أقل من 1,000، EGP أقل من 50، OMR و KWD أقل من 0.5، والباقي أقل من 1.":
+  "مقارنة الأسعار مع Zenith": "Compare fares with the booking system", "ما في ملف مرفوع": "No file uploaded",
+  "ارفع ملف FareExport من Zenith. سعر Zenith = AmountOW + AmountYR + AmountYQ + ضريبة IATA حسب نوع الراكب، ويُقارَن بسعر الكرتونة (الطفل 85%، الرضيع 25%) وبالعفش. تُتجاهَل الفروقات الصغيرة: SDG أقل من 1,000، EGP أقل من 50، OMR و KWD أقل من 0.5، والباقي أقل من 1.":
     "Upload the FareExport file from the system. System price = AmountOW + AmountYR + AmountYQ + IATA tax by passenger type, compared with the page price (child 85%, infant 25%) and the baggage. Small differences are ignored: SDG under 1,000, EGP under 50, OMR and KWD under 0.5, others under 1.",
   "نزّل النتيجة CSV": "Download result CSV", "النتيجة": "Status", "الراكب": "Passenger", "اعرض أكتر": "Show more", "كل المشاكل": "All problems",
-  "سعر زايد": "Over-priced", "سعر ناقص": "Under-priced", "عفش مختلف": "Baggage differs", "بدون ضرايب": "No taxes", "ما نازل في السيستم": "Missing in system", "مطابق": "Match", "ما ليهو مرجع": "No reference", "عملة ما مدعومة": "Unsupported currency",
+  "سعر زايد": "Over-priced", "سعر ناقص": "Under-priced", "عفش مختلف": "Baggage differs", "بدون ضرايب": "No taxes", "غير موجود في Zenith": "Missing in system", "مطابق": "Match", "ما ليهو مرجع": "No reference", "عملة ما مدعومة": "Unsupported currency",
   "ارفع ملف FareExport عشان تبدأ المقارنة.": "Upload a FareExport file to start the comparison.",
-  "السيستم": "System", "المفروض": "Expected", "الفرق": "Diff", "العفش / ملاحظة": "Baggage / Note",
-  "عملة ما موجودة في الصفحة": "Currency not on the page", "الكلاس ما موجود في الصفحة": "Class not on the page", "الوجهة ما عندها أسعار في الصفحة": "Leg has no fares on the page",
-  "الوجهة ما عندها ضرايب IATA": "Leg has no IATA taxes", "موجود في الصفحة وما نازل في السيستم": "On the page but not in the system", "الوجهة كلها ما نازلة في السيستم": "Whole leg is missing in the system",
+  "السيستم": "System", "الكرتونة": "System", "المفروض": "Expected", "الفرق": "Diff", "العفش / ملاحظة": "Baggage / Note",
+  "العملة غير موجودة في الكرتونة": "Currency not on the page", "الكلاس غير موجود في الكرتونة": "Class not on the page", "الوجهة ليس لها أسعار في الكرتونة": "Leg has no fares on the page",
+  "الوجهة ما عندها ضرايب IATA": "Leg has no IATA taxes", "موجود في الكرتونة وغير موجود في Zenith": "On the page but not in the system", "الوجهة كلها غير موجودة في Zenith": "Whole leg is missing in the system",
   "الوزن": "Weight", "القطع": "Pieces", "كيلو/قطعة": "KG/piece", "سعر الكيلو الزايد": "Excess kg rate", "سعر القطعة الزايدة": "Extra piece rate", "الصفحة": "page",
   "بقرا الملف…": "Reading the file…", "الملف ده ما شكل FareExport (ما لقيت عمود Leg أو AmountOW)": "This doesn't look like a FareExport file (no Leg or AmountOW column)",
   "ارفع الملف أول.": "Upload the file first.", "التنزيل ما متاح في العرض ده.": "Downloads aren't available in this view.", "التنزيل فشل.": "Download failed.",
@@ -5079,7 +5079,7 @@ const I18N_EXACT = {
   "كشف الأسعار للمبيعات": "Fare sheet for sales", "نزّل الكشف Excel": "Download sheet (Excel)", "أضف أسعار الطفل والرضيع": "Include child and infant fares",
   "كشف مرتب للمكاتب والوكلاء: سعر كل كلاس شامل الضرايب بالعملات الإنت مختارها، مع العفش. الملف جاهز للطباعة أو الحفظ PDF من الإكسل.": "A clean sheet for offices and agents: each class price including taxes in the currencies you pick, with baggage. The file is ready to print or save as PDF from Excel.",
   "كل حفظة في الأسعار والضرايب والوزن الزائد والإعدادات والـ ROE وأرقام الرحلات بتتسجّل هنا: شنو اتغيّر، كان كم وبقى كم، ومتين. «رجّع» بترجّع التعديل وتحفظ طوالي.": "Every save to fares, taxes, excess, settings, ROE and flight numbers is recorded here: what changed, old and new values, and when. «Undo» reverts the change and saves immediately.",
-  "القسم": "Section", "تفاصيل الروت": "Route details", "عملات التصدير": "Export currencies", "الاتفاقيات": "Agreements", "قارن بالسيستم": "Compare with system", "الأسعار (USD) والعفش": "Fares (USD) and baggage", "الوزن الزائد (سعر الكيلو)": "Excess baggage (per kg)", "الغرامات (USD) · للرجوع بس": "Penalties (USD) · reference only", "PZU أو KRT-CAI": "PZU or KRT-CAI", "الروتات المخفية": "Hidden routes", "⏸ إخفاء الروت": "⏸ Hide route", "الروتات دي ما بتظهر في القايمة ولا البحث ولا الوضع السريع، وما بتدخل في التحديث الجماعي. أسعارها وضرايبها محفوظة.": "These routes don't appear in lists, search or quick mode, and are skipped by bulk updates. Their fares and taxes stay saved.", "حدّث أسعار الجنيه": "Update SDG fares", "تحديث أسعار الجنيه": "Update SDG fares", "حدّث واحفظ": "Update and save", "تسعير سريع": "Quick pricing", "🔍 روت أو رقم رحلة": "🔍 Route or flight no.", "آخر الروتات": "Recent routes", "النظام الكامل ↗": "Full system ↗", "↶ رجوع خطوة": "↶ Step back", "العملات": "Currencies", "أضف ونزّل Almahal.xlsx": "Add and download Almahal.xlsx", "أضف بس": "Add only", "⚡ الوضع السريع": "⚡ Quick mode", "رجوع": "Back", "+ روت جديد": "+ New route", "إضافة أو تعديل روت": "Add or edit route", "روت جديد": "New route", "1. ضرايب IATA": "1. IATA taxes", "2. الأسعار": "2. Fares", "3. رقم الرحلة": "3. Flight no.", "4. الوزن الزائد (سعر الكيلو)": "4. Excess (per kg)", "+ كلاس": "+ Class", "احفظ وصدّر": "Save and export", "الروت": "Route", "املأ الفاضي بالمقترح": "Fill empty with suggested", "انسخ لروتات تانية…": "Copy to other routes…", "الروتات الحتنسخ ليها (افصل بينهم بفاصلة أو مسافة)": "Target routes (separate with comma or space)", "اقتراحات:": "Suggestions:", "طريقة النسخ": "Copy mode", "أضف الناقص بس": "Add missing only", "بدّل الكل": "Replace all", "انسخ واحفظ": "Copy and save", "خصم الكونكشن الداخلي عبر بورتسودان (USD)": "Domestic connection discount via PZU (USD)", "ملخص": "Summary", "الكيلو الزايد": "Excess / kg", "القطعة الزايدة": "Excess / piece", "ريت الجنيه للوزن الزائد (1 دولار =)": "SDG rate for excess (1 USD =)", "العملة الأساسية": "Base currency",
+  "القسم": "Section", "تفاصيل الروت": "Route details", "عملات التصدير": "Export currencies", "الاتفاقيات": "Agreements", "قارن بالكرتونة": "Compare with system", "الأسعار (USD) والعفش": "Fares (USD) and baggage", "الوزن الزائد (سعر الكيلو)": "Excess baggage (per kg)", "الغرامات (USD) · للرجوع بس": "Penalties (USD) · reference only", "PZU أو KRT-CAI": "PZU or KRT-CAI", "الروتات المخفية": "Hidden routes", "⏸ إخفاء الروت": "⏸ Hide route", "الروتات دي ما بتظهر في القايمة ولا البحث ولا الوضع السريع، وما بتدخل في التحديث الجماعي. أسعارها وضرايبها محفوظة.": "These routes don't appear in lists, search or quick mode, and are skipped by bulk updates. Their fares and taxes stay saved.", "حدّث أسعار الجنيه": "Update SDG fares", "تحديث أسعار الجنيه": "Update SDG fares", "حدّث واحفظ": "Update and save", "تسعير سريع": "Quick pricing", "🔍 روت أو رقم رحلة": "🔍 Route or flight no.", "آخر الروتات": "Recent routes", "النظام الكامل ↗": "Full system ↗", "↶ رجوع خطوة": "↶ Step back", "العملات": "Currencies", "أضف ونزّل Almahal.xlsx": "Add and download Almahal.xlsx", "أضف بس": "Add only", "⚡ الوضع السريع": "⚡ Quick mode", "رجوع": "Back", "+ روت جديد": "+ New route", "إضافة أو تعديل روت": "Add or edit route", "روت جديد": "New route", "1. ضرايب IATA": "1. IATA taxes", "2. الأسعار": "2. Fares", "3. رقم الرحلة": "3. Flight no.", "4. الوزن الزائد (سعر الكيلو)": "4. Excess (per kg)", "+ كلاس": "+ Class", "احفظ وصدّر": "Save and export", "الروت": "Route", "املأ الفاضي بالمقترح": "Fill empty with suggested", "انسخ لروتات تانية…": "Copy to other routes…", "الروتات الحتنسخ ليها (افصل بينهم بفاصلة أو مسافة)": "Target routes (separate with comma or space)", "اقتراحات:": "Suggestions:", "طريقة النسخ": "Copy mode", "أضف الناقص بس": "Add missing only", "بدّل الكل": "Replace all", "انسخ واحفظ": "Copy and save", "خصم الكونكشن الداخلي عبر بورتسودان (USD)": "Domestic connection discount via PZU (USD)", "ملخص": "Summary", "الكيلو الزايد": "Excess / kg", "القطعة الزايدة": "Excess / piece", "ريت الجنيه للوزن الزائد (1 دولار =)": "SDG rate for excess (1 USD =)", "العملة الأساسية": "Base currency",
   "اكتب السعر بالعملة الأساسية للخط بس (الخانة الدهبية): عملة محطة القيام، والدولار لمحطات السودان. باقي العملات بتتحسب بسعر صرف الأسعار، والجنيه بريت الوزن الزائد.": "Enter the rate in the leg's base currency only (the gold-bordered cell): the departure airport currency, or USD for Sudan airports. Other currencies use the fare exchange rates; SDG uses the excess rate.", "امسح الكلاس": "Delete class", "الدهبي اتحسب من دولار الكلاس الأول": "Gold = calculated from the first class USD", "للعرض بس": "View only", "مجموع ضرايب IATA · USD": "IATA tax totals · USD", "ابحث": "Search", "محطة أو رقم رحلة: CAI أو 140": "Station or flight no.: CAI or 140", "قفل": "Close",
   "+ كلاس جديد": "+ New class", "الخانات الدهبية اتحسبت أوتوماتيك من دولار الكلاس الأول، وبتقدر تكتب فيها بإيدك.": "Gold cells were calculated from the first class USD; you can still type over them.",
   "مجموع ضرايب IATA": "IATA tax totals", "للعرض بس، بتتعدّل من تبويب «ضرايب IATA»": "View only; edit them in the «IATA Taxes» tab", "↶ رجوع خطوة": "↶ Step back", "تصدير…": "Export…",
@@ -5118,8 +5118,8 @@ const I18N_PATTERNS = [
   [/^([\d,]+) سطر$/, (m, n) => `${n} lines`],
   [/^(\d+) وجهة$/, (m, n) => `${n} legs`], [/^(\d+) كود$/, (m, n) => `${n} codes`],
   [/^الوجهة: (.+)$/, (m, l) => `Leg: ${l}`],
-  [/ما في سعر (\S+) في الصفحة/g, (m, c) => `no ${c} price on the page`],
-  [/: السيستم (\S+) · الصفحة (\S+)/g, (m, a, b) => `: system ${a} · page ${b}`],
+  [/لا يوجد سعر (\S+) في الكرتونة/g, (m, c) => `no ${c} price on the page`],
+  [/: Zenith (\S+) · الكرتونة (\S+)/g, (m, a, b) => `: Zenith ${a} · system ${b}`],
   [/^اتقارن ([\d,]+) سطر بالريت OUT (\S+) و IN (\S+)\.$/, (m, n, o, i) => `Compared ${n} lines at OUT ${o} and IN ${i}.`],
   [/^ما قدرت أقرا الملف: /, () => "Couldn't read the file: "],
   [/^الحفظ فشل \((.*)\)\. جرّب تاني\.$/, (m, e) => `Saving failed (${e}). Try again.`],
