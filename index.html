@@ -532,6 +532,8 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .ilg-nm { display: block; font: 700 14.5px var(--font-num); white-space: nowrap; } .ilg-via { font: 600 11px var(--font-num); color: var(--muted); font-style: normal; margin-inline-start: 6px; }
 .ilg-cy { display: block; font: 500 11.5px var(--font-body); color: var(--muted); }
 .ilg-ct { display: grid; justify-items: center; gap: 1px; min-width: 52px; } .ilg-ct b { min-width: 26px; text-align: center; font: 700 12px var(--font-num); background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; }
+.ilg-hid { border-style: dashed; } .ilg-hid > summary { background: #6b7280; cursor: pointer; list-style: none; } .ilg-hid > summary::-webkit-details-marker { display: none; }
+.ilg-hid > summary small { font: 600 12px var(--font-body); } .ilg-hid > summary small::before { content: "▸ "; } .ilg-hid[open] > summary small::before { content: "▾ "; } .ilg-hid > summary small::after { content: " · اضغط للعرض"; } .ilg-hid[open] > summary small::after { content: " · اضغط للإخفاء"; } .ilg-hid .ilg-it { opacity: .8; }
 .ilg-ct small { font: 600 11px var(--font-num); color: var(--muted); direction: ltr; } .ilg-ct.z b { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 #rmBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #rmBox[hidden] { display: none; }
 .rm-pop { width: min(560px, 100%); } .rm-body { padding: 16px 22px; display: grid; gap: 12px; font-size: 14px; }
@@ -2184,14 +2186,18 @@ function renderIata() {
   const q = ($("iataSearch").value || "").trim().toUpperCase();
   if (!state.data.iata[state.iataLeg] && legs.length) state.iataLeg = legs[0];
   $("iataCount").textContent = legs.length + " وجهة";
-  const shown = legs.filter((l) => !q || l.includes(q)); const grp = {};
+  const hidL = (l) => (typeof isHidden === "function" && isHidden(l)) || (typeof isDeletedRoute === "function" && rmList().includes(l));
+  const shownAll = legs.filter((l) => !q || l.includes(q)); const shown = shownAll.filter((l) => !hidL(l)); const hidden = shownAll.filter(hidL); const grp = {};
   shown.forEach((l) => { let g = "OTHER"; try { if (/^[A-Z]{3}-[A-Z]{3}(@[A-Z]{3})?$/.test(l)) g = routeGroup(l); } catch (e) {} (grp[g] = grp[g] || []).push(l); });
   const gOrd = GROUP_ORDER.filter((g) => grp[g]).concat(Object.keys(grp).filter((g) => !GROUP_ORDER.includes(g)));
   const legUsd = (l) => (state.data.iata[l] || []).filter((c) => c.code && isNum(c.usd)).reduce((t, c) => t + (convertTax(Number(c.usd), "USD", state.data.roe, c.cur || "USD") || 0), 0);
   const legName = (l) => (/@/.test(l) ? `${apColorHtml(baseLeg(l))}<i class="ilg-via">⇄ ${apColorHtml(viaOf(l))}</i>` : apColorHtml(l));
   const legCity = (l) => { try { return esc(cityName(routeFar(l))); } catch (e) { return ""; } };
-  $("iataLegs").innerHTML = shown.length ? gOrd.map((g) => `<div class="ilg-box"><div class="ilg-h"><b>${g === "OTHER" ? "أخرى" : groupLabel(g)}</b><small>${grp[g].length} خط</small></div><div class="ilg-gr">${grp[g].map((l) => { const n = state.data.iata[l].length;
-    return `<button type="button" class="ilg-it" aria-pressed="${l === state.iataLeg}" data-leg="${esc(l)}"><span class="ilg-n"><span class="ilg-nm">${legName(l)}</span><span class="ilg-cy">${legCity(l)}</span></span><span class="ilg-ct${n ? "" : " z"}"><b>${n}</b><small>${n ? "$" + fmt(Math.round(legUsd(l) * 100) / 100) : "—"}</small></span></button>`; }).join("")}</div></div>`).join("") : `<p class="muted">لا توجد وجهة بهذا البحث.</p>`;
+  const legItem = (l) => { const n = state.data.iata[l].length;
+    return `<button type="button" class="ilg-it" aria-pressed="${l === state.iataLeg}" data-leg="${esc(l)}"><span class="ilg-n"><span class="ilg-nm">${legName(l)}</span><span class="ilg-cy">${legCity(l)}${hidL(l) ? ` · ${rmList().includes(l) ? "محذوف" : "مخفي"}` : ""}</span></span><span class="ilg-ct${n ? "" : " z"}"><b>${n}</b><small>${n ? "$" + fmt(Math.round(legUsd(l) * 100) / 100) : "—"}</small></span></button>`; };
+  $("iataLegs").innerHTML = (shown.length ? gOrd.map((g) => `<div class="ilg-box"><div class="ilg-h"><b>${g === "OTHER" ? "أخرى" : groupLabel(g)}</b><small>${grp[g].length} خط</small></div><div class="ilg-gr">${grp[g].map(legItem).join("")}</div></div>`).join("") : "") +
+    (hidden.length ? `<details class="ilg-box ilg-hid"${q || hidden.includes(state.iataLeg) ? " open" : ""}><summary class="ilg-h"><b>⏸ مخفية ومحذوفة <span class="itip" tabindex="0" data-tip="خطوط روتاتها مخفية أو محذوفة. ضرائبها محفوظة، وقد تستخدمها روتات أخرى مثل الكونكشن، لذلك تبقى هنا للتعديل عند الحاجة.">!</span></b><small>${hidden.length} خط</small></summary><div class="ilg-gr">${hidden.map(legItem).join("")}</div></details>` : "") +
+    (!shownAll.length ? `<p class="muted">لا توجد وجهة بهذا البحث.</p>` : "");
   const codes = state.data.iata[state.iataLeg];
   $("iataLegTitle").textContent = codes ? `الوجهة: ${state.iataLeg}` : "اختار وجهة";
   if (!codes) { $("iataTable").innerHTML = ""; $("iataTotals").innerHTML = ""; return; }
