@@ -524,6 +524,15 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .ap, .cu { font-weight: 800; color: var(--c, #111); }
 .chip[aria-pressed="true"] .ap, .chip[aria-pressed="true"] .cu, #pvTabs [aria-pressed="true"] .cu, #routeGrid .tile .tb .ap { color: #fff; }
 .ap-d { color: var(--ink); } .chip[aria-pressed="true"] .ap-d, #routeGrid .tile .tb .ap-d { color: #fff; }
+.ilg { display: grid; gap: 14px; margin: 10px 0; } .ilg-box { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.ilg-h { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: #7a1f2b; color: #fff; } .ilg-h b { font: 700 14.5px var(--font-body); } .ilg-h small { font: 600 12px var(--font-num); opacity: .85; }
+.ilg-gr { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.ilg-it { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); background: transparent; cursor: pointer; text-align: start; color: var(--ink); font: inherit; }
+.ilg-it:hover { background: var(--bg); } .ilg-it[aria-pressed="true"] { background: #fbf3e2; box-shadow: inset -4px 0 0 var(--gold); }
+.ilg-nm { display: block; font: 700 14.5px var(--font-num); white-space: nowrap; } .ilg-via { font: 600 11px var(--font-num); color: var(--muted); font-style: normal; margin-inline-start: 6px; }
+.ilg-cy { display: block; font: 500 11.5px var(--font-body); color: var(--muted); }
+.ilg-ct { display: grid; justify-items: center; gap: 1px; min-width: 52px; } .ilg-ct b { min-width: 26px; text-align: center; font: 700 12px var(--font-num); background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; }
+.ilg-ct small { font: 600 11px var(--font-num); color: var(--muted); direction: ltr; } .ilg-ct.z b { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 #rmBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #rmBox[hidden] { display: none; }
 .rm-pop { width: min(560px, 100%); } .rm-body { padding: 16px 22px; display: grid; gap: 12px; font-size: 14px; }
 .rm-sec { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); } .rm-sec ul { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; }
@@ -961,7 +970,7 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
       <div class="imp-box" id="iataImport" hidden></div>
       <p class="muted" style="margin:0">كل كود بتكتبو بالدولار أو بعملة مطار القيام أو الوصول (زي IO = 180 SAR)، وبيتحول للجنيه أول بالـ ROE (مقرّب لي 0.1)، وبعدين للعملة المطلوبة. «معفي» بيحدد منو ما بيدفع الكود. الوجهة الما موجودة هنا ضريبتها بتتحسب 0، فلازم تضيفها.</p>
       <div class="row"><label class="f" style="grid-auto-flow:column;align-items:center">بحث <input id="iataSearch" placeholder="KRT" style="min-width:90px"></label></div>
-      <div class="routes" id="iataLegs"></div>
+      <div class="ilg" id="iataLegs"></div>
       <div class="row"><input id="iataNewLeg" placeholder="مثلاً KRT-ADD" style="font:14px var(--font-num);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);direction:ltr"><button class="btn ghost" id="iataAddLeg">+ وجهة جديدة</button></div>
     </div>
     <div class="card">
@@ -2175,7 +2184,14 @@ function renderIata() {
   const q = ($("iataSearch").value || "").trim().toUpperCase();
   if (!state.data.iata[state.iataLeg] && legs.length) state.iataLeg = legs[0];
   $("iataCount").textContent = legs.length + " وجهة";
-  $("iataLegs").innerHTML = legs.filter((l) => !q || l.includes(q)).map((l) => `<button class="chip" aria-pressed="${l === state.iataLeg}" data-leg="${esc(l)}">${apColorHtml(l)}<span class="n">${state.data.iata[l].length} كود</span></button>`).join("");
+  const shown = legs.filter((l) => !q || l.includes(q)); const grp = {};
+  shown.forEach((l) => { let g = "OTHER"; try { if (/^[A-Z]{3}-[A-Z]{3}(@[A-Z]{3})?$/.test(l)) g = routeGroup(l); } catch (e) {} (grp[g] = grp[g] || []).push(l); });
+  const gOrd = GROUP_ORDER.filter((g) => grp[g]).concat(Object.keys(grp).filter((g) => !GROUP_ORDER.includes(g)));
+  const legUsd = (l) => (state.data.iata[l] || []).filter((c) => c.code && isNum(c.usd)).reduce((t, c) => t + (convertTax(Number(c.usd), "USD", state.data.roe, c.cur || "USD") || 0), 0);
+  const legName = (l) => (/@/.test(l) ? `${apColorHtml(baseLeg(l))}<i class="ilg-via">⇄ ${apColorHtml(viaOf(l))}</i>` : apColorHtml(l));
+  const legCity = (l) => { try { return esc(cityName(routeFar(l))); } catch (e) { return ""; } };
+  $("iataLegs").innerHTML = shown.length ? gOrd.map((g) => `<div class="ilg-box"><div class="ilg-h"><b>${g === "OTHER" ? "أخرى" : groupLabel(g)}</b><small>${grp[g].length} خط</small></div><div class="ilg-gr">${grp[g].map((l) => { const n = state.data.iata[l].length;
+    return `<button type="button" class="ilg-it" aria-pressed="${l === state.iataLeg}" data-leg="${esc(l)}"><span class="ilg-n"><span class="ilg-nm">${legName(l)}</span><span class="ilg-cy">${legCity(l)}</span></span><span class="ilg-ct${n ? "" : " z"}"><b>${n}</b><small>${n ? "$" + fmt(Math.round(legUsd(l) * 100) / 100) : "—"}</small></span></button>`; }).join("")}</div></div>`).join("") : `<p class="muted">لا توجد وجهة بهذا البحث.</p>`;
   const codes = state.data.iata[state.iataLeg];
   $("iataLegTitle").textContent = codes ? `الوجهة: ${state.iataLeg}` : "اختار وجهة";
   if (!codes) { $("iataTable").innerHTML = ""; $("iataTotals").innerHTML = ""; return; }
