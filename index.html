@@ -521,6 +521,9 @@ tr.flash td { animation: lgflash 1.4s ease 2; } @keyframes lgflash { 50% { backg
 .pv-lock:empty { display: none; } .pv-lock:not(.on) { justify-content: flex-end; }
 .pv-lock.on { padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, #7a1f2b 8%, var(--surface)); border: 1px solid color-mix(in srgb, #7a1f2b 35%, var(--line)); color: #7a1f2b; font-size: 14px; }
 :root[data-theme="dark"] .pv-lock.on { color: #f0a4ae; }
+.ap, .cu { font-weight: 800; color: var(--c, #111); }
+.chip[aria-pressed="true"] .ap, .chip[aria-pressed="true"] .cu, #pvTabs [aria-pressed="true"] .cu, #routeGrid .tile .tb .ap { color: #fff; }
+.ap-d { color: var(--ink); } .chip[aria-pressed="true"] .ap-d, #routeGrid .tile .tb .ap-d { color: #fff; }
 #rmBox { position: fixed; inset: 0; z-index: 160; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #rmBox[hidden] { display: none; }
 .rm-pop { width: min(560px, 100%); } .rm-body { padding: 16px 22px; display: grid; gap: 12px; font-size: 14px; }
 .rm-sec { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); } .rm-sec ul { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 4px; }
@@ -1703,9 +1706,18 @@ function allRoutes() {
   const gi = (g) => { const i = GROUP_ORDER.indexOf(g); return i >= 0 ? i : GROUP_ORDER.length - 2; };
   return [...set].filter((r) => /^[A-Z]{3}-[A-Z]{3}(@[A-Z]{3})?$/.test(r)).sort((a, b) => gi(routeGroup(a)) - gi(routeGroup(b)) || routeGroup(a).localeCompare(routeGroup(b)) || routeSortKey(a).localeCompare(routeSortKey(b)));
 }
+// colours: every airport has its own (KRT and PZU stay black), every currency too
+const AP_COLORS = { CAI: "#c62828", JED: "#2e7d32", RUH: "#00796b", DMM: "#558b2f", MED: "#1b5e20", AHB: "#00897b", TUU: "#33691e", ELQ: "#0d7a4f", TIF: "#43a047",
+  DXB: "#1565c0", SHJ: "#283593", DOH: "#6a1b9a", KWI: "#0277bd", MCT: "#ad1457", ADD: "#e65100", ASM: "#8d6e00", EBB: "#bf360c", JUB: "#4e342e", NBO: "#5d4037", AMM: "#37474f",
+  DOG: "#795548", KSL: "#7b1fa2", ELF: "#9e6a00", EBD: "#a1887f", UYL: "#6d4c41", ATB: "#8e24aa", DNX: "#5e35b1", EGN: "#3949ab" };
+const AP_FALLBACK = ["#c2185b", "#00695c", "#4527a0", "#ef6c00", "#2e7d32", "#1565c0", "#6d4c41", "#ad1457"];
+const apColor = (c) => (c === "KRT" || c === "PZU" ? "" : AP_COLORS[c] || AP_FALLBACK[[...c].reduce((t, ch) => t + ch.charCodeAt(0), 0) % AP_FALLBACK.length]);
+const apColorHtml = (r) => esc(r).replace(/\b([A-Z]{3})\b(-?)/g, (m, c, d) => { const k = apColor(c); return `<b class="ap"${k ? ` style="--c:${k}"` : ""}>${c}${d ? '<span class="ap-d">-</span>' : ""}</b>`; });
+const CUR_COLORS = { SDG: "", USD: "#1b7f3b", SAR: "#00695c", AED: "#1565c0", OMR: "#ad1457", EGP: "#c62828", QAR: "#6a1b9a", KWD: "#0277bd", JOD: "#8d6e00", ETB: "#e65100" };
+const curHtml = (c) => `<b class="cu"${CUR_COLORS[c] ? ` style="--c:${CUR_COLORS[c]}"` : ""}>${esc(c)}</b>`;
 /** route name for display: "EBB-KRT" or "EBB-KRT ⇄JUB" for a connection */
 const routeLabel = (r) => (viaOf(r) ? `${baseLeg(r)} ⇄${viaOf(r)}` : r);
-const routeLabelHtml = (r) => (viaOf(r) ? `${baseLeg(r)}<i class="via">⇄ ${viaOf(r)}</i>` : r);
+const routeLabelHtml = (r) => (viaOf(r) ? `${apColorHtml(baseLeg(r))}<i class="via">⇄ ${apColorHtml(viaOf(r))}</i>` : apColorHtml(r));
 const flightsOf = (r) => String((state.data.flights || {})[r] || "").trim();
 const GROUP_ORDER = ["KRT", "PZU", "KSL", "DOG", "DOM", "TRANSIT"];
 const originGroup = (r) => routeGroup(r);
@@ -1761,7 +1773,7 @@ function renderRoutes() {
     return `<button class="chip tile ${dn ? "is-done" : ""} ${agrSet.has(r) ? "own-agr" : "own"} ${n ? "" : "empty"} ${warn ? "notax" : ""} ${multi && !multiOk(r) ? "off" : ""} ${agrSet.has(r) ? "agr" : ""}" aria-pressed="${multi ? multi.routes.includes(r) : r === state.route}" data-route="${r}" ${warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}><span class="tb"><span class="rn">${routeLabelHtml(r)}</span>${fl ? `<small>${esc(fl)}</small>` : ""}${typeof ntTileBadge === "function" ? ntTileBadge(r) : ""}<span class="ck${dn ? " on" : ""}" data-done="${r}" role="checkbox" aria-checked="${dn}" title="${dn ? "شيل علامة خلص" : "علّمو خلص"}">${dn ? "✓" : ""}</span></span><span class="tr">${routeTileBody(r)}</span><span class="tf"><span class="city">${esc(cityName(routeFar(r)))}</span>${warn ? `<span class="nt">⚠ ${L("بدون ضرايب", "No taxes")}</span>` : agrSet.has(r) ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span class="bg">${bag}</span>` : ""}</span></button>`;
   }).join("") + "</div></div>").join("") : `<p class="muted">ما في خط بالبحث ده.</p>`);
   const allOn = state.curs.length === CURRENCIES.length;
-  $("curChips").innerHTML = CURRENCIES.map((c) => `<button class="chip" style="min-width:64px" aria-pressed="${state.curs.includes(c)}" data-cur="${c}">${c}</button>`).join("") + `<button class="chip" style="min-width:64px" aria-pressed="${allOn}" data-cur="ALL"><span style="font-family:var(--font-body)">كل العملات</span></button>`;
+  $("curChips").innerHTML = CURRENCIES.map((c) => `<button class="chip" style="min-width:64px" aria-pressed="${state.curs.includes(c)}" data-cur="${c}">${curHtml(c)}</button>`).join("") + `<button class="chip" style="min-width:64px" aria-pressed="${allOn}" data-cur="ALL"><span style="font-family:var(--font-body)">كل العملات</span></button>`;
 }
 $("routeSearch").addEventListener("input", renderRoutes);
 $("originChips").addEventListener("click", (e) => { const b = e.target.closest("[data-origin]"); if (b) { state.routeOrigin = b.dataset.origin; renderRoutes(); } });
@@ -1837,7 +1849,7 @@ function renderPreview() {
   const results = {}; const msgs = [];
   for (const c of curs) { const res = exportRoute(state.route, c, state.data, state.data.settings); results[c] = res;
     if (res.error) msgs.push({ kind: "bad", text: `${c}: ${res.error}` }); else res.warnings.forEach((w) => msgs.push({ text: `${c}: ${w}` })); }
-  $("pvTabs").innerHTML = curs.length > 1 ? curs.map((c) => `<button type="button" data-pvcur="${c}" aria-pressed="${c === state.pvCur}">${isLocked(state.route, c) ? "🔒 " : ""}${c}${results[c].error || (results[c].warnings || []).length ? '<span class="w">⚠</span>' : ""}</button>`).join("") : "";
+  $("pvTabs").innerHTML = curs.length > 1 ? curs.map((c) => `<button type="button" data-pvcur="${c}" aria-pressed="${c === state.pvCur}">${isLocked(state.route, c) ? "🔒 " : ""}${curHtml(c)}${results[c].error || (results[c].warnings || []).length ? '<span class="w">⚠</span>' : ""}</button>`).join("") : "";
   const taxCell = (k) => (k.tax === k.taxChd && k.tax === k.infTax ? fmt(k.tax) : `${fmt(k.tax)} / ${fmt(k.taxChd)} / ${fmt(k.infTax)}`) + (k.taxSource !== "iata" ? " ⚠" : "");
   let html = `<thead><tr><th>الكلاس</th><th class="num">السعر</th><th class="num">Tax</th><th class="num">Fare AD</th><th class="num">YQ AD</th><th class="num">Fare CHD</th><th class="num">YQ CHD</th><th class="num">YQ INF</th><th class="num">قطع / KG</th><th class="num">الكيلو الزايد</th><th class="num">القطعة الزايدة</th></tr></thead><tbody>`;
   for (const c of [state.pvCur]) {
@@ -2163,7 +2175,7 @@ function renderIata() {
   const q = ($("iataSearch").value || "").trim().toUpperCase();
   if (!state.data.iata[state.iataLeg] && legs.length) state.iataLeg = legs[0];
   $("iataCount").textContent = legs.length + " وجهة";
-  $("iataLegs").innerHTML = legs.filter((l) => !q || l.includes(q)).map((l) => `<button class="chip" aria-pressed="${l === state.iataLeg}" data-leg="${esc(l)}">${esc(l)}<span class="n">${state.data.iata[l].length} كود</span></button>`).join("");
+  $("iataLegs").innerHTML = legs.filter((l) => !q || l.includes(q)).map((l) => `<button class="chip" aria-pressed="${l === state.iataLeg}" data-leg="${esc(l)}">${apColorHtml(l)}<span class="n">${state.data.iata[l].length} كود</span></button>`).join("");
   const codes = state.data.iata[state.iataLeg];
   $("iataLegTitle").textContent = codes ? `الوجهة: ${state.iataLeg}` : "اختار وجهة";
   if (!codes) { $("iataTable").innerHTML = ""; $("iataTotals").innerHTML = ""; return; }
@@ -4045,14 +4057,14 @@ function renderPen() {
   $("penLegs").innerHTML =
     `<div class="routes">` + (vis.length ? vis.map((r) => { const n = [...p.ex.keys()].length && penExCount(r);
       const noref = !penRefLegs().has(r);
-      return `<button class="chip ${penAgrUSD(r) ? "agr" : ""}${noref ? " noref" : ""}" aria-pressed="${p.legs.includes(r)}" data-pleg="${r}"${noref ? ` title="${L("هذا الروت غير موجود في قائمة Zenith للغرامات", "Not in the Zenith penalties list")}"` : ""}><span class="rn">${r}</span><span class="meta" dir="ltr">${noref ? "⚠" : n || "—"}</span></button>`; }).join("") : `<p class="muted">${L("ما في روت بالبحث ده.", "No routes match.")}</p>`) + "</div>";
+      return `<button class="chip ${penAgrUSD(r) ? "agr" : ""}${noref ? " noref" : ""}" aria-pressed="${p.legs.includes(r)}" data-pleg="${r}"${noref ? ` title="${L("هذا الروت غير موجود في قائمة Zenith للغرامات", "Not in the Zenith penalties list")}"` : ""}><span class="rn">${apColorHtml(r)}</span><span class="meta" dir="ltr">${noref ? "⚠" : n || "—"}</span></button>`; }).join("") : `<p class="muted">${L("ما في روت بالبحث ده.", "No routes match.")}</p>`) + "</div>";
   $("penSel").textContent = p.legs.length ? L(`المحدَّد: ${p.legs.length} روت`, `Selected: ${p.legs.length} routes`) + (p.legs.length <= 6 ? " · " + p.legs.join("، ") : "") : L("لم يُحدَّد أي روت بعد.", "No route selected yet.");
   const ex = penExtra().map((x) => x.c);
   $("penCls").innerHTML = penClasses().map((c) => `<button class="chip${ex.includes(c) ? " pen-xcls" : ""}" style="min-width:48px" aria-pressed="${p.classes.includes(c)}" data-pcls="${esc(c)}" title="${esc(penFareLabel(c) || "")}">${esc(c)}${ex.includes(c) ? `<i data-pclsdel="${esc(c)}" title="${L("حذف الكلاس", "Remove class")}">×</i>` : ""}</button>`).join("") +
     (p.addCls ? `<span class="pen-addcls"><input id="penClsIn" list="penFareList" placeholder="${L("اكتب الكلاس أو اسمه في Zenith", "Class or its Zenith fare name")}" dir="ltr"><button class="btn sm" id="penClsOk" type="button">${L("إضافة", "Add")}</button><button class="btn ghost sm" id="penClsNo" type="button">${L("إلغاء", "Cancel")}</button><datalist id="penFareList">${PEN_REF.fare.map((f) => `<option value="${esc(f[0])}">`).join("")}</datalist></span>`
       : `<button class="chip pen-addbtn" id="penClsAdd" type="button">+ ${L("كلاس جديد", "New class")}</button>`);
   const curs = penCurs();
-  $("penCur").innerHTML = PEN_CURS.map((c) => `<button class="chip" style="min-width:56px" aria-pressed="${curs.includes(c)}" data-pcur="${c}">${c}</button>`).join("") ;
+  $("penCur").innerHTML = PEN_CURS.map((c) => `<button class="chip" style="min-width:56px" aria-pressed="${curs.includes(c)}" data-pcur="${c}">${curHtml(c)}</button>`).join("") ;
   $("penSdgBox").hidden = !curs.includes("SDG");
   const multi = curs.length > 1; $("penMulti").hidden = !multi;
   if (multi) { const v = penVals(); const leg = p.legs[0]; const dir = leg ? penDir(leg) : "out"; const f = (x) => (x === null ? "–" : Number(x).toLocaleString("en-US"));
