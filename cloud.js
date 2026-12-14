@@ -95,8 +95,8 @@ else {
       const changes = ((prev && prev.changes) || []).filter((c) => now - c.t < 30 * 864e5);
       if (prev) {
         const nm = {}; routes.forEach((x) => { nm[x.r] = x; });
-        routes.forEach((x) => { const p = pm[x.r]; if (!p || core(p.rows) !== core(x.rows)) changes.unshift({ t: now, r: x.r, g: x.g, f: p ? p.rows : null, n: x.rows }); });
-        Object.keys(pm).forEach((r) => { if (!nm[r]) changes.unshift({ t: now, r, g: pm[r].g, f: pm[r].rows, n: null }); });
+        routes.forEach((x) => { const p = pm[x.r]; if (!p || core(p.rows) !== core(x.rows)) changes.unshift({ t: now, r: x.r, g: x.g, f: p ? p.rows : null, n: x.rows, ...(me ? { by: me } : {}) }); });
+        Object.keys(pm).forEach((r) => { if (!nm[r]) changes.unshift({ t: now, r, g: pm[r].g, f: pm[r].rows, n: null, ...(me ? { by: me } : {}) }); });
       }
       await set(pr, { json: JSON.stringify({ t: now, routes, changes: changes.slice(0, 200) }), t: now, by: me });
     } catch (e) { console.warn("public board publish failed", e); }
