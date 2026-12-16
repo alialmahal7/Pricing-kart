@@ -1792,7 +1792,7 @@ function renderRoutes() {
   const agrShown = routes.some((r) => agrSet.has(r));
   const agrName = state.agreement ? String(state.agreement.title || "").split("·")[0].trim() || "J4 / 3T" : "";
   const nDone = routes.filter((r) => done[r]).length;
-  const doneBar = routes.length ? `<div class="done-bar"><span>${L(`خلّصت <b>${nDone}</b> من ${routes.length}`, `Done <b>${nDone}</b> of ${routes.length}`)}</span><div class="pb"><span style="width:${Math.round(nDone / routes.length * 100)}%"></span></div>${nDone ? `<button type="button" class="btn ghost sm" id="doneReset">${state.doneArm ? L("اضغط تاني للتأكيد", "Click again to confirm") : L("ابدأ من جديد", "Start over")}</button>` : ""}</div>` : "";
+  const doneBar = routes.length && nDone ? `<div class="done-bar"><span>${L(`خلّصت <b>${nDone}</b> من ${routes.length}`, `Done <b>${nDone}</b> of ${routes.length}`)}</span><div class="pb"><span style="width:${Math.round(nDone / routes.length * 100)}%"></span></div>${nDone ? `<button type="button" class="btn ghost sm" id="doneReset">${state.doneArm ? L("اضغط تاني للتأكيد", "Click again to confirm") : L("ابدأ من جديد", "Start over")}</button>` : ""}</div>` : "";
   $("routeGrid").innerHTML = doneBar + (routes.length && agrShown ? "" : "") + (routes.length ? gl.filter((g) => groups[g]).map((g) => `<div><p class="grp-h">${groupLabel(g)} (${groups[g].length})</p><div class="routes ${multi ? "multi" : ""}">` + groups[g].map((r) => {
     const n = ((state.data.fares[r] || {}).rows || []).length;
     const warn = n && !hasTax(r); const fl = flightsOf(r);
@@ -5418,7 +5418,9 @@ body.v2 .v2sub .hd-util { display: flex; gap: 8px; align-items: center; }
 body.v2 .v2sub .bell { width: 32px; height: 32px; background: rgba(255,255,255,.1); border: 0; color: #fff; }
 body.v2 .v2sub .lang { background: rgba(255,255,255,.1); } body.v2 .v2sub .lang button { color: #cbd5e6; } body.v2 .v2sub .lang button[aria-pressed="true"] { background: #fff; color: #16264a; }
 body.v2 .v2sub .status { font-size: 11.5px; background: rgba(62,207,142,.15); color: #7fe0b0; }
-body.v2 .v2sub #bellPop { top: 40px; }
+body.v2 .v2sub #bellPop { top: 42px; color: #0b1b33; text-align: start; overflow-x: hidden; font-family: var(--font-body); }
+body.v2 .v2sub #bellPop .bp-it > div { min-width: 0; overflow-wrap: anywhere; }
+body.v2 .v2sub #bellPop b, body.v2 .v2sub #bellPop .bp-l1 { color: #0b1b33; }
 }
 /* summary strip (moved from the old sidebar) */
 @media (min-width: 761px) {
