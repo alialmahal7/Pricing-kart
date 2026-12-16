@@ -1797,6 +1797,7 @@ function renderRoutes() {
     const n = ((state.data.fares[r] || {}).rows || []).length;
     const warn = n && !hasTax(r); const fl = flightsOf(r);
     const dir = routeDir(r); const bag = routeTileBag(r); const dn = !!done[r];
+    if (window.v2Tile) return window.v2Tile(r, { dn, n, warn, multi, fl, agr: agrSet.has(r) });
     return `<button class="chip tile ${dn ? "is-done" : ""} ${agrSet.has(r) ? "own-agr" : "own"} ${n ? "" : "empty"} ${warn ? "notax" : ""} ${multi && !multiOk(r) ? "off" : ""} ${agrSet.has(r) ? "agr" : ""}" aria-pressed="${multi ? multi.routes.includes(r) : r === state.route}" data-route="${r}" ${warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}><span class="tb"><span class="rn">${routeLabelHtml(r)}</span>${fl ? `<small>${esc(fl)}</small>` : ""}${typeof ntTileBadge === "function" ? ntTileBadge(r) : ""}<span class="ck${dn ? " on" : ""}" data-done="${r}" role="checkbox" aria-checked="${dn}" title="${dn ? "شيل علامة خلص" : "علّمو خلص"}">${dn ? "✓" : ""}</span></span><span class="tr">${routeTileBody(r)}</span><span class="tf"><span class="city">${esc(cityName(routeFar(r)))}</span>${warn ? `<span class="nt">⚠ ${L("بدون ضرايب", "No taxes")}</span>` : agrSet.has(r) ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span class="bg">${bag}</span>` : ""}</span></button>`;
   }).join("") + "</div></div>").join("") : `<p class="muted">ما في خط بالبحث ده.</p>`);
   const allOn = state.curs.length === CURRENCIES.length;
@@ -5386,5 +5387,144 @@ window.__appInit = init; window.__S = () => state;
   }, 500);
 })();
 </script>
+<style id="v2Css">
+/* ===== Kartona v2 · boarding-pass design (stage 1: top bar + export routes) ===== */
+body.v2 { --v2navy: #16264a; --v2red: #c8102e; --v2in: #2f6fb5; --v2bg: #e9eef4; --v2line: #d7dfea; --v2mute: #6b7a90; background: var(--v2bg); }
+body.v2 .main, body.v2 main { background: transparent; }
+@media (min-width: 761px) {
+  body.v2 .app { display: block; }
+  body.v2 .side { position: sticky; top: 0; z-index: 60; height: 64px; padding: 0 22px; flex-direction: row; align-items: center; gap: 16px; overflow: visible; background: var(--v2navy); box-shadow: 0 2px 10px rgba(22,38,74,.18); }
+  body.v2 .side .logo-new { width: 150px; flex: 0 0 150px; padding: 0; border: 0; margin: 0; }
+  body.v2 .side .kpis, body.v2 .side .foot { display: none; }
+  body.v2 .side nav { flex-direction: row; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  body.v2 .side nav button { padding: 8px 11px; font: 500 13.5px var(--font-body); color: #b9c4d8; white-space: nowrap; border-radius: 9px; gap: 7px; }
+  body.v2 .side nav button svg { display: none; }
+  body.v2 .side nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+  body.v2 .side nav button[aria-selected="true"] { background: #fff; color: var(--v2navy); font-weight: 700; box-shadow: none; }
+  body.v2 .side nav button[aria-selected="true"]::before, body.v2 .side nav button[aria-selected="true"]::after { display: none; }
+  body.v2 .side .wn-btn { flex: 0 0 auto; margin: 0; padding: 6px 12px; font-size: 13px; }
+}
+/* rates + utilities sub-bar (replaces the big header on desktop) */
+@media (min-width: 761px) {
+body.v2.v2c .wrap > header { display: none; }
+body.v2 .v2sub { position: sticky; top: 64px; z-index: 59; background: #22355f; color: #fff; display: flex; align-items: center; gap: 14px; padding: 7px 22px; flex-wrap: wrap; }
+body.v2 .v2sub .hd-rates { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; margin: 0; flex: 1; flex-wrap: wrap; }
+body.v2 .v2sub .hd-rates-t { font: 600 13px var(--font-body); color: #b9c4d8; }
+body.v2 .v2sub label.f { display: flex; align-items: center; gap: 6px; margin: 0; } body.v2 .v2sub label.f span { font: 600 11px var(--font-body); color: #b9c4d8; }
+body.v2 .v2sub label.f input { width: 92px; height: 30px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; border-radius: 8px; font: 700 14px var(--font-num); }
+body.v2 .v2sub label.f input:focus { outline: none; border-color: var(--gold); }
+body.v2 .v2sub .btn { height: 30px; padding: 0 12px; font-size: 12.5px; border-radius: 99px; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); color: #fff; }
+body.v2 .v2sub .hd-util { display: flex; gap: 8px; align-items: center; }
+body.v2 .v2sub .bell { width: 32px; height: 32px; background: rgba(255,255,255,.1); border: 0; color: #fff; }
+body.v2 .v2sub .lang { background: rgba(255,255,255,.1); } body.v2 .v2sub .lang button { color: #cbd5e6; } body.v2 .v2sub .lang button[aria-pressed="true"] { background: #fff; color: #16264a; }
+body.v2 .v2sub .status { font-size: 11.5px; background: rgba(62,207,142,.15); color: #7fe0b0; }
+body.v2 .v2sub #bellPop { top: 40px; }
+}
+/* summary strip (moved from the old sidebar) */
+@media (min-width: 761px) {
+body.v2 .v2stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
+body.v2:not([data-tab="export"]) .v2stats { display: none; }
+body.v2 .v2stats .kpi { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 8px 14px; box-shadow: 0 1px 0 #d7dfea; border: 0; margin: 0; }
+body.v2 .v2stats .kpi::before { display: none; }
+body.v2 .v2stats .kpi span { font: 500 13px var(--font-body); color: #6b7a90; }
+body.v2 .v2stats .kpi b { font: 700 16px var(--font-num); color: #16264a; direction: ltr; }
+body.v2 .v2stats .kpi.warn { background: #fdeef0; } body.v2 .v2stats .kpi.warn b { color: var(--v2red); }
+body.v2 .v2sub .wn-btn { height: 30px; padding: 0 12px; font: 600 12.5px var(--font-body); border-radius: 99px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: #fff; margin: 0; width: auto; }
+}
+/* station pills */
+body.v2 #originChips { gap: 8px; }
+body.v2 #originChips .org { min-width: 0; padding: 7px 16px; border-radius: 99px; display: inline-flex; flex-direction: row; align-items: center; gap: 8px; box-shadow: none; border: 1px solid var(--v2line); background: #fff; transform: none; }
+body.v2 #originChips .org b { font: 600 15px var(--font-body); }
+body.v2 #originChips .org small { font: 600 12px var(--font-num); color: var(--v2mute); }
+body.v2 #originChips .org small i { background: none; padding: 0; color: var(--ink); margin-inline-start: 4px; }
+body.v2 #originChips .org[aria-pressed="true"] { background: var(--v2red); border-color: var(--v2red); color: #fff; box-shadow: none; }
+body.v2 #originChips .org[aria-pressed="true"] small, body.v2 #originChips .org[aria-pressed="true"] small i { color: #fff; }
+/* boarding-pass route tiles */
+body.v2 #routeGrid .chip.tile.bp2[aria-pressed="true"] .bp-c .ap { color: var(--c, #16264a); }
+body.v2 #routeGrid .routes { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; background: #dce4ee; border-radius: 16px; padding: 16px; }
+body.v2 #routeGrid .chip.tile.bp2.v2-fold { display: none; }
+body.v2 .v2-more { display: flex; justify-content: center; margin: -4px 0 18px; }
+body.v2 .v2-more button { border: 1px solid #c5d0de; background: #fff; color: var(--v2navy); border-radius: 99px; padding: 8px 20px; font: 600 14px var(--font-body); cursor: pointer; box-shadow: 0 2px 6px rgba(22,38,74,.08); }
+body.v2 .v2-more button:hover { border-color: var(--v2navy); }
+body.v2 #routeGrid .chip.tile.bp2 { display: grid; grid-template-columns: minmax(0, 1fr) 84px; padding: 0; border: 0; border-radius: 14px; overflow: visible; background: #fff; box-shadow: 0 1px 0 var(--v2line), 0 2px 8px rgba(22,38,74,.05); color: var(--v2navy); position: relative; transform: none; min-height: 0; text-align: start; }
+body.v2 #routeGrid .chip.tile.bp2:hover { box-shadow: 0 1px 0 var(--v2line), 0 6px 18px rgba(22,38,74,.12); }
+body.v2 #routeGrid .chip.tile.bp2[aria-pressed="true"] { outline: 2px solid var(--v2red); outline-offset: 2px; background: #fff; }
+body.v2 .bp2 .bp-m { padding: 13px 15px 11px; display: grid; gap: 3px; min-width: 0; }
+body.v2 .bp2 .bp-c { display: flex; align-items: center; direction: ltr; gap: 8px; }
+body.v2 .bp2 .bp-c > b { font: 800 24px Lexend, var(--font-num); letter-spacing: .3px; }
+body.v2 .bp2 .bp-c > b .ap { font: inherit; }
+body.v2 .bp2 .bp-c > i { flex: 1; border-top: 2px dotted #b8c4d6; position: relative; height: 0; min-width: 24px; }
+body.v2 .bp2 .bp-c > i::after { content: "✈"; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); font-style: normal; font-size: 14px; color: var(--v2red); background: #fff; padding: 0 3px; }
+body.v2 .bp2 .bp-c > i em { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); font: 600 10.5px var(--font-num); font-style: normal; color: var(--v2mute); white-space: nowrap; }
+body.v2 .bp2 .bp-t { display: flex; justify-content: space-between; gap: 8px; font: 500 12.5px var(--font-body); color: var(--v2mute); }
+body.v2 .bp2 .bp-t .w { color: var(--bad); font-weight: 700; } body.v2 .bp2 .bp-t .ag { color: #1f8a4c; font-weight: 700; }
+body.v2 .bp2 .bp-f { display: grid; grid-template-columns: repeat(4, 1fr) auto; direction: ltr; border-top: 1px solid var(--v2line); margin-top: 7px; padding-top: 7px; }
+body.v2 .bp2 .bp-f span { text-align: center; } body.v2 .bp2 .bp-f small { display: block; font: 700 11px Lexend, var(--font-num); color: var(--v2red); }
+body.v2 .bp2 .bp-f b { font: 600 15px var(--font-num); } body.v2 .bp2 .bp-f .more { align-self: end; font: 600 11px var(--font-num); color: var(--v2mute); }
+body.v2 .bp2 .bp-f .none { grid-column: 1/-1; text-align: center; color: var(--v2mute); font: 500 13px var(--font-body); padding: 6px 0; }
+body.v2 .bp2 .bp-s { border-inline-start: 2px dashed rgba(255,255,255,.55); border-radius: 14px 0 0 14px; background: var(--v2navy); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; position: relative; padding: 8px 4px; }
+body.v2 .bp2 .bp-s.in { background: var(--v2in); }
+body.v2 .bp2 .bp-s::before, body.v2 .bp2 .bp-s::after { content: ""; position: absolute; right: -9px; width: 16px; height: 16px; border-radius: 50%; background: #dce4ee; }
+body.v2 .bp2 .bp-s::before { top: -8px; } body.v2 .bp2 .bp-s::after { bottom: -8px; }
+body.v2 .bp2 .bp-s small { font: 500 10.5px var(--font-body); opacity: .75; } body.v2 .bp2 .bp-s b { font: 700 17px var(--font-num); direction: ltr; }
+body.v2 .bp2 .bp-s .tag { font: 600 10.5px var(--font-body); background: rgba(255,255,255,.18); border-radius: 99px; padding: 1px 8px; }
+body.v2 .bp2 .bp-s .ck { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); display: grid; place-items: center; font-size: 11px; color: #fff; }
+body.v2 .bp2 .bp-s .ck.on { background: #2e9d57; border-color: #2e9d57; }
+body.v2 .bp2 .bp-s .nt-badge, body.v2 .bp2 .bp-s [class*="ntb"] { position: absolute; bottom: 8px; left: 6px; }
+body.v2 #routeGrid .chip.tile.bp2.empty { opacity: .62; } body.v2 #routeGrid .chip.tile.bp2.is-done .bp-m { background: #f3faf5; border-radius: 0 14px 14px 0; }
+body.v2 #routeGrid .chip.tile.bp2.off { opacity: .4; }
+body.v2 #routeGrid .chip.tile.bp2.notax .bp-s { background: #7a1f2b; }
+@media (max-width: 760px) { body.v2 #routeGrid .routes { grid-template-columns: 1fr; } }
+</style>
+<script id="v2Js">
+document.body.classList.add("v2");
+window.v2Tile = (r, o) => {
+  const esc2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const [a, b] = baseLeg(r).split("-"); const via = viaOf(r);
+  const rows = ((state.data.fares[r] || {}).rows || []).filter((x) => x && String(x.cls || "").trim());
+  const out = SD_AIRPORTS.has(a);
+  const fares = rows.length ? rows.slice(0, 4).map((x) => `<span><small>${esc2(String(x.cls).trim().toUpperCase())}</small><b>${isNum(x.USD) ? "$" + Number(x.USD).toLocaleString("en-US") : "–"}</b></span>`).join("") + (rows.length > 4 ? `<span class="more">+${rows.length - 4}</span>` : "")
+    : `<span class="none">${L("لا توجد أسعار بعد", "No fares yet")}</span>`;
+  const bag = typeof routeTileBag === "function" ? routeTileBag(r) : "";
+  const side = o.warn ? `<span class="w">⚠ ${L("بدون ضرائب", "No taxes")}</span>` : o.agr ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span dir="ltr">${bag}</span>` : "";
+  const flt = String(o.fl || "").split(/[^0-9A-Z]+/i).filter(Boolean)[0] || "—";
+  const cls = ["chip", "tile", "bp2", o.dn ? "is-done" : "", o.n ? "" : "empty", o.warn ? "notax" : "", o.multi && !multiOk(r) ? "off" : "", o.agr ? "agr" : ""].join(" ");
+  return `<button class="${cls}" aria-pressed="${o.multi ? o.multi.routes.includes(r) : r === state.route}" data-route="${r}" ${o.warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}>
+    <span class="bp-m"><span class="bp-c"><b>${apColorHtml(a)}</b><i>${via ? `<em>via ${esc2(via)}</em>` : ""}</i><b>${apColorHtml(b)}</b></span>
+    <span class="bp-t"><span>${esc2(cityName(routeFar(r)))}</span>${side}</span><span class="bp-f">${fares}</span></span>
+    <span class="bp-s ${out ? "out" : "in"}"><span class="ck${o.dn ? " on" : ""}" data-done="${r}" role="checkbox" aria-checked="${o.dn}" title="${o.dn ? "شيل علامة خلص" : "علّمو خلص"}">${o.dn ? "✓" : ""}</span>
+      <small>${L("رحلة", "Flight")}</small><b>${esc2(flt)}</b>${o.agr ? `<span class="tag">${L("اتفاقية", "Agreement")}</span>` : `<small>${out ? L("مغادرة", "Out") : L("قدوم", "In")}</small>`}${typeof ntTileBadge === "function" ? ntTileBadge(r) : ""}</span></button>`;
+};
+// move the rates and utilities into a sub-bar under the top bar (desktop)
+(function v2Sub() {
+  if (innerWidth <= 760 || document.querySelector(".v2sub")) return;
+  const r = document.querySelector(".wrap > header .hd-rates"), u = document.querySelector(".wrap > header .hd-util"), side = document.querySelector(".side");
+  if (!r || !u || !side) return;
+  const d = document.createElement("div"); d.className = "v2sub"; d.append(r, u); side.after(d); document.body.classList.add("v2c");
+  const wn = document.getElementById("wnBtn"); if (wn) u.prepend(wn);
+  const k = document.getElementById("kpis"), wrap = document.querySelector(".wrap");
+  if (k && wrap) { const st = document.createElement("div"); st.className = "v2stats"; wrap.prepend(st); st.appendChild(k); k.style.display = "contents"; }
+})();
+// show only the first 3 rows of each station group, with "show more"
+const v2Open = new Set(); const V2_ROWS = 3;
+function v2Fold() {
+  document.querySelectorAll("#routeGrid .routes").forEach((box, gi) => {
+    const key = (box.previousElementSibling && box.previousElementSibling.textContent || "g" + gi).replace(/\s*\(\d+\)\s*$/, "") + "|" + (state.routeOrigin || "");
+    const tiles = [...box.querySelectorAll(".chip.tile.bp2")]; const next = box.nextElementSibling; if (next && next.classList.contains("v2-more")) next.remove();
+    const cols = Math.max(1, getComputedStyle(box).gridTemplateColumns.split(" ").filter(Boolean).length); const lim = cols * V2_ROWS;
+    if (tiles.length <= lim) { tiles.forEach((t) => t.classList.remove("v2-fold")); return; }
+    if (tiles.slice(lim).some((t) => t.getAttribute("aria-pressed") === "true") && !v2Open.has(key)) v2Open.add(key);
+    const open = v2Open.has(key); tiles.forEach((t, i) => t.classList.toggle("v2-fold", !open && i >= lim));
+    const m = document.createElement("div"); m.className = "v2-more";
+    m.innerHTML = `<button type="button">${open ? L("عرض أقل", "Show less") : L(`عرض المزيد (${tiles.length - lim})`, `Show more (${tiles.length - lim})`)}</button>`;
+    m.firstChild.addEventListener("click", () => { open ? v2Open.delete(key) : v2Open.add(key); v2Fold(); if (open) box.scrollIntoView({ block: "nearest" }); });
+    box.after(m);
+  });
+}
+if (typeof renderRoutes === "function") { const _rr = renderRoutes; renderRoutes = function () { const r = _rr.apply(this, arguments); try { v2Fold(); } catch (e) {} return r; }; }
+let v2rz; window.addEventListener("resize", () => { clearTimeout(v2rz); v2rz = setTimeout(() => { try { v2Fold(); } catch (e) {} }, 150); });
+try { if (typeof renderRoutes === "function" && state && state.data) renderRoutes(); } catch (e) {}
+</script>
+
 </body>
 </html>
