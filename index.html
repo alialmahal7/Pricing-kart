@@ -5446,7 +5446,7 @@ body.v2 #routeGrid .chip.tile.bp2.v2-fold { display: none; }
 body.v2 .v2-more { display: flex; justify-content: center; margin: -4px 0 18px; }
 body.v2 .v2-more button { border: 1px solid #c5d0de; background: #fff; color: var(--v2navy); border-radius: 99px; padding: 8px 20px; font: 600 14px var(--font-body); cursor: pointer; box-shadow: 0 2px 6px rgba(22,38,74,.08); }
 body.v2 .v2-more button:hover { border-color: var(--v2navy); }
-body.v2 #routeGrid .chip.tile.bp2 { display: grid; grid-template-columns: minmax(0, 1fr) 84px; padding: 0; border: 0; border-radius: 14px; overflow: visible; background: #fff; box-shadow: 0 1px 0 var(--v2line), 0 2px 8px rgba(22,38,74,.05); color: var(--v2navy); position: relative; transform: none; min-height: 0; text-align: start; }
+body.v2 #routeGrid .chip.tile.bp2 { direction: rtl; display: grid; grid-template-columns: minmax(0, 1fr) 84px; padding: 0; border: 0; border-radius: 14px; overflow: visible; background: #fff; box-shadow: 0 1px 0 var(--v2line), 0 2px 8px rgba(22,38,74,.05); color: var(--v2navy); position: relative; transform: none; min-height: 0; text-align: start; }
 body.v2 #routeGrid .chip.tile.bp2:hover { box-shadow: 0 1px 0 var(--v2line), 0 6px 18px rgba(22,38,74,.12); }
 body.v2 #routeGrid .chip.tile.bp2[aria-pressed="true"] { outline: 2px solid var(--v2red); outline-offset: 2px; background: #fff; }
 body.v2 .bp2 .bp-m { padding: 13px 15px 11px; display: grid; gap: 3px; min-width: 0; }
@@ -5460,7 +5460,7 @@ body.v2 .bp2 .bp-t { display: flex; justify-content: space-between; gap: 8px; fo
 body.v2 .bp2 .bp-t .w { color: var(--bad); font-weight: 700; } body.v2 .bp2 .bp-t .ag { color: #1f8a4c; font-weight: 700; }
 body.v2 .bp2 .bp-f { display: grid; grid-template-columns: repeat(4, 1fr) auto; direction: ltr; border-top: 1px solid var(--v2line); margin-top: 7px; padding-top: 7px; }
 body.v2 .bp2 .bp-f span { text-align: center; } body.v2 .bp2 .bp-f small { display: block; font: 700 11px Lexend, var(--font-num); color: var(--v2red); }
-body.v2 .bp2 .bp-f b { font: 600 15px var(--font-num); } body.v2 .bp2 .bp-f .more { align-self: end; font: 600 11px var(--font-num); color: var(--v2mute); }
+body.v2 .bp2 .bp-f b { font: 600 15px var(--font-num); color: var(--v2navy); } body.v2 .bp2 .bp-f .more { align-self: end; font: 600 11px var(--font-num); color: var(--v2mute); }
 body.v2 .bp2 .bp-f .none { grid-column: 1/-1; text-align: center; color: var(--v2mute); font: 500 13px var(--font-body); padding: 6px 0; }
 body.v2 .bp2 .bp-s { border-inline-start: 2px dashed rgba(255,255,255,.55); border-radius: 14px 0 0 14px; background: var(--v2navy); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; position: relative; padding: 8px 4px; }
 body.v2 .bp2 .bp-s.in { background: var(--v2in); }
@@ -5485,8 +5485,8 @@ window.v2Tile = (r, o) => {
   const out = SD_AIRPORTS.has(a);
   const fares = rows.length ? rows.slice(0, 4).map((x) => `<span><small>${esc2(String(x.cls).trim().toUpperCase())}</small><b>${isNum(x.USD) ? "$" + Number(x.USD).toLocaleString("en-US") : "–"}</b></span>`).join("") + (rows.length > 4 ? `<span class="more">+${rows.length - 4}</span>` : "")
     : `<span class="none">${L("لا توجد أسعار بعد", "No fares yet")}</span>`;
-  const bag = typeof routeTileBag === "function" ? routeTileBag(r) : "";
-  const side = o.warn ? `<span class="w">⚠ ${L("بدون ضرائب", "No taxes")}</span>` : o.agr ? `<span class="ag">${L("اتفاقية", "Agreement")}</span>` : bag ? `<span dir="ltr">${bag}</span>` : "";
+  const r0 = rows[0] || {}; const bag = [isNum(r0.pc) ? L(`${r0.pc} قطعة`, `${r0.pc} PC`) : "", isNum(r0.kg) ? L(`${r0.kg} كجم`, `${r0.kg} KG`) : ""].filter(Boolean).join(" · ");
+  const side = o.warn ? `<span class="w">⚠ ${L("بدون ضرائب", "No taxes")}</span>` : bag ? `<span>${bag}</span>` : "";
   const flt = String(o.fl || "").split(/[^0-9A-Z]+/i).filter(Boolean)[0] || "—";
   const cls = ["chip", "tile", "bp2", o.dn ? "is-done" : "", o.n ? "" : "empty", o.warn ? "notax" : "", o.multi && !multiOk(r) ? "off" : "", o.agr ? "agr" : ""].join(" ");
   return `<button class="${cls}" aria-pressed="${o.multi ? o.multi.routes.includes(r) : r === state.route}" data-route="${r}" ${o.warn ? 'title="الخط ده ما عندو ضرايب IATA"' : ""}>
