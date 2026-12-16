@@ -2077,7 +2077,8 @@ function renderCalcRT() {
   $("calcTable").innerHTML = rtHead + "<tbody>" + rs.filter((r) => !r.skip).map((r) => rtRows(r.cur, r.res)).join("") + "</tbody>";
   const n = rs.filter((r) => !r.skip).length; $("calcAdd").textContent = `أضف ${n * 8} سطر للتصدير (${n} عملات)`;
 }
-function renderCalc() {
+function renderCalc() { renderCalc0(); if (window.v2CalcPost) window.v2CalcPost(); }
+function renderCalc0() {
   if (!$("c_cur").options.length) $("c_cur").innerHTML = CURRENCIES.map((c) => `<option ${c === "OMR" ? "selected" : ""}>${c}</option>`).join("") + `<option value="ALL">كل العملات</option>`;
   const all = $("c_cur").value === "ALL";
   $("c_multi").hidden = !all; $("c_totalWrap").hidden = all;
@@ -5526,6 +5527,208 @@ function v2Fold() {
 if (typeof renderRoutes === "function") { const _rr = renderRoutes; renderRoutes = function () { const r = _rr.apply(this, arguments); try { v2Fold(); } catch (e) {} return r; }; }
 let v2rz; window.addEventListener("resize", () => { clearTimeout(v2rz); v2rz = setTimeout(() => { try { v2Fold(); } catch (e) {} }, 150); });
 try { if (typeof renderRoutes === "function" && state && state.data) renderRoutes(); } catch (e) {}
+</script>
+
+<style id="calc2Css">
+#tab-calc .cp { display: grid; grid-template-columns: 1fr 360px; margin-top: 16px; filter: drop-shadow(0 6px 14px rgba(22,38,74,.13)); }
+#tab-calc > .card { background: #dce4ee; border: 0; box-shadow: none; }
+#tab-calc .cp-main { background: #fff; border-radius: 0 22px 22px 0; padding: 24px 28px; min-width: 0; }
+#tab-calc .cp-stub { background: #1c2a4d; color: #fff; border-radius: 22px 0 0 22px; padding: 22px 24px; position: relative; border-right: 3px dashed #8fa0c0; display: flex; flex-direction: column; }
+#tab-calc .cp-stub::before, #tab-calc .cp-stub::after { content: ""; position: absolute; right: -17px; width: 32px; height: 32px; border-radius: 50%; background: #dce4ee; }
+#tab-calc .cp-stub::before { top: -16px; } #tab-calc .cp-stub::after { bottom: -16px; }
+#tab-calc .cp-codes { display: flex; align-items: flex-start; gap: 22px; direction: ltr; }
+#tab-calc .cp-code { width: 180px; flex: none; }
+#tab-calc .cp-cap { direction: rtl; font-size: 13px; color: #6a7790; margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+#tab-calc .cp-cap .rq { color: #c8102e; font-weight: 700; }
+#tab-calc .cp-code input { width: 100%; height: 88px; font: 700 56px "IBM Plex Mono", monospace; text-align: center; border-radius: 16px; letter-spacing: 2px; text-transform: uppercase; border: 2px solid #16264a; background: #fff; color: #111; padding: 0; }
+#tab-calc .cp-code input::placeholder { color: #c3cbd8; letter-spacing: 6px; }
+#tab-calc .cp-code input.is-empty { border-color: #c8102e; background: #fff7f8; }
+#tab-calc .cp-code input.is-ok { border-color: #1f8a5b; background: #f3fbf7; }
+#tab-calc .cp-city { direction: rtl; text-align: center; font-size: 16px; color: #41526e; margin-top: 6px; min-height: 22px; }
+#tab-calc .cp-city.need { color: #c8102e; font-size: 14px; }
+#tab-calc .cp-mid { flex: 1; padding-top: 52px; min-width: 0; }
+#tab-calc .cp-line { border-top: 3px dotted #a9b7cb; position: relative; }
+#tab-calc .cp-line span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 26px; color: #c8102e; background: #fff; padding: 0 8px; line-height: 1; }
+#tab-calc .cp-info { direction: rtl; text-align: center; font-size: 13px; color: #6a7790; margin-top: 14px; }
+#tab-calc .cp-info .g { color: #1f8a5b; } #tab-calc .cp-info .w { color: #a35b00; }
+#tab-calc .cp-main hr { border: 0; border-top: 1.5px solid #e3e9f2; margin: 20px 0; }
+#tab-calc .cp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 14px; }
+#tab-calc .cp-fields label.f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 2px; align-content: flex-start; }
+#tab-calc .cp-fields label.f > input, #tab-calc .cp-fields label.f > select { flex: 0 0 100%; width: 100%; }
+#tab-calc .cp-fields select { direction: ltr; text-align: left; }
+#tab-calc .cp-fields { align-items: end; }
+#tab-calc .cp-fields input, #tab-calc .cp-fields select { box-sizing: border-box; min-width: 0; max-width: 100%; }
+#tab-calc .cp-fields + .cp-fields { margin-top: 14px; }
+#tab-calc .cp-fields label.f { font-size: 13px; color: #6a7790; }
+#tab-calc .cp-fields label.f[hidden] { display: none; }
+#tab-calc .cp-fields input, #tab-calc .cp-fields select { height: 52px; border-radius: 12px; font: 500 20px "IBM Plex Mono", monospace; border: 2px solid #16264a; background: #fff; color: #0b1b33; padding: 0 12px; }
+#tab-calc .cp-fields .k-def input, #tab-calc .cp-fields .k-def select { border-color: #e2c57a; background: #fffaf0; }
+#tab-calc .cp-fields .k-opt input { border: 1.5px dashed #b9c4d4; background: #fafbfd; }
+#tab-calc .cp-fields .k-req input.is-empty, #tab-calc .cp-fields .k-def input.is-empty { border-color: #c8102e; background: #fff7f8; }
+#tab-calc .cp-fields .k-big input.cur-warn { border-color: #f0b54a; background: #fff4e0; }
+#tab-calc .cp-tag { font-size: 11px; padding: 1px 7px; border-radius: 20px; margin-inline-start: 4px; font-weight: 500; }
+#tab-calc .cp-tag.r { background: #fde8eb; color: #c8102e; } #tab-calc .cp-tag.d { background: #fbf1d9; color: #8a6410; } #tab-calc .cp-tag.o { background: #eef1f5; color: #6a7790; }
+#tab-calc #cpWarn:empty { display: none; }
+#tab-calc #cpWarn { margin-top: 14px; background: #fff4e0; border: 1.5px solid #f0b54a; color: #8a5200; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+#tab-calc #calcMsgs { margin-top: 12px; }
+#tab-calc #c_multi { margin-top: 14px; }
+#tab-calc .cp-leg { margin-top: 14px; font-size: 12px; color: #8a98b0; }
+#tab-calc .cp-leg i { display: inline-block; width: 18px; height: 11px; border-radius: 3px; vertical-align: middle; margin-inline: 8px 4px; }
+#tab-calc .cp-s-cap { font-size: 13px; opacity: .7; }
+#tab-calc .cp-big { font: 700 46px "IBM Plex Mono", monospace; color: #f1c75b; line-height: 1.1; margin-bottom: 10px; direction: ltr; text-align: right; }
+#tab-calc .cp-r { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #3d5080; font-size: 14px; color: #c6d1e6; }
+#tab-calc .cp-r:last-child { border-bottom: 0; }
+#tab-calc .cp-r b { font: 600 18px "IBM Plex Mono", monospace; color: #fff; }
+#tab-calc .cp-r b.w { color: #f1c75b; font-size: 14px; font-family: inherit; }
+#tab-calc .cp-stub #calcTiles { display: block; }
+#tab-calc .cp-stub #calcTiles .tile { border: 0; border-bottom: 1px dashed #3d5080; border-radius: 0; padding: 8px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; color: #c6d1e6; background: none; }
+#tab-calc .cp-stub #calcTiles .tile b { font: 600 18px "IBM Plex Mono", monospace; color: #fff; }
+#tab-calc .cp-stub #calcTiles .tile span + b + span { flex-basis: 100%; font-size: 12px; opacity: .75; }
+#tab-calc .cp-empty { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; padding: 20px 0; }
+#tab-calc .cp-empty .pl { font-size: 44px; opacity: .3; }
+#tab-calc .cp-empty .t { font-size: 16px; opacity: .85; } #tab-calc .cp-empty .s { font-size: 13px; opacity: .6; line-height: 1.7; }
+#tab-calc .cp-stub #calcAdd { margin-top: auto; background: #f1c75b; color: #16264a; border: 0; border-radius: 12px; min-height: 50px; width: 100%; font-weight: 700; font-size: 16px; }
+#tab-calc .cp-body { margin-bottom: 16px; }
+#tab-calc .cp-stub #calcAdd:disabled { opacity: .35; cursor: not-allowed; }
+#tab-calc .cp-tog { background: none; border: 0; color: #c6d1e6; font-size: 12px; margin-top: 10px; cursor: pointer; }
+#tab-calc .cp-tog[hidden] { display: none; }
+#tab-calc #cpLines { margin-top: 18px; background: #fff; border-radius: 16px; padding: 6px; }
+#tab-calc #cpLines[hidden] { display: none; }
+@media (max-width: 900px) {
+  #tab-calc .cp { grid-template-columns: 1fr; }
+  #tab-calc .cp-main { border-radius: 22px 22px 0 0; }
+  #tab-calc .cp-stub { border-radius: 0 0 22px 22px; border-right: 0; border-top: 3px dashed #8fa0c0; }
+  #tab-calc .cp-stub::before, #tab-calc .cp-stub::after { top: -17px; right: auto; bottom: auto; }
+  #tab-calc .cp-stub::before { right: -16px; } #tab-calc .cp-stub::after { left: -16px; }
+  #tab-calc .cp-code { width: 110px; } #tab-calc .cp-code input { height: 64px; font-size: 34px; }
+  #tab-calc .cp-mid { padding-top: 40px; }
+}
+</style>
+<script id="calc2Js">
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const card = document.querySelector("#tab-calc > .card"); if (!card || !$("c_route")) return;
+  const CODE = /^[A-Z]{3}$/;
+  const lblOf = (id) => $(id).closest("label");
+  const tag = (k, t) => `<span class="cp-tag ${k}">${t}</span>`;
+  const addTag = (id, k, t) => { const l = lblOf(id); l.classList.add(k === "r" ? "k-req" : k === "d" ? "k-def" : "k-opt"); const inp = $(id); inp.insertAdjacentHTML("beforebegin", tag(k, t)); };
+
+  const pass = document.createElement("div"); pass.className = "cp";
+  pass.innerHTML = `<div class="cp-main">
+    <div class="cp-codes">
+      <div class="cp-code"><div class="cp-cap">من <span class="rq">*</span></div><input id="cp_from" maxlength="3" autocomplete="off" spellcheck="false" placeholder="---"><div class="cp-city" id="cp_fromCity"></div></div>
+      <div class="cp-mid"><div class="cp-line"><span>✈</span></div><div class="cp-info" id="cp_info"></div></div>
+      <div class="cp-code"><div class="cp-cap">إلى <span class="rq">*</span></div><input id="cp_to" maxlength="3" autocomplete="off" spellcheck="false" placeholder="---"><div class="cp-city" id="cp_toCity"></div></div>
+    </div><hr>
+    <div class="cp-fields" id="cp_f1"></div><div class="cp-fields" id="cp_f2"></div>
+    <div id="cpWarn"></div>
+    <div class="cp-leg"><span style="color:#c8102e">*</span> إلزامي <i style="border:2px solid #16264a"></i>إلزامي <i style="border:2px solid #e2c57a;background:#fffaf0"></i>عندو قيمة افتراضية <i style="border:1.5px dashed #b9c4d4"></i>اختياري</div>
+  </div>
+  <div class="cp-stub"><div class="cp-body" id="cp_body"></div><button type="button" class="cp-tog" id="cp_tog"></button></div>`;
+  const grid = card.querySelector(".grid-f"); grid.before(pass);
+  const f1 = $("cp_f1"), f2 = $("cp_f2");
+  [["c_totalWrap"], ["c_cur"], ["c_cls"], ["c_pc"], ["c_kg"], ["c_flt"]].forEach(([id]) => f1.append(id === "c_totalWrap" ? $(id) : lblOf(id)));
+  ["c_outWrap"].forEach((id) => f1.append($(id)));
+  ["c_flt2", "c_pc2", "c_kg2"].forEach((id) => f2.append(lblOf(id)));
+  $("c_totalWrap").classList.add("k-req", "k-big"); $("c_total").insertAdjacentHTML("beforebegin", tag("r", "إلزامي"));
+  addTag("c_cur", "d", "افتراضي USD"); addTag("c_cls", "d", "إلزامي");
+  const relabel = (id, t) => { const n = [...lblOf(id).childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = t; };
+  relabel("c_cls", "الكلاس"); relabel("c_pc", "القطع"); addTag("c_pc", "d", "افتراضي 2"); addTag("c_kg", "d", "افتراضي 46"); addTag("c_flt", "o", "اختياري");
+  $("c_outWrap").classList.add("k-req"); $("c_out").insertAdjacentHTML("beforebegin", tag("r", "إلزامي"));
+  const routeLbl = lblOf("c_route"); routeLbl.hidden = true; routeLbl.style.display = "none"; pass.querySelector(".cp-main").append(routeLbl);
+  pass.querySelector("#cpWarn").after($("c_multi")); $("c_multi").after($("calcMsgs"));
+  const body = $("cp_body"); body.after($("calcAdd")); $("calcAdd").after($("cp_tog")); $("calcAdd").closest(".cp-stub") && null;
+  body.append($("calcTiles"));
+  const lines = document.createElement("div"); lines.id = "cpLines"; lines.append($("calcTable").closest(".tbl")); pass.after(lines);
+  grid.remove();
+  card.querySelectorAll(":scope > .row:not(.between)").forEach((r) => { if (!r.children.length) r.remove(); });
+
+  // starting values: empty route and price, defaults for the rest
+  $("c_route").value = ""; $("c_flt").value = ""; $("c_total").value = ""; $("c_cls").value = "S"; $("c_pc").value = "2"; $("c_kg").value = "46";
+  let curInit = false;
+  let showLines = false; try { showLines = localStorage.getItem("krt_calcLines") === "1"; } catch (e) {}
+
+  const fromEl = $("cp_from"), toEl = $("cp_to");
+  const clean = (v) => v.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+  function pushRoute(change) {
+    const a = fromEl.value, b = toEl.value;
+    $("c_route").value = a || b ? `${a}-${b}` : "";
+    $("c_route").dispatchEvent(new Event("input"));
+    if (change && CODE.test(a) && CODE.test(b)) $("c_route").dispatchEvent(new Event("change"));
+  }
+  [fromEl, toEl].forEach((el) => el.addEventListener("input", () => {
+    const v = clean(el.value); if (v !== el.value) el.value = v;
+    const done = CODE.test(fromEl.value) && CODE.test(toEl.value);
+    pushRoute(done);
+    if (v.length === 3) { if (el === fromEl && !toEl.value) toEl.focus(); else if (done && !$("c_total").value) $("c_total").focus(); }
+  }));
+  // flight number → route
+  $("c_flt").addEventListener("change", () => {
+    const f = $("c_flt").value.trim().toUpperCase(); if (!f) return;
+    if (CODE.test(fromEl.value) && CODE.test(toEl.value)) return;
+    const fl = (typeof state !== "undefined" && state.data && state.data.flights) || {};
+    const hits = Object.keys(fl).filter((r) => String(fl[r] || "").toUpperCase().split(/[^0-9A-Z]+/).includes(f));
+    if (!hits.length) { cpFltMiss = f; renderCalc(); return; }
+    cpFltMiss = ""; const [a, b] = hits[0].split("-"); fromEl.value = a || ""; toEl.value = b || ""; pushRoute(true);
+  });
+  let cpFltMiss = "";
+  $("cp_tog").addEventListener("click", () => { showLines = !showLines; try { localStorage.setItem("krt_calcLines", showLines ? "1" : "0"); } catch (e) {} paint(); });
+  $("calcAdd").addEventListener("click", (e) => { if (!ready()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+  const num = (v) => v !== "" && v != null && isFinite(Number(v)) && Number(v) > 0;
+  const all = () => $("c_cur").value === "ALL";
+  const routeOk = () => /^[A-Z]{3}-[A-Z]{3}$/.test($("c_route").value.trim().toUpperCase());
+  const priceOk = () => all() ? CURRENCIES.some((c) => num($("c_tot_" + c).value)) : num($("c_total").value) && (calcTrip() !== "RT" || num($("c_out").value));
+  const ready = () => routeOk() && priceOk() && $("c_cls").value.trim() !== "";
+  const fm = (v) => (typeof fmt === "function" ? fmt(v) : v);
+  const apc = (c) => (typeof apColor === "function" && CODE.test(c) ? apColor(c) : "");
+
+  function paint() {
+    // keep the code boxes in step with the hidden route field
+    const parts = $("c_route").value.toUpperCase().split("-");
+    if (document.activeElement !== fromEl && document.activeElement !== toEl) { fromEl.value = clean(parts[0] || ""); toEl.value = clean(parts[1] || ""); }
+    [fromEl, toEl].forEach((el) => { const ok = CODE.test(el.value); el.classList.toggle("is-ok", ok); el.classList.toggle("is-empty", !el.value); el.style.color = ok && apc(el.value) ? apc(el.value) : ""; });
+    const city = (el, box, need) => { const v = el.value; box.classList.toggle("need", !CODE.test(v)); box.textContent = CODE.test(v) ? (typeof cityName === "function" ? cityName(v) : v) : need; };
+    city(fromEl, $("cp_fromCity"), "اكتب المغادرة"); city(toEl, $("cp_toCity"), "اكتب الوجهة");
+    const r = $("c_route").value.trim().toUpperCase(); const flt = $("c_flt").value.trim();
+    const known = routeOk() && typeof state !== "undefined" && state.data && ((state.data.fares || {})[r] || (state.data.flights || {})[r]);
+    $("cp_info").innerHTML = !routeOk()
+      ? (cpFltMiss ? `<span class="w">الرحلة ${cpFltMiss} ما لقيناها في أرقام الرحلات</span>` : "أو اكتب رقم الرحلة والخط بيتملّا براهو")
+      : `${flt ? "رحلة " + flt + " · " : ""}${known ? '<span class="g">✓ الخط موجود في الكرتونة</span>' : '<span class="w">⚠ الخط دا ما موجود في الكرتونة</span>'}`;
+    $("c_total").classList.toggle("is-empty", !all() && !num($("c_total").value));
+    $("c_cls").classList.toggle("is-empty", !$("c_cls").value.trim()); $("c_out").classList.toggle("is-empty", calcTrip() === "RT" && !num($("c_out").value));
+    const cur = $("c_cur").value, tot = Number($("c_total").value);
+    const big = !all() && cur === "USD" && tot > 1000;
+    $("c_total").classList.toggle("cur-warn", big);
+    $("cpWarn").innerHTML = big ? `⚠ السعر ${fm(tot)} كبير على عملة <b>USD</b>. متأكد من العملة؟` : "";
+
+    const ok = ready(); const rt = calcTrip() === "RT";
+    $("calcAdd").disabled = !ok;
+    lines.hidden = !ok || !showLines;
+    $("cp_tog").hidden = !ok; $("cp_tog").textContent = showLines ? "▴ إخفاء سطور التصدير" : `▾ عرض سطور التصدير`;
+    let box = $("cp_out"); if (!box) { box = document.createElement("div"); box.id = "cp_out"; body.prepend(box); }
+    if (!ok) {
+      const miss = [!routeOk() && "الخط (من وإلى)", !priceOk() && (calcTrip() === "RT" && !all() && num($("c_total").value) ? "سعر الذهاب" : "السعر الكلي"), !$("c_cls").value.trim() && "الكلاس"].filter(Boolean);
+      box.innerHTML = `<div class="cp-empty"><div class="pl">✈</div><div class="t">النتيجة بتظهر هنا</div><div class="s">ناقص: ${miss.join("، ")}</div></div>`;
+      $("calcTiles").hidden = true; $("calcMsgs").innerHTML = ""; return;
+    }
+    if (rt || all()) { box.innerHTML = `<div class="cp-s-cap">${rt ? "ذهاب وعودة" : "كل العملات"}</div>`; $("calcTiles").hidden = false; return; }
+    $("calcTiles").hidden = true;
+    let res; try { res = priceClass(calcInput(), state.data, state.data.settings); } catch (e) { box.innerHTML = ""; return; }
+    const k = res.breakdown; const noTax = k.taxSource !== "iata";
+    const row = (l, v, w, t) => `<div class="cp-r"><span>${l}</span>${w ? `<b class="w">${w}</b>` : `<b>${t != null ? t : fm(v)}</b>`}</div>`;
+    box.innerHTML = `<div class="cp-s-cap">الفير · البالغ · ${cur}</div><div class="cp-big">${fm(k.fareAD)}</div>` +
+      row("YQ البالغ", k.yqAD) + row("Tax البالغ", k.tax, noTax ? "⚠ ما في ضريبة" : "") + row("العمولة", k.comm) +
+      row("سعر الطفل", k.totCHD) + row("Tax الطفل", k.taxChd) + row("سعر الرضيع", k.totINF) + row("Tax الرضيع", k.infTax) +
+      row("نسبة الكوبون", null, "", (k.couponPct * 100) + "%") + row("زيادة الكيلو", k.bagEx);
+  }
+  window.v2CalcPost = () => {
+    if (!curInit && $("c_cur").options.length) { curInit = true; $("c_cur").value = "USD"; state.calcPrevCur = "USD"; renderCalc(); return; }
+    paint();
+  };
+  fromEl.addEventListener("blur", paint); toEl.addEventListener("blur", paint);
+  try { renderCalc(); } catch (e) {}
+})();
 </script>
 
 </body>
