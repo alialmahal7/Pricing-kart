@@ -783,6 +783,22 @@ body.no-prop :is([data-fsub="prop"], #propSaveBtn), body.no-pen :is(#tb-pen, #ct
 #fbBar #fbUsersBtn { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
 @media (max-width: 860px) { .fu-add { grid-template-columns: 1fr 1fr; } .fu-swg { grid-template-columns: 1fr 1fr; } .fu-cards { grid-template-columns: 1fr; } .fu-split { grid-template-columns: 1fr; } .fu-tbl-wrap { overflow-x: auto; } }
 </style>
+<style id="avCss">
+.av-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.fo-av, .fu-av, .bp-av { overflow: hidden; } .fo-av:has(.av-img), .fu-av:has(.av-img), .bp-av:has(.av-img) { padding: 0; background: #fff; }
+.av-mini { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; vertical-align: -4px; margin-inline-end: 5px; border: 1px solid var(--line); }
+.av-edit { cursor: pointer; position: relative; } .av-edit:hover { outline: 2px solid var(--gold); outline-offset: 2px; }
+#fbMeAv { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: #0b1b33; color: #fff; font: 700 13px var(--font-num); flex: 0 0 auto; }
+#avBox { position: fixed; inset: 0; z-index: 400; background: rgba(11,27,51,.5); display: grid; place-items: center; padding: 16px; } #avBox[hidden] { display: none; }
+.av-pop { width: min(380px, 100%); background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(11,27,51,.3); direction: rtl; }
+.av-h { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); } .av-h b { font: 700 16px var(--font-body); }
+.av-h button { border: 0; background: var(--bg); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
+.av-body { padding: 18px; display: grid; justify-items: center; gap: 12px; }
+.av-prev { width: 132px; height: 132px; border-radius: 50%; overflow: hidden; background: #0b1b33; display: grid; place-items: center; box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--gold); }
+.av-prev img { width: 100%; height: 100%; object-fit: cover; } .av-prev span { color: #fff; font: 700 48px var(--font-num); }
+.av-note { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; } .av-row { display: flex; gap: 8px; } .av-del { color: var(--bad); }
+.av-msg { margin: 0; font-size: 13px; color: var(--bad); min-height: 1em; } .av-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--bg); }
+</style>
 </head>
 <body>
 <div class="app">
@@ -2934,7 +2950,7 @@ function bellPop(seenBefore) {
   const seen = seenBefore ?? bellSeen(); const items = bellList().slice(0, 15);
   $("bellPop").innerHTML = `<div class="bp-head"><span>${L("الإشعارات", "Notifications")}</span><a data-bell-all>${L("سجل التعديلات كلو", "Full change log")}</a></div>` +
     (items.length ? items.map((e) => e.kind ? `<div class="bp-it${e.t > seen ? " new" : ""}" data-bell-note="${e.note.id}"><span class="bp-av nt">${e.kind === "reply" ? "↩" : e.note.route ? "💬" : "📌"}</span>
-      <div><div class="bp-l1"><b>${esc(e.by)}</b> · ${e.kind === "reply" ? L("ردّ على ملاحظة", "replied to a note") : e.note.route ? L(`علّق على ${esc(e.note.route)}`, `commented on ${esc(e.note.route)}`) : L("نشر ملاحظة للجميع", "posted a note")} <span class="muted">· ${agoTxt(e.t)}</span></div><div class="bp-l2 nt-l2">${esc(e.kind === "reply" ? e.text : e.note.text)}</div></div></div>` : `<div class="bp-it${e.t > seen ? " new" : ""}" data-bell="${e.t}"><span class="bp-av${e.doc === "export" ? " ex" : ""}">${e.doc === "export" ? "📤" : esc(String(e.by).trim().charAt(0).toUpperCase())}</span>
+      <div><div class="bp-l1"><b>${esc(e.by)}</b> · ${e.kind === "reply" ? L("ردّ على ملاحظة", "replied to a note") : e.note.route ? L(`علّق على ${esc(e.note.route)}`, `commented on ${esc(e.note.route)}`) : L("نشر ملاحظة للجميع", "posted a note")} <span class="muted">· ${agoTxt(e.t)}</span></div><div class="bp-l2 nt-l2">${esc(e.kind === "reply" ? e.text : e.note.text)}</div></div></div>` : `<div class="bp-it${e.t > seen ? " new" : ""}" data-bell="${e.t}"><span class="bp-av${e.doc === "export" ? " ex" : ""}">${e.doc === "export" ? "📤" : (window.avFace ? window.avFace(e.by) : esc(String(e.by).trim().charAt(0).toUpperCase()))}</span>
       <div><div class="bp-l1"><b>${esc(e.by)}</b> · ${e.doc === "export" ? L("صدّر ملف", "exported a file") : L(`عدّل ${DOC_LABEL[e.doc] ? DOC_LABEL[e.doc][0] : e.doc}`, `changed ${DOC_LABEL[e.doc] ? DOC_LABEL[e.doc][1] : e.doc}`)} <span class="muted">· ${agoTxt(e.t)}</span></div><div class="bp-l2">${logSummary(e)}</div></div></div>`).join("")
       : `<div class="bp-empty">${L("ما في حاجة من زملائك لسه.", "Nothing from your colleagues yet.")}</div>`);
 }
@@ -4550,10 +4566,10 @@ function ntCard(n, where) {
       ${n.route ? `<span class="nt-route">💬 ${esc(n.route)}</span>` : ""}${n.pinned ? `<span class="nt-pin">📌 ${L("مثبّتة", "Pinned")}${n.until ? ` · ${L("حتى", "until")} ${new Date(n.until).toLocaleDateString("en-GB")}` : ""}</span>` : ""}
       ${editing ? `<textarea class="nt-edit" maxlength="600">${esc(n.text)}</textarea><div class="nt-acts"><button class="btn sm" data-nt-act="save">${L("حفظ", "Save")}</button><button class="btn ghost sm" data-nt-act="cancel">${L("إلغاء", "Cancel")}</button></div>`
         : `<div class="nt-txt">${ntText(n.text)}</div>`}
-      <div class="nt-meta"><b>${esc(n.by || "—")}</b> · ${agoTxt(n.t)}${n.edited ? ` · ${L("معدّلة", "edited")}` : ""}${exp ? ` · ${L("منتهية", "expired")}` : ""}
+      <div class="nt-meta">${window.avMini ? window.avMini(n.by) : ""}<b>${esc(n.by || "—")}</b> · ${agoTxt(n.t)}${n.edited ? ` · ${L("معدّلة", "edited")}` : ""}${exp ? ` · ${L("منتهية", "expired")}` : ""}
         <button class="nt-lnk" data-nt-act="replies">💬 ${rc ? L(`${rc} ${rc === 1 ? "ردّ" : rc === 2 ? "ردّان" : "ردود"}`, `${rc} repl${rc > 1 ? "ies" : "y"}`) : L("ردّ", "Reply")}</button>
         ${ntMine(n) ? ntReadsLine(n) : ""}</div>
-      ${where === "bar" ? "" : open ? `<div class="nt-reps">${(n.replies || []).map((r) => `<div class="nt-rep"><b>${esc(r.by || "—")}</b> <span class="muted">${agoTxt(r.t)}</span><div>${ntText(r.text)}</div></div>`).join("")}
+      ${where === "bar" ? "" : open ? `<div class="nt-reps">${(n.replies || []).map((r) => `<div class="nt-rep">${window.avMini ? window.avMini(r.by) : ""}<b>${esc(r.by || "—")}</b> <span class="muted">${agoTxt(r.t)}</span><div>${ntText(r.text)}</div></div>`).join("")}
         <div class="nt-rin"><input class="nt-rtext" maxlength="400" placeholder="${L("اكتب ردًّا…", "Write a reply…")}"><button class="btn sm" data-nt-act="reply">${L("إرسال", "Send")}</button></div></div>` : ""}
     </div>
     <div class="nt-side">

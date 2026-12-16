@@ -25,6 +25,13 @@
         ".write": "auth != null && auth.uid === $uid"
       }
     },
+    "avatars": {
+      ".read": "auth != null && root.child('users').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'owner')",
+        ".validate": "!newData.exists() || (newData.child('p').isString() && newData.child('p').val().length < 80000)"
+      }
+    },
     "logins": {
       ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'owner' || root.child('users').child(auth.uid).child('perm').child('users').val() === true)",
       "$uid": {

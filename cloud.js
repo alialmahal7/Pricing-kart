@@ -7,6 +7,13 @@ import { getDatabase, ref, get, set, remove, onValue, onDisconnect, push, server
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (id) => document.getElementById(id);
+// ---------- profile pictures: avatars/<uid> = { p: dataURL, n: name } ----------
+const AV = { byUid: {}, byName: {} };
+const avKey = (n) => String(n || "").trim().toLowerCase();
+const avOf = (name, uid) => (uid && AV.byUid[uid]) || AV.byName[avKey(name)] || "";
+const avEsc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+window.avFace = (name, uid) => { const p = avOf(name, uid); return p ? `<img class="av-img" src="${p}" alt="">` : avEsc(String(name || "?").trim().charAt(0).toUpperCase()); };
+window.avMini = (name) => { const p = avOf(name); return p ? `<img class="av-mini" src="${p}" alt="">` : ""; };
 // ---------- permissions: each section and the database documents it writes ----------
 const PERMS = [
   ["fares", "الأسعار", ["fares", "flights", "explocks"]], ["iata", "ضرايب IATA", ["iata"]], ["excess", "الوزن الزائد", ["excess"]],
@@ -141,7 +148,7 @@ else {
     {
       $("fuList").innerHTML = `<table class="fu-tbl"><thead><tr><th class="l">المستخدم</th><th class="l">الصلاحية</th>${PERMS.map(([, l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>` +
         rows.map(([uid, u]) => { const b = userBits(uid, u);
-          return `<tr class="fu-row" data-uid="${uid}"><td class="l"><div class="fu-who"><span class="fu-av ${PRE_CLS[b.pre]}">${ini(u.name)}</span><div>${b.name}${b.self ? '<span class="fu-me">أنت</span>' : ""}<small dir="ltr">${esc(b.shown)}</small><span class="fu-stl"><span class="fu-st" data-st="${uid}">${statusHtml(uid)}</span><button class="fu-hist${fuHist === uid ? " on" : ""}" type="button">${fuHist === uid ? "إخفاء السجل" : "سجل الدخول"}</button></span></div></div></td>
+          return `<tr class="fu-row" data-uid="${uid}"><td class="l"><div class="fu-who"><span class="fu-av ${PRE_CLS[b.pre]}${b.self || role === "owner" ? " av-edit" : ""}" ${b.self || role === "owner" ? `data-avuid="${uid}" data-avname="${esc(u.name || "")}" title="تغيير الصورة" role="button" tabindex="0"` : ""}>${window.avFace(u.name, uid)}</span><div>${b.name}${b.self ? '<span class="fu-me">أنت</span>' : ""}<small dir="ltr">${esc(b.shown)}</small><span class="fu-stl"><span class="fu-st" data-st="${uid}">${statusHtml(uid)}</span><button class="fu-hist${fuHist === uid ? " on" : ""}" type="button">${fuHist === uid ? "إخفاء السجل" : "سجل الدخول"}</button></span></div></div></td>
             <td class="l">${presetSel(b.pre, b.lock)}</td>${PERMS.map(([k]) => `<td class="fu-perms"><label class="fu-ck"><input type="checkbox" data-k="${k}" ${b.p[k] ? "checked" : ""} ${b.dis ? "disabled" : ""}><i></i></label></td>`).join("")}<td><div class="fu-act">${b.acts}</div></td></tr>${fuHist === uid ? histRow(uid, u) : ""}`; }).join("") + "</tbody></table>";
     }
   }
@@ -236,9 +243,62 @@ else {
       box = document.createElement("div"); box.id = "fbOnline"; anchor.parentElement.insertBefore(box, anchor); }
     const others = Object.entries(presence).filter(([uid]) => uid !== myUid && isOnline(uid));
     box.innerHTML = others.map(([uid, p]) => { const n = String(p.name || "?"); const devs = Object.values(p.conns || {}).map((c) => c.dev).filter(Boolean);
-      return `<span class="fo-av" title="${esc(n)} · متصل الآن${devs.length ? "\n" + esc([...new Set(devs)].join("\n")) : ""}">${esc(n.trim().charAt(0).toUpperCase())}</span>`; }).join("");
+      return `<span class="fo-av" title="${esc(n)} · متصل الآن${devs.length ? "\n" + esc([...new Set(devs)].join("\n")) : ""}">${window.avFace(n, uid)}</span>`; }).join("");
     box.hidden = !others.length;
   }
+
+  // ---- profile pictures ----
+  let avOn = false;
+  function avMe() {
+    let b = $("fbMeAv"); if (!b) { b = document.createElement("span"); b.id = "fbMeAv"; b.className = "fu-av av-edit"; b.setAttribute("role", "button"); b.tabIndex = 0; b.title = "صورتك الشخصية: اضغط لتغييرها"; $("fbBar").insertBefore(b, $("fbUser")); }
+    b.dataset.avuid = myUid; b.dataset.avname = me; b.innerHTML = window.avFace(me, myUid);
+  }
+  function avListen() {
+    if (avOn) return; avOn = true;
+    onValue(ref(rtdb, "avatars"), (snap) => {
+      const v = snap.val() || {}; AV.byUid = {}; AV.byName = {};
+      Object.entries(v).forEach(([uid, a]) => { if (a && a.p) { AV.byUid[uid] = a.p; if (a.n) AV.byName[avKey(a.n)] = a.p; } });
+      avMe(); renderOnline(); try { if (!$("fbUsers").hidden) renderUsers(sortedUsers()); } catch (e) {}
+      try { bellRender(); } catch (e) {} try { notesBar(); } catch (e) {} try { if (typeof ntPanelRender === "function") ntPanelRender(); } catch (e) {}
+    }, () => {});
+  }
+  let avTarget = null, avData = "";
+  function avBox() {
+    let bx = $("avBox"); if (bx) return bx;
+    bx = document.createElement("div"); bx.id = "avBox"; bx.hidden = true;
+    bx.innerHTML = `<div class="av-pop"><div class="av-h"><b id="avTitle">الصورة الشخصية</b><button type="button" id="avX" aria-label="إغلاق">✕</button></div>
+      <div class="av-body"><div class="av-prev" id="avPrev"></div><p class="av-note" id="avNote">اختر صورة واضحة للوجه، وستُقصّ دائرية من المنتصف تلقائيًا.</p>
+      <div class="av-row"><button type="button" class="btn" id="avPick">📷 اختيار صورة</button><button type="button" class="btn ghost av-del" id="avDel">إزالة الصورة</button></div>
+      <input type="file" id="avFile" accept="image/*" hidden><p class="av-msg" id="avMsg"></p></div>
+      <div class="av-acts"><button type="button" class="btn ghost" id="avNo">إلغاء</button><button type="button" class="btn gold" id="avSave" disabled>حفظ</button></div></div>`;
+    document.body.appendChild(bx);
+    const close = () => { bx.hidden = true; avData = ""; };
+    $("avX").onclick = close; $("avNo").onclick = close; bx.addEventListener("click", (e) => { if (e.target === bx) close(); });
+    $("avPick").onclick = () => $("avFile").click();
+    $("avFile").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+        const S = 192, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d");
+        const m = Math.min(img.naturalWidth, img.naturalHeight); const sx = (img.naturalWidth - m) / 2, sy = Math.max(0, (img.naturalHeight - m) / 2 - (img.naturalHeight > img.naturalWidth ? m * 0.12 : 0));
+        g.fillStyle = "#fff"; g.fillRect(0, 0, S, S); g.imageSmoothingQuality = "high"; g.drawImage(img, sx, sy, m, m, 0, 0, S, S);
+        avData = c.toDataURL("image/jpeg", 0.82); $("avPrev").innerHTML = `<img src="${avData}" alt="">`; $("avSave").disabled = false; $("avMsg").textContent = "";
+      } catch (er) { $("avMsg").textContent = "تعذّرت قراءة الصورة. جرّب صورة أخرى (JPG أو PNG)."; }
+    };
+    $("avSave").onclick = async () => { if (!avData || !avTarget) return; $("avSave").disabled = true;
+      try { await set(ref(rtdb, "avatars/" + avTarget.uid), { p: avData, n: avTarget.name, t: Date.now() }); close(); }
+      catch (er) { $("avMsg").textContent = "تعذّر الحفظ (" + (er.code || er) + "). تأكّد من تحديث قواعد Firebase."; $("avSave").disabled = false; } };
+    $("avDel").onclick = async () => { if (!avTarget) return;
+      try { await remove(ref(rtdb, "avatars/" + avTarget.uid)); close(); } catch (er) { $("avMsg").textContent = "تعذّرت الإزالة (" + (er.code || er) + ")."; } };
+    return bx;
+  }
+  function avOpen(uid, name) {
+    if (!(uid === myUid || role === "owner")) return;
+    avTarget = { uid, name: name || "" }; const bx = avBox(); avData = "";
+    $("avTitle").textContent = uid === myUid ? "صورتك الشخصية" : "صورة " + (name || "المستخدم");
+    const cur = AV.byUid[uid]; $("avPrev").innerHTML = cur ? `<img src="${cur}" alt="">` : `<span>${avEsc(String(name || "?").trim().charAt(0).toUpperCase())}</span>`;
+    $("avDel").hidden = !cur; $("avSave").disabled = true; $("avMsg").textContent = ""; bx.hidden = false;
+  }
+  document.addEventListener("click", (e) => { const t = e.target.closest(".av-edit[data-avuid]"); if (t) { e.preventDefault(); e.stopPropagation(); avOpen(t.dataset.avuid, t.dataset.avname); } }, true);
 
   let started = false;
   onAuthStateChanged(auth, async (user) => {
@@ -253,6 +313,7 @@ else {
     $("fbLogin").hidden = true; document.body.dataset.role = role;
     PERMS.forEach(([k]) => document.body.classList.toggle("no-" + k, !perm[k]));
     const pre = presetOf(u); $("fbUser").textContent = me + " · " + (PRESETS[pre] ? PRESETS[pre][0] : "صلاحيات خاصة"); $("fbBar").hidden = false;
+    avMe(); avListen();
     $("fbUsersBtn").hidden = !perm.users;
     if (started) return; started = true;
     window.claude = { use: async (n) => (n === "db" ? dbShim : n === "downloads" ? dl : null) };
