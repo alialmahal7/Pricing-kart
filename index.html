@@ -4099,6 +4099,7 @@ function renderPen() {
   $("penLegs").innerHTML =
     `<div class="routes">` + (vis.length ? vis.map((r) => { const n = [...p.ex.keys()].length && penExCount(r);
       const noref = !penRefLegs().has(r);
+      if (window.v2PenItem) return window.v2PenItem(r, { n, noref, agr: !!penAgrUSD(r), pressed: p.legs.includes(r) });
       return `<button class="chip ${penAgrUSD(r) ? "agr" : ""}${noref ? " noref" : ""}" aria-pressed="${p.legs.includes(r)}" data-pleg="${r}"${noref ? ` title="${L("هذا الروت غير موجود في قائمة Zenith للغرامات", "Not in the Zenith penalties list")}"` : ""}><span class="rn">${apColorHtml(r)}</span><span class="meta" dir="ltr">${noref ? "⚠" : n || "—"}</span></button>`; }).join("") : `<p class="muted">${L("ما في روت بالبحث ده.", "No routes match.")}</p>`) + "</div>";
   $("penSel").textContent = p.legs.length ? L(`المحدَّد: ${p.legs.length} روت`, `Selected: ${p.legs.length} routes`) + (p.legs.length <= 6 ? " · " + p.legs.join("، ") : "") : L("لم يُحدَّد أي روت بعد.", "No route selected yet.");
   const ex = penExtra().map((x) => x.c);
@@ -5906,6 +5907,65 @@ window.v2IlgItem = (l, o) => {
   document.getElementById("e_add").addEventListener("click", () => { if (view !== "grid") return; sel = state.data.excess.length - 1; paint(); const l = document.getElementById("ex2Leg"); if (l) l.focus(); });
   try { paint(); } catch (e) {}
 })();
+</script>
+
+<style id="pen2Css">
+body.v2 #penLegs .chip.bp3 { display: grid; align-items: stretch; grid-template-columns: minmax(0, 1fr) 52px; padding: 0; border: 0; background: transparent; box-shadow: none; text-align: start; direction: rtl; filter: drop-shadow(0 1px 1px rgba(22,38,74,.12)); }
+body.v2 #penLegs .bp3 .b3-m { background: #fff; border-radius: 0 12px 12px 0; padding: 8px 10px 7px; min-width: 0; }
+body.v2 #penLegs .bp3 .b3-s { background: #1c2a4d; color: #fff; border-radius: 12px 0 0 12px; border-right: 2px dashed #8fa0c0; display: grid; place-content: center; justify-items: center; position: relative; }
+body.v2 #penLegs .bp3 .b3-s::before, body.v2 #penLegs .bp3 .b3-s::after { content: ""; position: absolute; right: -8px; width: 14px; height: 14px; border-radius: 50%; background: #dce4ee; }
+body.v2 #penLegs .zz .b3-s::before, body.v2 #penLegs .zz .b3-s::after { background: #e8ecf2; }
+body.v2 #penLegs .bp3 .b3-s::before { top: -7px; } body.v2 #penLegs .bp3 .b3-s::after { bottom: -7px; }
+body.v2 #penLegs .bp3 .b3-s.in { background: #2f6fb5; }
+body.v2 #penLegs .bp3.z .b3-s { background: #9aa6b8; }
+body.v2 #penLegs .bp3 .b3-s b { font: 700 17px Lexend, var(--font-num); line-height: 1; }
+body.v2 #penLegs .bp3 .b3-s small { font-size: 10px; opacity: .8; margin-top: 2px; }
+body.v2 #penLegs .bp3 .b3-c { display: flex; align-items: center; direction: ltr; gap: 6px; }
+body.v2 #penLegs .bp3 .b3-c > b { font: 800 15px Lexend, var(--font-num); }
+body.v2 #penLegs .bp3 .b3-c > b .ap { font: inherit; }
+body.v2 #penLegs .bp3 .b3-c > i { flex: 1; border-top: 2px dotted #b8c4d6; position: relative; height: 0; min-width: 18px; }
+body.v2 #penLegs .bp3 .b3-c > i::after { content: "✈"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); font-style: normal; font-size: 11px; color: #c8102e; background: #fff; padding: 0 2px; }
+body.v2 #penLegs .bp3 .b3-c > i em { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font: 600 9.5px var(--font-num); font-style: normal; color: #6a7790; white-space: nowrap; }
+body.v2 #penLegs .bp3 .b3-c:has(i em) { margin-bottom: 9px; }
+body.v2 #penLegs .bp3 .b3-t { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #e3e9f2; }
+body.v2 #penLegs .bp3 .b3-t span { font-size: 11.5px; color: #41526e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.v2 #penLegs .bp3 .b3-t b { font: 700 14px var(--font-num); color: #16264a; direction: ltr; }
+body.v2 #penLegs .bp3.z .b3-t b { color: #9aa6b8; }
+body.v2 #penLegs .bp3[aria-pressed="true"] { filter: none; outline: 2.5px solid #c8102e; outline-offset: 1px; border-radius: 12px; }
+body.v2 #penLegs .bp3:hover .b3-m { background: #f7f9fc; }
+body.v2 #penLegs .routes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; background: #dce4ee; border-radius: 14px; padding: 10px; }
+body.v2 #penLegs .chip.bp3 { min-width: 0; height: auto; border-radius: 12px; transform: none; }
+body.v2 #penLegs .bp3 .b3-s { position: relative; padding-top: 14px; }
+body.v2 #penLegs .chip.bp3, body.v2 #penLegs .chip.bp3 * { letter-spacing: normal; }
+body.v2 #penLegs .chip.bp3[aria-pressed="true"] { background: transparent; color: inherit; box-shadow: none; }
+body.v2 #penLegs .chip.bp3 .b3-c > b { color: #111; }
+body.v2 #penLegs .chip.bp3 .b3-c .ap { color: var(--c, #16264a) !important; }
+body.v2 #penLegs .chip.bp3 .b3-t span { font-family: var(--font-body); }
+body.v2 #penLegs .bp3 .b3-s.warn { background: #b26a00; }
+body.v2 #penLegs .bp3 .ck { position: absolute; top: 5px; left: 5px; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); font-size: 10px; line-height: 12px; text-align: center; }
+body.v2 #penLegs .bp3[aria-pressed="true"] .ck { background: #fff; color: #c8102e; border-color: #fff; }
+body.v2 #penLegs .bp3 .b3-t .ag { font-size: 10.5px; color: #8a6410; background: #fbf1d9; border-radius: 6px; padding: 0 5px; }
+body.v2 .pen-stn .org { min-width: 0; padding: 7px 16px; border-radius: 99px; display: inline-flex; flex-direction: row; align-items: center; gap: 8px; box-shadow: none; border: 1px solid var(--v2line, #dbe3ee); background: #fff; transform: none; }
+body.v2 .pen-stn .org b { font: 600 15px var(--font-body); }
+body.v2 .pen-stn .org small { font: 600 12px var(--font-num); color: #6a7790; }
+body.v2 .pen-stn .org small i { background: none !important; padding: 0; color: var(--ink) !important; margin-inline-start: 4px; }
+body.v2 .pen-stn .org[aria-pressed="true"] { background: #c8102e; border-color: #c8102e; color: #fff; box-shadow: none; }
+body.v2 .pen-stn .org[aria-pressed="true"] small, body.v2 .pen-stn .org[aria-pressed="true"] small i { color: #fff !important; }
+body.v2 #penCls .chip { border-radius: 99px; min-width: 46px !important; padding: 6px 14px; box-shadow: none; border: 1.5px solid #cfd8e5; background: #fff; color: #0b1b33; font: 700 14px var(--font-num); transform: none; }
+body.v2 #penCls .chip[aria-pressed="true"] { background: #16264a; border-color: #16264a; color: #fff; }
+</style>
+<script id="pen2Js">
+window.v2PenItem = (r, o) => {
+  const esc2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let a = "", b = ""; try { [a, b] = baseLeg(r).split("-"); } catch (e) { [a, b] = r.split("-"); }
+  const out = typeof SD_AIRPORTS !== "undefined" && SD_AIRPORTS.has(a);
+  const c = (x) => (typeof apColorHtml === "function" && /^[A-Z]{3}$/.test(x || "") ? apColorHtml(x) : esc2(x));
+  let city = ""; try { city = cityName(routeFar(r)); } catch (e) {}
+  return `<button class="chip bp3${o.n || o.noref ? "" : " z"}" aria-pressed="${o.pressed}" data-pleg="${esc2(r)}"${o.noref ? ' title="هذا الروت غير موجود في قائمة Zenith للغرامات"' : ""}>
+    <span class="b3-m"><span class="b3-c"><b>${c(a)}</b><i></i><b>${c(b)}</b></span>
+    <span class="b3-t"><span>${esc2(city)}</span></span></span>
+    <span class="b3-s ${o.noref ? "warn" : out ? "out" : "in"}"><span class="ck">${o.pressed ? "✓" : ""}</span><b>${o.noref ? "⚠" : o.n || "—"}</b><small>${o.noref ? "ما في Zenith" : "غرامة"}</small></span></button>`;
+};
 </script>
 
 </body>
