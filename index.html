@@ -2212,6 +2212,7 @@ function renderIata() {
   const legName = (l) => (/@/.test(l) ? `${apColorHtml(baseLeg(l))}<i class="ilg-via">⇄ ${apColorHtml(viaOf(l))}</i>` : apColorHtml(l));
   const legCity = (l) => { try { return esc(cityName(routeFar(l))); } catch (e) { return ""; } };
   const legItem = (l) => { const n = state.data.iata[l].length;
+    if (window.v2IlgItem) return window.v2IlgItem(l, { n, usd: legUsd(l), city: legCity(l), pressed: l === state.iataLeg, tag: hidL(l) ? (rmList().includes(l) ? "محذوف" : "مخفي") : "" });
     return `<button type="button" class="ilg-it" aria-pressed="${l === state.iataLeg}" data-leg="${esc(l)}"><span class="ilg-n"><span class="ilg-nm">${legName(l)}</span><span class="ilg-cy">${legCity(l)}${hidL(l) ? ` · ${rmList().includes(l) ? "محذوف" : "مخفي"}` : ""}</span></span><span class="ilg-ct${n ? "" : " z"}"><b>${n}</b><small>${n ? "$" + fmt(Math.round(legUsd(l) * 100) / 100) : "—"}</small></span></button>`; };
   $("iataLegs").innerHTML = (shown.length ? gOrd.map((g) => `<div class="ilg-box"><div class="ilg-h"><b>${g === "OTHER" ? "أخرى" : groupLabel(g)}</b><small>${grp[g].length} خط</small></div><div class="ilg-gr">${grp[g].map(legItem).join("")}</div></div>`).join("") : "") +
     (hidden.length ? `<details class="ilg-box ilg-hid"${q || hidden.includes(state.iataLeg) ? " open" : ""}><summary class="ilg-h"><b>⏸ مخفية ومحذوفة <span class="itip" tabindex="0" data-tip="خطوط روتاتها مخفية أو محذوفة. ضرائبها محفوظة، وقد تستخدمها روتات أخرى مثل الكونكشن، لذلك تبقى هنا للتعديل عند الحاجة.">!</span></b><small>${hidden.length} خط</small></summary><div class="ilg-gr">${hidden.map(legItem).join("")}</div></details>` : "") +
@@ -5747,6 +5748,55 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
   fromEl.addEventListener("blur", paint); toEl.addEventListener("blur", paint);
   try { renderCalc(); } catch (e) {}
 })();
+</script>
+
+<style id="iata2Css">
+body.v2 #iataLegs .ilg-box { border: 0; background: transparent; overflow: visible; }
+body.v2 #iataLegs .ilg-h { background: transparent; color: #0b1b33; padding: 4px 2px 8px; justify-content: flex-start; gap: 8px; }
+body.v2 #iataLegs .ilg-h b { font: 700 15px var(--font-body); }
+body.v2 #iataLegs .ilg-h small { font: 600 12px var(--font-num); color: #6a7790; opacity: 1; }
+body.v2 #iataLegs .ilg-h small::before { content: "("; } body.v2 #iataLegs .ilg-h small::after { content: ")"; }
+body.v2 #iataLegs .ilg-hid > summary { background: transparent; color: #6a7790; }
+body.v2 #iataLegs .ilg-hid > summary small::before { content: "▸ "; } body.v2 #iataLegs .ilg-hid[open] > summary small::before { content: "▾ "; }
+body.v2 #iataLegs .ilg-hid > summary small::after { content: " · اضغط للعرض"; }
+body.v2 #iataLegs .ilg-gr { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; background: #dce4ee; border-radius: 14px; padding: 10px; }
+body.v2 #iataLegs .ilg-hid .ilg-gr { background: #e8ecf2; border: 1.5px dashed #b9c4d4; }
+body.v2 #iataLegs .ilg-it.bp3 { display: grid; align-items: stretch; grid-template-columns: minmax(0, 1fr) 52px; padding: 0; border: 0; background: transparent; box-shadow: none; text-align: start; direction: rtl; filter: drop-shadow(0 1px 1px rgba(22,38,74,.12)); }
+body.v2 #iataLegs .bp3 .b3-m { background: #fff; border-radius: 0 12px 12px 0; padding: 8px 10px 7px; min-width: 0; }
+body.v2 #iataLegs .bp3 .b3-s { background: #1c2a4d; color: #fff; border-radius: 12px 0 0 12px; border-right: 2px dashed #8fa0c0; display: grid; place-content: center; justify-items: center; position: relative; }
+body.v2 #iataLegs .bp3 .b3-s::before, body.v2 #iataLegs .bp3 .b3-s::after { content: ""; position: absolute; right: -8px; width: 14px; height: 14px; border-radius: 50%; background: #dce4ee; }
+body.v2 #iataLegs .ilg-hid .bp3 .b3-s::before, body.v2 #iataLegs .ilg-hid .bp3 .b3-s::after { background: #e8ecf2; }
+body.v2 #iataLegs .bp3 .b3-s::before { top: -7px; } body.v2 #iataLegs .bp3 .b3-s::after { bottom: -7px; }
+body.v2 #iataLegs .bp3 .b3-s.in { background: #2f6fb5; }
+body.v2 #iataLegs .bp3.z .b3-s { background: #9aa6b8; }
+body.v2 #iataLegs .bp3 .b3-s b { font: 700 17px Lexend, var(--font-num); line-height: 1; }
+body.v2 #iataLegs .bp3 .b3-s small { font-size: 10px; opacity: .8; margin-top: 2px; }
+body.v2 #iataLegs .bp3 .b3-c { display: flex; align-items: center; direction: ltr; gap: 6px; }
+body.v2 #iataLegs .bp3 .b3-c > b { font: 800 15px Lexend, var(--font-num); }
+body.v2 #iataLegs .bp3 .b3-c > b .ap { font: inherit; }
+body.v2 #iataLegs .bp3 .b3-c > i { flex: 1; border-top: 2px dotted #b8c4d6; position: relative; height: 0; min-width: 18px; }
+body.v2 #iataLegs .bp3 .b3-c > i::after { content: "✈"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); font-style: normal; font-size: 11px; color: #c8102e; background: #fff; padding: 0 2px; }
+body.v2 #iataLegs .bp3 .b3-c > i em { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font: 600 9.5px var(--font-num); font-style: normal; color: #6a7790; white-space: nowrap; }
+body.v2 #iataLegs .bp3 .b3-c:has(i em) { margin-bottom: 9px; }
+body.v2 #iataLegs .bp3 .b3-t { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #e3e9f2; }
+body.v2 #iataLegs .bp3 .b3-t span { font-size: 11.5px; color: #41526e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.v2 #iataLegs .bp3 .b3-t b { font: 700 14px var(--font-num); color: #16264a; direction: ltr; }
+body.v2 #iataLegs .bp3.z .b3-t b { color: #9aa6b8; }
+body.v2 #iataLegs .bp3[aria-pressed="true"] { filter: none; outline: 2.5px solid #c8102e; outline-offset: 1px; border-radius: 12px; }
+body.v2 #iataLegs .bp3:hover .b3-m { background: #f7f9fc; }
+</style>
+<script id="iata2Js">
+window.v2IlgItem = (l, o) => {
+  const esc2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let a = "", b = "", via = "";
+  try { [a, b] = baseLeg(l).split("-"); via = viaOf(l) || ""; } catch (e) { [a, b] = l.split("-"); }
+  const out = typeof SD_AIRPORTS !== "undefined" && SD_AIRPORTS.has(a);
+  const c = (x) => (typeof apColorHtml === "function" && /^[A-Z]{3}$/.test(x || "") ? apColorHtml(x) : esc2(x));
+  return `<button type="button" class="ilg-it bp3${o.n ? "" : " z"}" aria-pressed="${o.pressed}" data-leg="${esc2(l)}">
+    <span class="b3-m"><span class="b3-c"><b>${c(a)}</b><i>${via ? `<em>via ${esc2(via)}</em>` : ""}</i><b>${c(b)}</b></span>
+    <span class="b3-t"><span>${o.city}${o.tag ? " · " + o.tag : ""}</span><b>${o.n ? "$" + fmt(Math.round(o.usd * 100) / 100) : "—"}</b></span></span>
+    <span class="b3-s ${out ? "out" : "in"}"><b>${o.n}</b><small>ضريبة</small></span></button>`;
+};
 </script>
 
 </body>
