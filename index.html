@@ -2311,13 +2311,14 @@ function renderExcess() {
       CURRENCIES.map((c) => c === b ? `<td class="base"><input id="ex-${i}-${c}" data-i="${i}" data-k="${c}" value="${esc(r[c] ?? "")}" inputmode="decimal"></td>` : `<td class="calc" id="ex-${i}-${c}">${esc(fmt(excessFor(r, c, s)))}</td>`).join("") +
       `<td><button class="btn ghost" style="padding:3px 9px" data-del="${i}" aria-label="امسح السطر">✕</button></td></tr>`; }).join("") + "</tbody>";
   filterExcess();
+  if (window.v2ExRender) window.v2ExRender();
 }
 // search: hide lines whose route doesn't contain the text (e.g. "CAI" shows CAI-KRT and KRT-CAI)
 function filterExcess() { const q = ($("e_q").value || "").trim().toUpperCase().replace(/\s+/g, "");
   $("exTable").querySelectorAll("tbody tr").forEach((tr) => { const leg = (tr.querySelector('[data-k="leg"]') || {}).value || ""; tr.hidden = !!q && !leg.toUpperCase().includes(q); }); }
 $("e_q").addEventListener("input", filterExcess);
 function refreshExcessRow(i) { const s = state.data.settings; const r = state.data.excess[i]; const b = excessBaseCur(r.leg, s);
-  for (const c of CURRENCIES) { if (c === b) continue; const el = $(`ex-${i}-${c}`); if (el && el.tagName === "TD") el.textContent = fmt(excessFor(r, c, s)); } }
+  for (const c of CURRENCIES) { if (c === b) continue; const el = $(`ex-${i}-${c}`); if (el && el.tagName === "TD") el.textContent = fmt(excessFor(r, c, s)); } if (window.v2ExRow) window.v2ExRow(i); }
 $("exTable").addEventListener("input", (e) => { const el = e.target; const k = el.dataset.k; if (!k) return; const i = +el.dataset.i; const r = state.data.excess[i];
   if (k === "leg") { r.leg = el.value.trim().toUpperCase(); markDirty("excess", "exMsgs"); const b = excessBaseCur(r.leg, state.data.settings); if ($(`ex-${i}-base`).textContent !== b) { renderExcess(); const n = $(`ex-${i}-leg`); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } return; }
   r[k] = numOrNull(el.value); refreshExcessRow(i); markDirty("excess", "exMsgs"); });
@@ -5797,6 +5798,114 @@ window.v2IlgItem = (l, o) => {
     <span class="b3-t"><span>${o.city}${o.tag ? " · " + o.tag : ""}</span><b>${o.n ? "$" + fmt(Math.round(o.usd * 100) / 100) : "—"}</b></span></span>
     <span class="b3-s ${out ? "out" : "in"}"><b>${o.n}</b><small>ضريبة</small></span></button>`;
 };
+</script>
+
+<style id="exc2Css">
+#tab-excess .ex2-bar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+#tab-excess .ex2-view { display: inline-flex; border: 1.5px solid #cfd8e5; border-radius: 10px; overflow: hidden; }
+#tab-excess .ex2-view button { border: 0; background: #fff; color: #41526e; font: 600 12.5px var(--font-body); padding: 6px 14px; cursor: pointer; }
+#tab-excess .ex2-view button[aria-pressed="true"] { background: #16264a; color: #fff; }
+#tab-excess.ex2-grid .tbl { display: none; }
+#tab-excess:not(.ex2-grid) #ex2 { display: none; }
+#ex2 .gh { display: flex; gap: 8px; align-items: baseline; margin: 14px 2px 8px; }
+#ex2 .gh b { font: 700 15px var(--font-body); color: #0b1b33; } #ex2 .gh small { font: 600 12px var(--font-num); color: #6a7790; }
+#ex2 .gr { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; background: #dce4ee; border-radius: 14px; padding: 10px; }
+#ex2 .p { display: grid; grid-template-columns: minmax(0, 1fr) 74px; align-items: stretch; border: 0; padding: 0; background: transparent; cursor: pointer; text-align: start; direction: rtl; filter: drop-shadow(0 1px 1px rgba(22,38,74,.13)); font: inherit; }
+#ex2 .p .m { background: #fff; border-radius: 0 12px 12px 0; padding: 8px 10px 7px; min-width: 0; }
+#ex2 .p:hover .m { background: #f7f9fc; }
+#ex2 .p .s { background: #1c2a4d; color: #fff; border-radius: 12px 0 0 12px; border-right: 2px dashed #8fa0c0; display: grid; place-content: center; justify-items: center; position: relative; }
+#ex2 .p .s::before, #ex2 .p .s::after { content: ""; position: absolute; right: -8px; width: 14px; height: 14px; border-radius: 50%; background: #dce4ee; }
+#ex2 .p .s::before { top: -7px; } #ex2 .p .s::after { bottom: -7px; }
+#ex2 .p .s.in { background: #2f6fb5; } #ex2 .p.z .s { background: #9aa6b8; }
+#ex2 .p .s b { font: 700 17px Lexend, var(--font-num); line-height: 1.05; direction: ltr; }
+#ex2 .p .s small { font: 600 10px var(--font-num); opacity: .8; margin-top: 2px; }
+#ex2 .c { display: flex; align-items: center; direction: ltr; gap: 6px; }
+#ex2 .c > b { font: 800 15px Lexend, var(--font-num); } #ex2 .c > b .ap { font: inherit; }
+#ex2 .c > i { flex: 1; border-top: 2px dotted #b8c4d6; position: relative; height: 0; min-width: 18px; }
+#ex2 .c > i::after { content: "✈"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); font-style: normal; font-size: 11px; color: #c8102e; background: #fff; padding: 0 2px; }
+#ex2 .t { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #e3e9f2; }
+#ex2 .t span { font-size: 11.5px; color: #41526e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ex2 .t b { font: 600 12px var(--font-num); color: #16264a; direction: ltr; white-space: nowrap; }
+#ex2 .p[aria-pressed="true"] { filter: none; outline: 2.5px solid #c8102e; outline-offset: 1px; border-radius: 12px; }
+#ex2 .ed { grid-column: 1 / -1; background: #fff; border: 1.5px solid #e3e9f2; border-radius: 14px; padding: 12px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+#ex2 .ed label { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #41526e; }
+#ex2 .ed .lg { width: 120px; font: 700 15px var(--font-num); text-transform: uppercase; border: 1.5px solid #cfd8e5; border-radius: 10px; padding: 6px 10px; direction: ltr; text-align: center; }
+#ex2 .ed .gold { display: inline-flex; align-items: center; gap: 6px; border: 2px solid #c9a24a; border-radius: 10px; padding: 2px 4px 2px 10px; background: #fffaf0; }
+#ex2 .ed .gold input { width: 90px; border: 0; background: transparent; font: 700 17px var(--font-num); direction: ltr; text-align: left; outline: 0; padding: 4px 2px; }
+#ex2 .ed .gold small { font: 600 11px var(--font-num); color: #8a6410; }
+#ex2 .ed .chs { display: flex; gap: 6px; flex-wrap: wrap; }
+#ex2 .ed .ch { font: 13px var(--font-num); color: #41526e; background: #f4f7fb; border-radius: 8px; padding: 4px 9px; direction: ltr; }
+#ex2 .ed .end { margin-inline-start: auto; display: flex; gap: 8px; }
+#ex2 .ed .del { border: 0; background: none; color: #c8102e; font: 600 13px var(--font-body); cursor: pointer; }
+#ex2 .ed .cls { border: 1.5px solid #cfd8e5; background: #fff; border-radius: 8px; color: #41526e; cursor: pointer; padding: 3px 10px; }
+#ex2 .none { color: #6a7790; padding: 12px 4px; }
+</style>
+<script id="exc2Js">
+(() => {
+  const sec = document.getElementById("tab-excess"); const tbl = document.getElementById("exTable"); if (!sec || !tbl) return;
+  const card = sec.querySelector(".card"); const tblWrap = tbl.closest(".tbl");
+  let view = "grid"; try { view = localStorage.getItem("krt_exView") || "grid"; } catch (e) {}
+  const bar = document.createElement("div"); bar.className = "ex2-bar";
+  bar.innerHTML = `<span class="ex2-view" role="group" aria-label="طريقة العرض"><button type="button" data-v="grid">▦ بطاقات</button><button type="button" data-v="table">☰ جدول</button></span>`;
+  const box = document.createElement("div"); box.id = "ex2";
+  tblWrap.before(bar); tblWrap.before(box);
+  const setView = (v) => { view = v; sec.classList.toggle("ex2-grid", v === "grid"); bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v)); try { localStorage.setItem("krt_exView", v); } catch (e) {} };
+  bar.addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { setView(b.dataset.v); if (b.dataset.v === "table") renderExcess(); else paint(); } });
+  setView(view);
+  let sel = -1;
+  const esc2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ok = (l) => /^[A-Z]{3}-[A-Z]{3}$/.test(l || "");
+  const ap = (x) => (typeof apColorHtml === "function" && /^[A-Z]{3}$/.test(x || "") ? apColorHtml(x) : esc2(x || "???"));
+  const grpOf = (l) => { if (!ok(l)) return "NEW"; try { return routeGroup(l); } catch (e) { return "OTHER"; } };
+  const gName = (g) => g === "NEW" ? "خطوط جديدة" : g === "OTHER" ? "أخرى" : groupLabel(g);
+  const city = (l) => { try { return cityName(routeFar(l)); } catch (e) { return ""; } };
+  const has = (v) => v !== null && v !== undefined && v !== "" && isFinite(Number(v));
+  function tile(r, i) {
+    const s = state.data.settings; const b = excessBaseCur(r.leg, s); const [a, z] = String(r.leg || "-").split("-");
+    const out = typeof SD_AIRPORTS !== "undefined" && SD_AIRPORTS.has(a); const v = r[b];
+    const sdg = excessFor(r, "SDG", s);
+    return `<button type="button" class="p${has(v) ? "" : " z"}" aria-pressed="${i === sel}" data-i="${i}">
+      <span class="m"><span class="c"><b>${ap(a)}</b><i></i><b>${ap(z)}</b></span><span class="t"><span>${esc2(city(r.leg))}</span><b>${has(sdg) ? "SDG " + fmt(sdg) : "—"}</b></span></span>
+      <span class="s ${out ? "out" : "in"}"><b>${has(v) ? fmt(Number(v)) : "—"}</b><small>${b}</small></span></button>`;
+  }
+  function editor(i) {
+    const s = state.data.settings; const r = state.data.excess[i]; const b = excessBaseCur(r.leg, s);
+    return `<div class="ed" data-ed="${i}"><label>الخط <input class="lg" id="ex2Leg" value="${esc2(r.leg || "")}" placeholder="KRT-CAI" maxlength="7" autocomplete="off"></label>
+      <label>السعر <span class="gold"><input id="ex2Val" inputmode="decimal" value="${esc2(r[b] ?? "")}"><small id="ex2Cur">${b}</small></span></label>
+      <span class="chs" id="ex2Chs">${chips(r)}</span>
+      <span class="end"><button type="button" class="del" id="ex2Del">✕ حذف الخط</button><button type="button" class="cls" id="ex2Cls" aria-label="اقفل">إغلاق</button></span></div>`;
+  }
+  const chips = (r) => { const s = state.data.settings; const b = excessBaseCur(r.leg, s); return CURRENCIES.filter((c) => c !== b).map((c) => { const v = excessFor(r, c, s); return `<span class="ch">${c} ${has(v) ? fmt(v) : "—"}</span>`; }).join(""); };
+  function paint() {
+    if (view !== "grid") return;
+    const rows = state.data.excess || []; const q = ((document.getElementById("e_q") || {}).value || "").trim().toUpperCase().replace(/\s+/g, "");
+    const grp = {}; rows.forEach((r, i) => { if (q && !String(r.leg || "").toUpperCase().includes(q) && ok(r.leg)) return; const g = grpOf(r.leg); (grp[g] = grp[g] || []).push(i); });
+    const ord = ["NEW"].concat(GROUP_ORDER, ["OTHER"]).filter((g) => grp[g]).concat(Object.keys(grp).filter((g) => g !== "NEW" && g !== "OTHER" && !GROUP_ORDER.includes(g)));
+    if (sel >= rows.length) sel = -1;
+    box.innerHTML = ord.length ? ord.map((g) => `<div class="gh"><b>${gName(g)}</b><small>(${grp[g].length} خط)</small></div><div class="gr">${grp[g].map((i) => tile(rows[i], i)).join("")}${grp[g].includes(sel) ? editor(sel) : ""}</div>`).join("")
+      : `<p class="none">لا يوجد خط بهذا البحث.</p>`;
+    // put the editor right under the row of the chosen pass
+    const ed = box.querySelector(".ed"), me = box.querySelector(`.p[data-i="${sel}"]`);
+    if (ed && me) { const top = me.offsetTop; let last = me; let n = me.nextElementSibling; while (n && n.classList.contains("p") && n.offsetTop === top) { last = n; n = n.nextElementSibling; } last.after(ed); }
+  }
+  window.v2ExRender = paint;
+  window.v2ExRow = (i) => { if (view !== "grid") return; const t = box.querySelector(`.p[data-i="${i}"]`); if (t) t.outerHTML = tile(state.data.excess[i], i); const ch = document.getElementById("ex2Chs"); if (ch && i === sel) ch.innerHTML = chips(state.data.excess[i]); };
+  document.getElementById("e_q").addEventListener("input", paint);
+  box.addEventListener("click", (e) => {
+    const t = e.target.closest(".p[data-i]"); if (t) { const i = +t.dataset.i; sel = sel === i ? -1 : i; paint(); const v = document.getElementById("ex2Val"); if (v) v.focus(); return; }
+    if (e.target.closest("#ex2Cls")) { sel = -1; paint(); return; }
+    if (e.target.closest("#ex2Del")) { const r = state.data.excess[sel]; if (!confirm(`تحذف الخط ${r.leg || "الجديد"}؟ (الحذف بيتثبّت لما تضغط احفظ)`)) return; state.data.excess.splice(sel, 1); sel = -1; markDirty("excess", "exMsgs"); renderExcess(); }
+  });
+  box.addEventListener("input", (e) => {
+    if (sel < 0) return; const r = state.data.excess[sel];
+    if (e.target.id === "ex2Val") { const b = excessBaseCur(r.leg, state.data.settings); r[b] = numOrNull(e.target.value); markDirty("excess", "exMsgs"); window.v2ExRow(sel); }
+    if (e.target.id === "ex2Leg") { const v = e.target.value.toUpperCase().replace(/[^A-Z-]/g, ""); if (v !== e.target.value) e.target.value = v; r.leg = v; markDirty("excess", "exMsgs");
+      if (ok(v)) { const b = excessBaseCur(v, state.data.settings); document.getElementById("ex2Cur").textContent = b; document.getElementById("ex2Val").value = r[b] ?? ""; window.v2ExRow(sel); } }
+  });
+  box.addEventListener("change", (e) => { if (e.target.id === "ex2Leg" && ok(state.data.excess[sel] && state.data.excess[sel].leg)) { renderExcess(); const l = document.getElementById("ex2Leg"); if (l) l.focus(); } });
+  document.getElementById("e_add").addEventListener("click", () => { if (view !== "grid") return; sel = state.data.excess.length - 1; paint(); const l = document.getElementById("ex2Leg"); if (l) l.focus(); });
+  try { paint(); } catch (e) {}
+})();
 </script>
 
 </body>
