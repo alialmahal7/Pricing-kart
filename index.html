@@ -5447,7 +5447,7 @@ body.v2 #originChips .org[aria-pressed="true"] { background: var(--v2red); borde
 body.v2 #originChips .org[aria-pressed="true"] small, body.v2 #originChips .org[aria-pressed="true"] small i { color: #fff; }
 /* boarding-pass route tiles */
 body.v2 #routeGrid .chip.tile.bp2[aria-pressed="true"] .bp-c .ap { color: var(--c, #16264a); }
-body.v2 #routeGrid .routes { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; background: #dce4ee; border-radius: 16px; padding: 16px; }
+body.v2 #routeGrid .routes { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; background: #dce4ee; border-radius: 16px; padding: 12px; }
 body.v2 #routeGrid .chip.tile.bp2.v2-fold { display: none; }
 body.v2 .v2-more { display: flex; justify-content: center; margin: -4px 0 18px; }
 body.v2 .v2-more button { border: 1px solid #c5d0de; background: #fff; color: var(--v2navy); border-radius: 99px; padding: 8px 20px; font: 600 14px var(--font-body); cursor: pointer; box-shadow: 0 2px 6px rgba(22,38,74,.08); }
@@ -5480,6 +5480,18 @@ body.v2 .bp2 .bp-s .nt-badge, body.v2 .bp2 .bp-s [class*="ntb"] { position: abso
 body.v2 #routeGrid .chip.tile.bp2.empty { opacity: .62; } body.v2 #routeGrid .chip.tile.bp2.is-done .bp-m { background: #f3faf5; border-radius: 0 14px 14px 0; }
 body.v2 #routeGrid .chip.tile.bp2.off { opacity: .4; }
 body.v2 #routeGrid .chip.tile.bp2.notax .bp-s { background: #7a1f2b; }
+/* compact tiles: 4 per row on wide screens */
+body.v2 #routeGrid .chip.tile.bp2 { grid-template-columns: minmax(0, 1fr) 66px; }
+body.v2 .bp2 .bp-m { padding: 10px 12px 9px; }
+body.v2 .bp2 .bp-c > b { font-size: 19px; }
+body.v2 .bp2 .bp-t { font-size: 11.5px; }
+body.v2 .bp2 .bp-f b { font-size: 13px; } body.v2 .bp2 .bp-f small { font-size: 10px; }
+body.v2 .bp2 .bp-s b { font-size: 15px; } body.v2 .bp2 .bp-s small { font-size: 10px; }
+/* stats strip: full width, slim */
+body.v2 .v2stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 0; }
+body.v2 .v2stats .kpi { justify-content: space-between; padding: 5px 14px; border-radius: 10px; min-height: 0; }
+body.v2 .v2stats .kpi span { font-size: 12px; } body.v2 .v2stats .kpi b { font-size: 14px; }
+@media (max-width: 900px) { body.v2 .v2stats { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { body.v2 #routeGrid .routes { grid-template-columns: 1fr; } }
 </style>
 <script id="v2Js">
