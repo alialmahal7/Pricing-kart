@@ -148,7 +148,7 @@ else {
     {
       $("fuList").innerHTML = `<table class="fu-tbl"><thead><tr><th class="l">المستخدم</th><th class="l">الصلاحية</th>${PERMS.map(([, l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>` +
         rows.map(([uid, u]) => { const b = userBits(uid, u);
-          return `<tr class="fu-row" data-uid="${uid}"><td class="l"><div class="fu-who"><span class="fu-av ${PRE_CLS[b.pre]}${b.self || role === "owner" ? " av-edit" : ""}" ${b.self || role === "owner" ? `data-avuid="${uid}" data-avname="${esc(u.name || "")}" title="تغيير الصورة" role="button" tabindex="0"` : ""}>${window.avFace(u.name, uid)}</span><div>${b.name}${b.self ? '<span class="fu-me">أنت</span>' : ""}<small dir="ltr">${esc(b.shown)}</small><span class="fu-stl"><span class="fu-st" data-st="${uid}">${statusHtml(uid)}</span><button class="fu-hist${fuHist === uid ? " on" : ""}" type="button">${fuHist === uid ? "إخفاء السجل" : "سجل الدخول"}</button></span></div></div></td>
+          return `<tr class="fu-row" data-uid="${uid}"><td class="l"><div class="fu-who"><span class="fu-av ${PRE_CLS[b.pre]}${b.self || role === "owner" ? " av-edit" : ""}" ${b.self || role === "owner" ? `data-avuid="${uid}" data-avname="${esc(u.name || "")}" title="تغيير الصورة" role="button" tabindex="0"` : ""}>${window.avFace(u.name, uid)}</span><div>${b.name}${b.self ? '<span class="fu-me">أنت</span>' : ""}<small dir="ltr">${esc(b.shown)}</small>${role === "owner" ? `<span class="fu-g" role="group" aria-label="النوع"><button type="button" data-g="m" class="${u.g !== "f" ? "on" : ""}">ذكر</button><button type="button" data-g="f" class="${u.g === "f" ? "on" : ""}">أنثى</button></span>` : ""}<span class="fu-stl"><span class="fu-st" data-st="${uid}">${statusHtml(uid)}</span><button class="fu-hist${fuHist === uid ? " on" : ""}" type="button">${fuHist === uid ? "إخفاء السجل" : "سجل الدخول"}</button></span></div></div></td>
             <td class="l">${presetSel(b.pre, b.lock)}</td>${PERMS.map(([k]) => `<td class="fu-perms"><label class="fu-ck"><input type="checkbox" data-k="${k}" ${b.p[k] ? "checked" : ""} ${b.dis ? "disabled" : ""}><i></i></label></td>`).join("")}<td><div class="fu-act">${b.acts}</div></td></tr>${fuHist === uid ? histRow(uid, u) : ""}`; }).join("") + "</tbody></table>";
     }
   }
@@ -176,6 +176,10 @@ else {
   });
   $("fbUsers").addEventListener("input", (e) => { if (!e.target.classList.contains("fu-name")) return; const sv = e.target.closest(".fu-row").querySelector(".fu-save"); if (sv) sv.disabled = false; });
   $("fuList").addEventListener("click", async (e) => {
+    const gb = e.target.closest(".fu-g [data-g]"); if (gb) { const uid = gb.closest(".fu-row").dataset.uid; const g = gb.dataset.g;
+      try { await set(ref(rtdb, "users/" + uid + "/g"), g === "f" ? "f" : null); users[uid] = { ...users[uid], g: g === "f" ? "f" : undefined }; if (uid === myUid) window.__S().gender = g === "f" ? "f" : null;
+        gb.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === gb)); uMsg(`${users[uid].name || ""}: ${g === "f" ? "أنثى" : "ذكر"}، اتحفظ.`, "good"); }
+      catch (er) { uMsg("ما اتحفظ: " + (er.code || er), "bad"); } return; }
     const h = e.target.closest(".fu-hist"); if (h) { const uid = h.closest(".fu-row").dataset.uid; fuHist = fuHist === uid ? null : uid;
       try { fuLogins = (await get(ref(rtdb, "logins"))).val() || {}; } catch (er) {} renderUsers(sortedUsers()); return; }
     const row = e.target.closest(".fu-row"); if (!row) return; const uid = row.dataset.uid; const u = users[uid];
@@ -317,7 +321,7 @@ else {
     $("fbUsersBtn").hidden = !perm.users;
     if (started) return; started = true;
     window.claude = { use: async (n) => (n === "db" ? dbShim : n === "downloads" ? dl : null) };
-    window.__S().me = me; window.__S().role = role;
+    window.__S().gender = u.g || null; window.__S().me = me; window.__S().role = role;
     await window.__appInit();
     if (perm.fares) publishPublic();
     if (!perm.settings) document.querySelectorAll("#h_roeOut, #h_roeIn, #e_sdgRate").forEach((x) => { x.readOnly = true; x.title = "المالك بس بيغيّر الريت"; });

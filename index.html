@@ -5352,6 +5352,9 @@ window.__appInit = init; window.__S = () => state;
 @keyframes hiBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (max-width:560px){#hiCard{left:12px;right:12px;bottom:12px;width:auto}#hiCard .hi-fig{flex-basis:170px;height:170px}#hiCard .hi-st{left:-30px;top:-14px;zoom:.8}}
 @media (prefers-reduced-motion:reduce){#hiCard *{animation:none!important}}
+#fbUsers .fu-g { display: inline-flex; margin-inline-start: 8px; border: 1px solid #cfd8e5; border-radius: 8px; overflow: hidden; vertical-align: middle; }
+#fbUsers .fu-g button { border: 0; background: #fff; color: #6a7790; font: inherit; font-size: 11px; padding: 2px 9px; cursor: pointer; }
+#fbUsers .fu-g button.on { background: #16264a; color: #fff; }
 </style>
 <script id="hiJs">
 (() => {
@@ -5368,7 +5371,7 @@ window.__appInit = init; window.__S = () => state;
     el.innerHTML = `<div class="hi-fig" aria-hidden="true"><div class="hi-st"><img class="hi-body" src="${IMG_B}" alt=""><img class="hi-hand" src="${IMG_H}" alt=""></div></div>
       <div class="hi-txt"><button class="hi-x" type="button" aria-label="إغلاق">✕</button>
       <p class="hi-h">${first ? "كيف يا " + first.replace(/[<>&"]/g, "") + "،" : "كيف الحال،"} خبرك شنو؟ <span>👋</span></p>
-      <p class="hi-p">استمتع، ولو في حاجة حاسي إنها ما ظابطة علّق لي فوق 💬</p><span class="hi-sig">— علي المهل</span></div><i class="hi-bar"></i>`;
+      <p class="hi-p">${S().gender === "f" ? "استمتعي، ولو في حاجة حاسّة إنها ما ظابطة علّقي لي فوق 💬" : "استمتع، ولو في حاجة حاسي إنها ما ظابطة علّق لي فوق 💬"}</p><span class="hi-sig">— علي المهل</span></div><i class="hi-bar"></i>`;
     document.body.appendChild(el);
     const nb = document.getElementById("ntBtn"); if (nb) { nb.classList.add("hi-ping"); setTimeout(() => nb.classList.remove("hi-ping"), 7500); }
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
