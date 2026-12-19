@@ -5841,6 +5841,25 @@ window.v2IlgItem = (l, o) => {
 #ex2 .ed .del { border: 0; background: none; color: #c8102e; font: 600 13px var(--font-body); cursor: pointer; }
 #ex2 .ed .cls { border: 1.5px solid #cfd8e5; background: #fff; border-radius: 8px; color: #41526e; cursor: pointer; padding: 3px 10px; }
 #ex2 .none { color: #6a7790; padding: 12px 4px; }
+
+#tab-excess .ex2-imp { border: 1.5px solid #16264a; background: #fff; color: #16264a; border-radius: 10px; font: 600 12.5px var(--font-body); padding: 6px 14px; cursor: pointer; }
+#exImp { position: fixed; inset: 0; z-index: 120; background: rgba(11,27,51,.45); display: grid; place-items: center; padding: 20px; }
+#exImp[hidden] { display: none; }
+#exImp .box { background: #fff; border-radius: 16px; width: min(920px, 100%); max-height: 90vh; overflow: auto; padding: 20px 22px; direction: rtl; }
+#exImp h3 { margin: 0 0 4px; font: 700 18px var(--font-body); color: #0b1b33; }
+#exImp p { margin: 0 0 10px; font-size: 13px; color: #6a7790; }
+#exImp textarea { width: 100%; min-height: 150px; border: 1.5px solid #cfd8e5; border-radius: 12px; padding: 10px 12px; font: 14px var(--font-num); direction: ltr; text-align: left; }
+#exImp .row2 { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+#exImp .sum { font-size: 13px; color: #41526e; margin-inline-start: auto; }
+#exImp .sum b { font-family: var(--font-num); }
+#exImp table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+#exImp th { font: 600 12px var(--font-body); color: #6a7790; text-align: center; padding: 6px; border-bottom: 1.5px solid #e3e9f2; position: sticky; top: 0; background: #fff; }
+#exImp td { padding: 6px; text-align: center; border-bottom: 1px solid #eef1f5; font-family: var(--font-num); }
+#exImp td.l { direction: ltr; font-weight: 700; }
+#exImp tr.new td { background: #eef6ff; } #exImp tr.chg td { background: #fff8ea; } #exImp tr.same td { color: #8a98b0; }
+#exImp tr.bad td { background: #fde8eb; color: #a3001b; }
+#exImp .tg { font: 600 11px var(--font-body); border-radius: 6px; padding: 1px 7px; }
+#exImp .tg.n { background: #d7e9ff; color: #1d4f8f; } #exImp .tg.c { background: #fbe7c0; color: #8a5200; } #exImp .tg.s { background: #eef1f5; color: #6a7790; } #exImp .tg.b { background: #f8c9d0; color: #a3001b; }
 </style>
 <script id="exc2Js">
 (() => {
@@ -5848,7 +5867,7 @@ window.v2IlgItem = (l, o) => {
   const card = sec.querySelector(".card"); const tblWrap = tbl.closest(".tbl");
   let view = "grid"; try { view = localStorage.getItem("krt_exView") || "grid"; } catch (e) {}
   const bar = document.createElement("div"); bar.className = "ex2-bar";
-  bar.innerHTML = `<span class="ex2-view" role="group" aria-label="طريقة العرض"><button type="button" data-v="grid">▦ بطاقات</button><button type="button" data-v="table">☰ جدول</button></span>`;
+  bar.innerHTML = `<button type="button" class="ex2-imp" id="exImpBtn">⇪ استيراد قائمة</button><span class="ex2-view" role="group" aria-label="طريقة العرض"><button type="button" data-v="grid">▦ بطاقات</button><button type="button" data-v="table">☰ جدول</button></span>`;
   const box = document.createElement("div"); box.id = "ex2";
   tblWrap.before(bar); tblWrap.before(box);
   const setView = (v) => { view = v; sec.classList.toggle("ex2-grid", v === "grid"); bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v)); try { localStorage.setItem("krt_exView", v); } catch (e) {} };
@@ -5906,6 +5925,60 @@ window.v2IlgItem = (l, o) => {
   });
   box.addEventListener("change", (e) => { if (e.target.id === "ex2Leg" && ok(state.data.excess[sel] && state.data.excess[sel].leg)) { renderExcess(); const l = document.getElementById("ex2Leg"); if (l) l.focus(); } });
   document.getElementById("e_add").addEventListener("click", () => { if (view !== "grid") return; sel = state.data.excess.length - 1; paint(); const l = document.getElementById("ex2Leg"); if (l) l.focus(); });
+
+  // ---------- import a price list (LEG USD per line) ----------
+  const imp = document.createElement("div"); imp.id = "exImp"; imp.hidden = true;
+  imp.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="exImpT"><h3 id="exImpT">استيراد قائمة أسعار الكيلو الزائد</h3>
+    <p>الصق القائمة: كل سطر فيهو الخط وسعر الكيلو بالدولار، مثلاً <span dir="ltr">PZU-JED 6</span>. ممكن تنسخها من الـ PDF زي ما هي، والكرتونة بتتجاهل أي كلام تاني. الخطوط الطالعة من برّه بتتحوّل لعملة المحطة بسعر صرف الأسعار، والخطوط الما في القائمة بتفضل زي ما هي.</p>
+    <textarea id="exImpTx" placeholder="PZU-JED 6 39,000&#10;KRT-CAI 8 52,000"></textarea>
+    <div class="row2"><button type="button" class="btn ghost" id="exImpPrev">عرض المقارنة</button><span class="sum" id="exImpSum"></span></div>
+    <div id="exImpTbl"></div>
+    <div class="row2"><button type="button" class="btn" id="exImpApply" disabled>طبّق على الجدول</button><button type="button" class="btn ghost" id="exImpClose">إلغاء</button>
+      <span class="sum">بعد «طبّق» راجع واضغط <b>احفظ</b> تحت الجدول.</span></div></div>`;
+  document.body.append(imp);
+  let plan = [];
+  const rateOf = (c) => { const fr = Object.assign({}, DEFAULT_SETTINGS.fareRates, state.data.settings.fareRates || {}); return Number((fr[c] || {}).rate); };
+  const dec = (c) => (c === "OMR" || c === "KWD" ? 3 : 2);
+  const r2 = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+  function parse(txt) {
+    const out = new Map();
+    String(txt).toUpperCase().split(/\r?\n/).forEach((line) => {
+      const fix = (x) => (x === "PUZ" ? "PZU" : x);
+      for (const m of line.matchAll(/\b([A-Z]{3})\s*[-–—]\s*([A-Z]{3})\b\s+(\d+(?:\.\d+)?)/g)) out.set(`${fix(m[1])}-${fix(m[2])}`, Number(m[3]));
+    });
+    return [...out].map(([leg, usd]) => ({ leg, usd }));
+  }
+  function buildPlan() {
+    const s = state.data.settings; const rows = state.data.excess || [];
+    plan = parse(document.getElementById("exImpTx").value).map(({ leg, usd }) => {
+      const b = excessBaseCur(leg, s); const rate = b === "USD" ? 1 : rateOf(b);
+      const val = b === "USD" ? usd : r2(usd * rate, dec(b));
+      const idx = rows.map((r, i) => (String(r.leg || "").trim().toUpperCase() === leg ? i : -1)).filter((i) => i >= 0);
+      const oldUsd = idx.length ? excessFor(rows[idx[0]], "USD", s) : null; const oldVal = idx.length ? rows[idx[0]][b] : null;
+      const st = !isFinite(rate) || !rate ? "bad" : !idx.length ? "new" : (Number(oldVal) === val ? "same" : "chg");
+      return { leg, usd, b, val, idx, oldUsd, oldVal, st };
+    });
+    const ordr = { bad: 0, chg: 1, new: 2, same: 3 }; plan.sort((x, y) => ordr[x.st] - ordr[y.st] || x.leg.localeCompare(y.leg));
+    const n = (k) => plan.filter((p) => p.st === k).length;
+    document.getElementById("exImpSum").innerHTML = plan.length ? `${plan.length} خط: <b>${n("chg")}</b> بيتغيّر · <b>${n("new")}</b> جديد · <b>${n("same")}</b> زي ما هو${n("bad") ? ` · <b style="color:#a3001b">${n("bad")}</b> ما بيتحسب` : ""}` : "ما لقيت أي خط في الكلام الملصوق.";
+    const tg = { new: '<span class="tg n">جديد</span>', chg: '<span class="tg c">بيتغيّر</span>', same: '<span class="tg s">زي ما هو</span>', bad: '<span class="tg b">ما في سعر صرف</span>' };
+    const f = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? "—" : fmt(Number(v)));
+    document.getElementById("exImpTbl").innerHTML = plan.length ? `<table><thead><tr><th>الخط</th><th>القائمة USD</th><th>الكرتونة هسي USD</th><th>العملة الأساسية</th><th>هسي</th><th>بعد الاستيراد</th><th></th></tr></thead><tbody>${plan.map((p) => `<tr class="${p.st}"><td class="l">${p.leg}</td><td>${f(p.usd)}</td><td>${f(p.oldUsd)}</td><td>${p.b}</td><td>${f(p.oldVal)}</td><td><b>${f(p.val)}</b></td><td>${tg[p.st]}</td></tr>`).join("")}</tbody></table>` : "";
+    document.getElementById("exImpApply").disabled = !plan.some((p) => p.st === "new" || p.st === "chg");
+  }
+  document.getElementById("exImpBtn").addEventListener("click", () => { imp.hidden = false; document.getElementById("exImpTx").focus(); });
+  document.getElementById("exImpClose").addEventListener("click", () => { imp.hidden = true; });
+  imp.addEventListener("click", (e) => { if (e.target === imp) imp.hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !imp.hidden) imp.hidden = true; });
+  document.getElementById("exImpPrev").addEventListener("click", buildPlan);
+  document.getElementById("exImpTx").addEventListener("paste", () => setTimeout(buildPlan, 0));
+  document.getElementById("exImpApply").addEventListener("click", () => {
+    buildPlan(); const rows = state.data.excess; let ch = 0, nw = 0;
+    plan.forEach((p) => { if (p.st === "chg") { p.idx.forEach((i) => { rows[i][p.b] = p.val; }); ch++; }
+      if (p.st === "new") { const r = { leg: p.leg, SDG: null, USD: null, SAR: null, AED: null, OMR: null, EGP: null, QAR: null, KWD: null }; r[p.b] = p.val; rows.push(r); nw++; } });
+    markDirty("excess", "exMsgs"); renderExcess(); imp.hidden = true;
+    const m = document.getElementById("exMsgs"); if (m) m.insertAdjacentHTML("afterbegin", `<div class="msg good">اتطبّق الاستيراد: ${ch} خط اتغيّر و ${nw} خط جديد. راجع واضغط «احفظ» عشان يتثبّت.</div>`);
+  });
   try { paint(); } catch (e) {}
 })();
 </script>
