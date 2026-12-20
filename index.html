@@ -6082,5 +6082,142 @@ window.v2SetGroups = () => {
 };
 </script>
 
+<style id="agr2Css">
+#agUpBtn { border: 1.5px solid #16264a; background: #fff; color: #16264a; border-radius: 10px; font: 600 12.5px var(--font-body); padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+#agImp { position: fixed; inset: 0; z-index: 120; background: rgba(11,27,51,.45); display: grid; place-items: center; padding: 20px; }
+#agImp[hidden] { display: none; }
+#agImp .box { background: #fff; border-radius: 16px; width: min(960px, 100%); max-height: 90vh; overflow: auto; padding: 20px 22px; direction: rtl; }
+#agImp h3 { margin: 0 0 4px; font: 700 18px var(--font-body); color: #0b1b33; }
+#agImp p { margin: 0 0 10px; font-size: 13px; color: #6a7790; }
+#agImp .row2 { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+#agImp .sum { font-size: 13px; color: #41526e; margin-inline-start: auto; }
+#agImp .sum b { font-family: var(--font-num); }
+#agImp table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+#agImp th { font: 600 12px var(--font-body); color: #6a7790; text-align: center; padding: 6px; border-bottom: 1.5px solid #e3e9f2; position: sticky; top: 0; background: #fff; }
+#agImp td { padding: 6px; text-align: center; border-bottom: 1px solid #eef1f5; font-family: var(--font-num); }
+#agImp td.l { direction: ltr; font-weight: 700; }
+#agImp tr.new td { background: #eef6ff; } #agImp tr.chg td { background: #fff8ea; } #agImp tr.same td { color: #8a98b0; }
+#agImp tr.conf td { background: #fde8eb; } #agImp tr.gone td { background: #f4f5f7; color: #6a7790; }
+#agImp .tg { font: 600 11px var(--font-body); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+#agImp .tg.n { background: #d7e9ff; color: #1d4f8f; } #agImp .tg.c { background: #fbe7c0; color: #8a5200; } #agImp .tg.s { background: #eef1f5; color: #6a7790; }
+#agImp .tg.x { background: #f8c9d0; color: #a3001b; } #agImp .tg.g { background: #e3e7ee; color: #41526e; }
+#agImp label.ch { display: inline-flex; gap: 4px; align-items: center; margin: 0 4px; font-family: var(--font-num); cursor: pointer; }
+#agImp .file { display: flex; gap: 10px; align-items: center; border: 1.5px dashed #b9c4d4; border-radius: 12px; padding: 14px; }
+</style>
+<script id="agr2Js">
+(() => {
+  const head = document.querySelector("#tab-agr .card > .row.between > .row"); if (!head) return;
+  head.insertAdjacentHTML("afterbegin", `<button type="button" id="agUpBtn">⇪ حدّث من ملف</button>`);
+  const box = document.createElement("div"); box.id = "agImp"; box.hidden = true;
+  box.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="agImpT"><h3 id="agImpT">تحديث أسعار الاتفاقية من ملف</h3>
+    <p>ارفع ملف الاتفاقية (Excel) زي ما هو. الكرتونة بتقرا كل روت وسعرو وعفشو، وبتوريك الفرق قبل الحفظ. الغرامات والوزن الزائد بتاعين الاتفاقية ما بيتغيّروا.</p>
+    <div class="file"><input type="file" id="agImpFile" accept=".xlsx"><span class="sum" id="agImpSum"></span></div>
+    <div id="agImpTbl"></div>
+    <div class="row2"><button type="button" class="btn" id="agImpSave" disabled>احفظ الاتفاقية</button><button type="button" class="btn ghost" id="agImpClose">إلغاء</button><span class="sum" id="agImpMsg"></span></div></div>`;
+  document.body.append(box);
+  let plan = [], fileName = "";
+  const ROUTE = /^([A-Z]{3})\s*[-–— ]\s*([A-Z]{3})$/;
+  const BAG = /(\d+)\s*pc?s?\s*\/\s*(\d+)\s*kg/i;
+  async function grid(u8) {
+    const files = await unzip(u8); const dec = new TextDecoder();
+    const get = (n) => { const f = files.find((x) => x.name === n); return f ? dec.decode(f.data) : null; };
+    const sst = []; const ss = get("xl/sharedStrings.xml");
+    if (ss) for (const m of ss.matchAll(/<si>([\s\S]*?)<\/si>/g)) sst.push(xmlUnesc([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")));
+    const wb = get("xl/workbook.xml"), rels = get("xl/_rels/workbook.xml.rels");
+    const sheets = [...wb.matchAll(/<sheet [^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g)];
+    const pick = sheets.find((s) => /price|fare|سعر|اسعار|أسعار/i.test(s[1])) || sheets[0];
+    let target = "xl/worksheets/sheet1.xml";
+    if (pick) { const rm = rels.match(new RegExp('Id="' + pick[2] + '"[^>]*Target="([^"]+)"')) || rels.match(new RegExp('Target="([^"]+)"[^>]*Id="' + pick[2] + '"')); if (rm) target = "xl/" + rm[1].replace(/^\/?xl\//, ""); }
+    const xml = get(target) || ""; const rows = [];
+    for (const rm of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const cm of rm[1].matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const t = ((cm[2] || "").match(/t="([^"]+)"/) || [])[1]; const inner = cm[3] || ""; let v = null;
+        if (t === "s") { const vv = inner.match(/<v>([\s\S]*?)<\/v>/); v = vv ? sst[+vv[1]] : null; }
+        else if (t === "inlineStr") v = xmlUnesc([...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""));
+        else { const vv = inner.match(/<v>([\s\S]*?)<\/v>/); if (vv) v = (t === "str" || t === "b") ? xmlUnesc(vv[1]) : Number(vv[1]); }
+        row[colIndex(cm[1])] = v;
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  function read(rows) {
+    const found = new Map(); // route -> {prices:Set, pc, kg}
+    for (const row of rows) for (let i = 0; i < row.length; i++) {
+      const c = row[i]; if (typeof c !== "string") continue;
+      const m = c.trim().toUpperCase().match(ROUTE); if (!m) continue;
+      const fx = (x) => (x === "PUZ" ? "PZU" : x); const r = `${fx(m[1])}-${fx(m[2])}`;
+      let price = null, bag = null;
+      for (let j = i + 1; j <= i + 4 && j < row.length; j++) {
+        const v = row[j]; if (v === null || v === undefined || v === "") continue;
+        if (typeof v === "string" && ROUTE.test(v.trim().toUpperCase())) break;
+        if (price === null && typeof v === "number") { price = v; continue; }
+        if (typeof v === "string" && BAG.test(v)) { bag = v.match(BAG); break; }
+        if (price !== null) break;
+      }
+      if (price === null) continue;
+      const e = found.get(r) || { prices: [], pc: null, kg: null }; if (!e.prices.includes(price)) e.prices.push(price);
+      if (bag && e.pc === null) { e.pc = Number(bag[1]); e.kg = Number(bag[2]); }
+      found.set(r, e);
+    }
+    return found;
+  }
+  function build(found) {
+    const cur = new Map(((state.agreement || {}).fares || []).map((f) => [f.route, f]));
+    plan = [...found].map(([route, e]) => { const o = cur.get(route);
+      const conf = e.prices.length > 1; const usd = conf ? null : e.prices[0];
+      const pc = e.pc ?? (o ? o.pc : 2), kg = e.kg ?? (o ? o.kgPerPc : 23);
+      const st = conf ? "conf" : !o ? "new" : (Number(o.usd) === usd && Number(o.pc) === pc && Number(o.kgPerPc) === kg ? "same" : "chg");
+      return { route, o, usd, pc, kg, prices: e.prices, st, del: false };
+    });
+    for (const [route, o] of cur) if (!found.has(route)) plan.push({ route, o, usd: o.usd, pc: o.pc, kg: o.kgPerPc, st: "gone", del: false });
+    const ordr = { conf: 0, chg: 1, new: 2, gone: 3, same: 4 }; plan.sort((a, b) => ordr[a.st] - ordr[b.st] || a.route.localeCompare(b.route));
+    paint();
+  }
+  const bagTx = (pc, kg) => (pc ? `${pc}PC × ${kg}kg` : "—");
+  function paint() {
+    const n = (k) => plan.filter((p) => p.st === k).length; const pend = plan.filter((p) => p.st === "conf" && p.usd === null).length;
+    document.getElementById("agImpSum").innerHTML = plan.length ? `<b>${fileName}</b>: <b>${n("chg")}</b> بيتغيّر · <b>${n("new")}</b> جديد · <b>${n("same")}</b> زي ما هو${n("conf") ? ` · <b style="color:#a3001b">${n("conf")}</b> بسعرين` : ""}${n("gone") ? ` · <b>${n("gone")}</b> ما في الملف` : ""}` : "";
+    const tg = { new: '<span class="tg n">جديد</span>', chg: '<span class="tg c">بيتغيّر</span>', same: '<span class="tg s">زي ما هو</span>', conf: '<span class="tg x">مكتوب بسعرين: اختار</span>', gone: '<span class="tg g">ما في الملف</span>' };
+    document.getElementById("agImpTbl").innerHTML = plan.length ? `<table><thead><tr><th>الروت</th><th>الاتفاقية هسي</th><th>العفش هسي</th><th>الملف</th><th>العفش في الملف</th><th></th></tr></thead><tbody>${plan.map((p, i) => {
+      const now = p.o ? fmt(p.o.usd) : "—", nowBag = p.o ? bagTx(p.o.pc, p.o.kgPerPc) : "—";
+      const neu = p.st === "conf" ? p.prices.map((v) => `<label class="ch"><input type="radio" name="agc${i}" data-i="${i}" value="${v}"${p.usd === v ? " checked" : ""}>${fmt(v)}</label>`).join("")
+        : p.st === "gone" ? `<label class="ch"><input type="checkbox" data-del="${i}"${p.del ? " checked" : ""}> امسحو</label>` : `<b>${fmt(p.usd)}</b>`;
+      return `<tr class="${p.st}"><td class="l">${p.route}</td><td>${now}</td><td>${nowBag}</td><td>${neu}</td><td>${p.st === "gone" ? "" : bagTx(p.pc, p.kg)}</td><td>${tg[p.st]}</td></tr>`; }).join("")}</tbody></table>` : "";
+    const any = plan.some((p) => p.st === "chg" || p.st === "new" || (p.st === "conf" && p.usd !== null) || p.del);
+    document.getElementById("agImpSave").disabled = !any || pend > 0;
+    document.getElementById("agImpMsg").textContent = pend ? `اختار السعر في ${pend} روت قبل الحفظ.` : "";
+  }
+  box.addEventListener("change", async (e) => {
+    if (e.target.id === "agImpFile") { const f = e.target.files[0]; if (!f) return; fileName = f.name;
+      try { const rows = await grid(new Uint8Array(await f.arrayBuffer())); const found = read(rows);
+        if (!found.size) { document.getElementById("agImpSum").textContent = "ما لقيت أي روت وسعر في الملف دا."; plan = []; paint(); return; }
+        build(found); } catch (er) { document.getElementById("agImpSum").textContent = "ما قدرت أقرا الملف: " + (er.message || er); } return; }
+    if (e.target.dataset.i !== undefined) { const p = plan[+e.target.dataset.i]; p.usd = Number(e.target.value); paint(); return; }
+    if (e.target.dataset.del !== undefined) { plan[+e.target.dataset.del].del = e.target.checked; paint(); }
+  });
+  document.getElementById("agUpBtn").addEventListener("click", () => { box.hidden = false; });
+  document.getElementById("agImpClose").addEventListener("click", () => { box.hidden = true; });
+  box.addEventListener("click", (e) => { if (e.target === box) box.hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) box.hidden = true; });
+  document.getElementById("agImpSave").addEventListener("click", async () => {
+    const a = state.agreement; if (!a) return;
+    const next = clone(a); const byR = new Map(next.fares.map((f, i) => [f.route, i]));
+    for (const p of plan) {
+      if (p.st === "gone") { if (p.del) next.fares = next.fares.filter((f) => f.route !== p.route); continue; }
+      if (p.st === "same" || p.usd === null) continue;
+      const row = { route: p.route, usd: p.usd, pc: p.pc, kgPerPc: p.kg };
+      if (byR.has(p.route)) Object.assign(next.fares[byR.get(p.route)], row); else next.fares.push(row);
+    }
+    if (fileName) next.source = fileName;
+    const btn = document.getElementById("agImpSave"); btn.disabled = true;
+    try { await persistDoc("agreement", next); state.agreement = next; box.hidden = true; renderAgr(); try { renderPen(); } catch (er) {}
+      const s = document.getElementById("agSummary"); if (s) s.insertAdjacentHTML("afterbegin", `<div class="msg good">اتحفظت الاتفاقية من ${fileName}، والتعديل في سجل التعديلات.</div>`);
+    } catch (er) { document.getElementById("agImpMsg").textContent = "ما اتحفظ: " + (er.code || er.message || er); btn.disabled = false; }
+  });
+})();
+</script>
+
 </body>
 </html>
