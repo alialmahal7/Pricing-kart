@@ -48,13 +48,38 @@ else {
   const can = (name) => { const k = docPerm(name); return k === "*" ? true : !!(k && perm[k]); }; // the log: anyone signed in (exports are logged too)
 
   const blockMsg = "ما عندك صلاحية تعدّل القسم ده";
+  const base = {}; // what each section looked like when I loaded or last saved it
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+  // three-way merge: my change wins where only I changed, theirs where only they changed; both changed the same part = clash
+  function merge3(b, m, t, depth, at, clash) {
+    if (same(m, t)) return m; if (same(m, b)) return t; if (same(t, b)) return m;
+    if (depth > 0 && isObj(m) && isObj(t) && (b === null || b === undefined || isObj(b))) {
+      const out = {}; const keys = new Set([...Object.keys(m), ...Object.keys(t), ...Object.keys(b || {})]);
+      for (const k of keys) { const v = merge3((b || {})[k], m[k], t[k], depth - 1, at.concat(k), clash); if (v !== undefined) out[k] = v; }
+      return out;
+    }
+    clash.push(at); return m;
+  }
+  // show the other person's changes here too, without replacing the objects the page is holding
+  function adoptMerged(name, merged) {
+    try {
+      const S = window.__S && window.__S(); if (!S || !S.data) return;
+      const fill = (obj, src) => { if (!obj || !src) return; Object.keys(obj).forEach((k) => { if (!(k in src)) delete obj[k]; }); Object.assign(obj, src); };
+      if (name === "fares") fill(S.data.fares, merged.routes);
+      else if (name === "iata") fill(S.data.iata, merged.legs);
+      else if (name === "flights") fill(S.data.flights, merged.map);
+      else if (name === "settings") fill(S.data.settings, merged);
+      else if (name === "roe") fill(S.data.roe, merged.rates);
+    } catch (e) { console.warn("merge adopt failed", e); }
+  }
   const dbShim = {
     doc(path) {
       const r = ref(rtdb, path);
       return {
         async get() {
           const s = await get(r); const v = s.exists() ? s.val() : null;
-          known[path] = v ? v.t : null;
+          known[path] = v ? v.t : null; base[path] = v && v.json ? JSON.parse(v.json) : null;
           return { exists: !!(v && v.json), data: () => JSON.parse(v.json) };
         },
         async set(value) {
@@ -66,9 +91,16 @@ else {
             value = { entries: [...mine, ...theirs].filter((e) => { const k = e.t + "|" + e.doc + "|" + (e.by || ""); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.t - a.t).slice(0, 250) };
             if (window.__S()) window.__S().log = value.entries;
           } else if (cur && known[path] !== undefined && cur.t !== known[path]) {
-            throw { code: "في زول تاني عدّل البيانات دي بعد ما فتحت الصفحة. اعمل Refresh وجرّب تاني" };
+            // someone saved this section after I opened it: keep both sides when we touched different parts
+            const theirs = cur.json ? JSON.parse(cur.json) : null; const clash = [];
+            const merged = base[path] === undefined ? null : merge3(base[path], value, theirs, 2, [], clash);
+            if (merged === null || clash.length) {
+              const what = clash.map((x) => x.filter((k) => k !== "routes" && k !== "legs" && k !== "map" && k !== "rows").join(" ")).filter(Boolean).slice(0, 6).join("، ");
+              throw { code: `${cur.by || "زول تاني"} عدّل نفس الحاجة البتعدّل فيها${what ? " (" + what + ")" : ""} بعد ما فتحت الصفحة. اعمل Refresh وجرّب تاني` };
+            }
+            value = merged; adoptMerged(name, merged);
           }
-          const t = Date.now(); await set(r, { json: JSON.stringify(value), t, by: me }); known[path] = t;
+          const t = Date.now(); await set(r, { json: JSON.stringify(value), t, by: me }); known[path] = t; base[path] = JSON.parse(JSON.stringify(value));
           if ((name === "fares" || name === "settings") && perm.fares) schedulePublic();
         },
       };
