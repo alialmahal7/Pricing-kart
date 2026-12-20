@@ -5627,6 +5627,22 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
   #tab-calc .cp-code { width: 110px; } #tab-calc .cp-code input { height: 64px; font-size: 34px; }
   #tab-calc .cp-mid { padding-top: 40px; }
 }
+
+#tab-calc .cp-curs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+#tab-calc .cp-curs > span { font-size: 13px; color: #6a7790; margin-inline-end: 4px; }
+#tab-calc .cp-curs button { border: 1.5px solid #cfd8e5; background: #fff; color: #41526e; border-radius: 99px; padding: 5px 13px; font: 700 13px var(--font-num); cursor: pointer; }
+#tab-calc .cp-curs button[aria-pressed="true"] { background: #16264a; border-color: #16264a; color: #fff; }
+#tab-calc .cp-curs .hint { font-size: 12px; color: #8a98b0; margin-inline-start: 6px; }
+#tab-calc #c_multi label.f.cp-off { display: none !important; }
+#tab-calc #c_multi .row:has(#c_fromUsd) { display: none; }
+#tab-calc #c_multi .grid-f { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+#tab-calc #c_multi input { height: 42px; font: 500 16px var(--font-num); border: 1.5px solid #e2c57a; background: #fffaf0; border-radius: 10px; padding: 0 10px; }
+#tab-calc #c_multi input.ovr { border-color: #16264a; background: #fff; }
+#cpAsk { position: fixed; inset: 0; z-index: 120; background: rgba(11,27,51,.45); display: grid; place-items: center; padding: 20px; }
+#cpAsk[hidden] { display: none; }
+#cpAsk .box { background: #fff; border-radius: 16px; width: min(460px, 100%); padding: 20px 22px; direction: rtl; }
+#cpAsk h3 { margin: 0 0 6px; font: 700 17px var(--font-body); } #cpAsk p { margin: 0 0 14px; font-size: 13.5px; color: #41526e; line-height: 1.7; }
+#cpAsk .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 <script id="calc2Js">
 (() => {
@@ -5702,7 +5718,7 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
   const num = (v) => v !== "" && v != null && isFinite(Number(v)) && Number(v) > 0;
   const all = () => $("c_cur").value === "ALL";
   const routeOk = () => /^[A-Z]{3}-[A-Z]{3}$/.test($("c_route").value.trim().toUpperCase());
-  const priceOk = () => all() ? CURRENCIES.some((c) => num($("c_tot_" + c).value)) : num($("c_total").value) && (calcTrip() !== "RT" || num($("c_out").value));
+  const priceOk = () => all() ? CURRENCIES.some((c) => num($("c_tot_" + c).value)) && (!multi() || (num($("c_total").value) && (calcTrip() !== "RT" || num($("c_out").value)))) : num($("c_total").value) && (calcTrip() !== "RT" || num($("c_out").value));
   const ready = () => routeOk() && priceOk() && $("c_cls").value.trim() !== "";
   const fm = (v) => (typeof fmt === "function" ? fmt(v) : v);
   const apc = (c) => (typeof apColor === "function" && CODE.test(c) ? apColor(c) : "");
@@ -5719,12 +5735,12 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
     $("cp_info").innerHTML = !routeOk()
       ? (cpFltMiss ? `<span class="w">الرحلة ${cpFltMiss} ما لقيناها في أرقام الرحلات</span>` : "أو اكتب رقم الرحلة والخط بيتملّا براهو")
       : `${flt ? "رحلة " + flt + " · " : ""}${known ? '<span class="g">✓ الخط موجود في الكرتونة</span>' : '<span class="w">⚠ الخط دا ما موجود في الكرتونة</span>'}`;
-    $("c_total").classList.toggle("is-empty", !all() && !num($("c_total").value));
+    $("c_total").classList.toggle("is-empty", !num($("c_total").value));
     $("c_cls").classList.toggle("is-empty", !$("c_cls").value.trim()); $("c_out").classList.toggle("is-empty", calcTrip() === "RT" && !num($("c_out").value));
     const cur = $("c_cur").value, tot = Number($("c_total").value);
-    const big = !all() && cur === "USD" && tot > 1000;
+    const big = tot > 1000;
     $("c_total").classList.toggle("cur-warn", big);
-    $("cpWarn").innerHTML = big ? `⚠ السعر ${fm(tot)} كبير على عملة <b>USD</b>. متأكد من العملة؟` : "";
+    $("cpWarn").innerHTML = big ? `⚠ السعر ${fm(tot)} كبير على الدولار. متأكد إنو بالـ <b>USD</b>؟` : "";
 
     const ok = ready(); const rt = calcTrip() === "RT";
     $("calcAdd").disabled = !ok;
@@ -5736,7 +5752,7 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
       box.innerHTML = `<div class="cp-empty"><div class="pl">✈</div><div class="t">النتيجة بتظهر هنا</div><div class="s">ناقص: ${miss.join("، ")}</div></div>`;
       $("calcTiles").hidden = true; $("calcMsgs").innerHTML = ""; return;
     }
-    if (rt || all()) { box.innerHTML = `<div class="cp-s-cap">${rt ? "ذهاب وعودة" : "كل العملات"}</div>`; $("calcTiles").hidden = false; return; }
+    if (rt || all()) { box.innerHTML = `<div class="cp-s-cap">${rt ? "ذهاب وعودة" : "العملات"}${all() ? " · " + CURRENCIES.filter((c) => num($("c_tot_" + c).value)).join(" · ") : ""}</div>`; $("calcTiles").hidden = false; return; }
     $("calcTiles").hidden = true;
     let res; try { res = priceClass(calcInput(), state.data, state.data.settings); } catch (e) { box.innerHTML = ""; return; }
     const k = res.breakdown; const noTax = k.taxSource !== "iata";
@@ -5747,9 +5763,76 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
       row("نسبة الكوبون", null, "", (k.couponPct * 100) + "%") + row("زيادة الكيلو", k.bagEx);
   }
   window.v2CalcPost = () => {
-    if (!curInit && $("c_cur").options.length) { curInit = true; $("c_cur").value = "USD"; state.calcPrevCur = "USD"; renderCalc(); return; }
-    paint();
+    if (!curInit && $("c_cur").options.length) { curInit = true; applyCurs(); renderCalc(); return; }
+    afterRender(); paint();
   };
+
+  // ---------- export currencies: type the price in USD, pick the currencies to export ----------
+  const curLbl = lblOf("c_cur"); curLbl.hidden = true; curLbl.style.display = "none";
+  const chipsBox = document.createElement("div"); chipsBox.className = "cp-curs"; chipsBox.id = "cp_curs";
+  $("cp_f2").after(chipsBox);
+  let curSel = ["USD"]; try { const v = JSON.parse(localStorage.getItem("krt_calcCurs") || "null"); if (Array.isArray(v) && v.length) curSel = v.filter((c) => CURRENCIES.includes(c)); } catch (e) {}
+  if (!curSel.length) curSel = ["USD"];
+  const ovr = { tot: {}, out: {} };
+  function multi() { return !(curSel.length === 1 && curSel[0] === "USD"); }
+  const drawChips = () => { chipsBox.innerHTML = `<span>عملات التصدير</span>${CURRENCIES.map((c) => `<button type="button" data-cur="${c}" aria-pressed="${curSel.includes(c)}">${c}</button>`).join("")}<span class="hint">${multi() ? "السعر بالدولار، والكرتونة بتحسب الباقي (تقدر تعدّلها تحت)" : ""}</span>`; };
+  function applyCurs() {
+    const r = $("c_route").value.trim().toUpperCase(); const rt = calcTrip() === "RT";
+    if (!multi()) { $("c_cur").value = "USD"; state.calcPrevCur = "USD"; return; }
+    $("c_cur").value = "ALL"; state.calcPrevCur = "ALL";
+    const tot = Number($("c_total").value), out = Number($("c_out").value);
+    let vt = null, vo = null; try { if (num($("c_total").value)) vt = fromUSD(tot, r); if (rt && num($("c_out").value)) vo = fromUSD(out, r); } catch (e) {}
+    for (const c of CURRENCIES) {
+      const on = curSel.includes(c), it = $("c_tot_" + c), io = $("c_out_" + c);
+      if (!on) { it.value = ""; io.value = ""; ovr.tot[c] = ovr.out[c] = false; }
+      else {
+        if (c === "USD") { it.value = num($("c_total").value) ? tot : ""; io.value = rt && num($("c_out").value) ? out : ""; }
+        else { if (!ovr.tot[c]) it.value = vt && vt[c] != null ? vt[c] : ""; if (!ovr.out[c]) io.value = vo && vo[c] != null ? vo[c] : ""; }
+      }
+      it.classList.toggle("ovr", !!ovr.tot[c]); io.classList.toggle("ovr", !!ovr.out[c]);
+      it.closest("label").classList.toggle("cp-off", !on || c === "USD"); io.closest("label").classList.toggle("cp-off", !on || c === "USD");
+    }
+  }
+  const afterRender = () => {
+    if (multi()) { $("c_totalWrap").hidden = false; if (calcTrip() === "RT") $("c_outWrap").hidden = false; }
+    const tl = $("c_totalLbl"); if (tl && !/USD/.test(tl.textContent)) tl.textContent += " (USD)";
+    if (multi()) $("calcMsgs").querySelectorAll(".msg").forEach((m) => { const c = (m.textContent.match(/^\s*([A-Z]{3}):/) || [])[1]; if (c && !curSel.includes(c)) m.remove(); });
+  };
+  chipsBox.addEventListener("click", (e) => { const b = e.target.closest("[data-cur]"); if (!b) return; const c = b.dataset.cur;
+    curSel = curSel.includes(c) ? curSel.filter((x) => x !== c) : CURRENCIES.filter((x) => x === c || curSel.includes(x));
+    if (!curSel.length) curSel = [c];
+    try { localStorage.setItem("krt_calcCurs", JSON.stringify(curSel)); } catch (er) {}
+    drawChips(); applyCurs(); renderCalc(); });
+  ["c_total", "c_out"].forEach((id) => $(id).addEventListener("input", () => { if (!multi()) return; for (const c of CURRENCIES) { if (id === "c_total") ovr.tot[c] = false; else ovr.out[c] = false; } applyCurs(); renderCalc(); }));
+  $("c_route").addEventListener("change", () => { if (multi()) { applyCurs(); renderCalc(); } });
+  $("c_trip").addEventListener("click", () => { if (multi()) { applyCurs(); renderCalc(); } });
+  CURRENCIES.forEach((c) => { $("c_tot_" + c).addEventListener("input", () => { ovr.tot[c] = true; $("c_tot_" + c).classList.add("ovr"); });
+    $("c_out_" + c).addEventListener("input", () => { ovr.out[c] = true; $("c_out_" + c).classList.add("ovr"); }); });
+  drawChips();
+
+  // ---------- adding to the export file: ask when it already has lines ----------
+  const ask = document.createElement("div"); ask.id = "cpAsk"; ask.hidden = true;
+  ask.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="cpAskT"><h3 id="cpAskT">ملف التصدير فيهو سطور</h3><p id="cpAskP"></p>
+    <div class="row2"><button type="button" class="btn" data-m="add">أضف عليها</button><button type="button" class="btn ghost" data-m="replace">امسحها وابدأ من جديد</button><button type="button" class="btn ghost" data-m="cancel">إلغاء</button></div></div>`;
+  document.body.append(ask);
+  let passAdd = false;
+  $("calcAdd").addEventListener("click", (e) => {
+    if (passAdd || !ready()) return;
+    if (!state.basket || !state.basket.length) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    $("cpAskP").innerHTML = `ملف التصدير فيهو <b>${state.basket.length}</b> سطر من قبل. تضيف السطور الجديدة عليها، ولا تمسحها وتبدأ من جديد؟<br><span style="color:#6a7790">لو اخترت «أضف عليها»، أي سطور قديمة لنفس الروت والكلاس والعملة بتتبدّل بالجديدة.</span>`;
+    ask.hidden = false; ask.querySelector('[data-m="add"]').focus();
+  }, true);
+  ask.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-m]"); if (!b && e.target !== ask) return; const m = b ? b.dataset.m : "cancel"; ask.hidden = true; if (m === "cancel") return;
+    const before = m === "replace" ? 0 : state.basket.length; if (m === "replace") { state.basket = []; }
+    passAdd = true; try { $("calcAdd").click(); } finally { passAdd = false; }
+    const added = state.basket.length - before; if (m === "replace" || added <= 0) return;
+    const kOf = (x) => x.Leg + "|" + x.Currency + "|" + x.FareBasis; const neu = state.basket.slice(0, added); const keys = new Set(neu.map(kOf));
+    const keep = state.basket.slice(added).filter((x) => !keys.has(kOf(x))); const replaced = state.basket.length - added - keep.length;
+    if (replaced) { state.basket = [...neu, ...keep]; saveBasket(); renderBasket(); $("calcMsgs").insertAdjacentHTML("beforeend", `<div class="msg">واستُبدل ${replaced} سطر قديم لنفس الروت والكلاس والعملة.</div>`); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ask.hidden) ask.hidden = true; });
   fromEl.addEventListener("blur", paint); toEl.addEventListener("blur", paint);
   try { renderCalc(); } catch (e) {}
 })();
