@@ -2026,7 +2026,7 @@ function priceRT(inp, data, s) {
     const half = { AD: fareAD / 2, WCHR: fareAD / 2, CHD: fareCHD / 2, INF: 0 };
     const tax = { AD: k.tax, WCHR: k.tax, CHD: k.taxChd, INF: k.infTax };
     const rtAmt = { AD: fareAD, WCHR: fareAD, CHD: fareCHD, INF: 0 };
-    const lines = res.lines.map((l) => ({ ...l, AmountOW: 0, AmountRT: isOut ? r2(rtAmt[l.PassengerType]) : 0, AmountYQ: r2(tot[l.PassengerType] - half[l.PassengerType] - tax[l.PassengerType]) }));
+    const lines = res.lines.map((l) => ({ ...l, AmountOW: isOut && inp.both ? r2(half[l.PassengerType]) : 0, AmountRT: isOut ? r2(rtAmt[l.PassengerType]) : 0, AmountYQ: r2(tot[l.PassengerType] - half[l.PassengerType] - tax[l.PassengerType]) }));
     lines.forEach((l) => { if (l.AmountYQ < 0) warnings.push(`YQ بالسالب في ${isOut ? "الذهاب" : "العودة"} (${l.PassengerType} ${inp.cls})`); });
     return { leg: k.leg, lines, tot, tax };
   };
@@ -2034,7 +2034,7 @@ function priceRT(inp, data, s) {
   return { lines: [...ret.lines, ...out.lines], out, ret, warnings, breakdown: { total: P, outAmt: A, retAmt: R, comm: r2(comm), fareAD: r2(fareAD), fareCHD: r2(fareCHD), half: r2(fareAD / 2), back, totCHD: chdOf(P), totINF: infOf(P) } };
 }
 const calcTrip = () => (state.calcTrip || "OW");
-function calcBase() { return { route: $("c_route").value.trim().toUpperCase(), flt: $("c_flt").value.trim(), cls: $("c_cls").value.trim(), pc: Number($("c_pc").value), kg: Number($("c_kg").value) }; }
+function calcBase() { return { route: $("c_route").value.trim().toUpperCase(), flt: $("c_flt").value.trim(), cls: $("c_cls").value.trim(), pc: Number($("c_pc").value), kg: Number($("c_kg").value), both: !!state.calcBoth && calcTrip() === "RT" }; }
 function calcInput() { return { ...calcBase(), flt2: $("c_flt2").value.trim(), pc2: $("c_pc2").value === "" ? null : Number($("c_pc2").value), kg2: $("c_kg2").value === "" ? null : Number($("c_kg2").value), cur: $("c_cur").value, total: Number($("c_total").value), out: Number($("c_out").value) }; }
 const calcPrice = (inp) => (calcTrip() === "RT" ? priceRT(inp, state.data, state.data.settings) : priceClass(inp, state.data, state.data.settings));
 function calcAllResults() {
@@ -5638,6 +5638,10 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
 #tab-calc #c_multi .grid-f { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
 #tab-calc #c_multi input { height: 42px; font: 500 16px var(--font-num); border: 1.5px solid #e2c57a; background: #fffaf0; border-radius: 10px; padding: 0 10px; }
 #tab-calc #c_multi input.ovr { border-color: #16264a; background: #fff; }
+#tab-calc .cp-both { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 13px; color: #41526e; background: #f4f7fb; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+#tab-calc .cp-both[hidden] { display: none; }
+#tab-calc .cp-both input { width: 17px; height: 17px; accent-color: #16264a; }
+#tab-calc .cp-both small { color: #6a7790; }
 #cpAsk { position: fixed; inset: 0; z-index: 120; background: rgba(11,27,51,.45); display: grid; place-items: center; padding: 20px; }
 #cpAsk[hidden] { display: none; }
 #cpAsk .box { background: #fff; border-radius: 16px; width: min(460px, 100%); padding: 20px 22px; direction: rtl; }
@@ -5796,6 +5800,8 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
   const afterRender = () => {
     if (multi()) { $("c_totalWrap").hidden = false; if (calcTrip() === "RT") $("c_outWrap").hidden = false; }
     const tl = $("c_totalLbl"); if (tl && !/USD/.test(tl.textContent)) tl.textContent += " (USD)";
+    both.hidden = calcTrip() !== "RT"; $("cp_bothChk").checked = !!state.calcBoth;
+    if (outTxt) outTxt.textContent = calcTrip() === "RT" && state.calcBoth ? "سعر الذهاب بس (OW)" : "سعر الذهاب";
     if (multi()) $("calcMsgs").querySelectorAll(".msg").forEach((m) => { const c = (m.textContent.match(/^\s*([A-Z]{3}):/) || [])[1]; if (c && !curSel.includes(c)) m.remove(); });
   };
   chipsBox.addEventListener("click", (e) => { const b = e.target.closest("[data-cur]"); if (!b) return; const c = b.dataset.cur;
@@ -5809,6 +5815,12 @@ try { if (typeof renderRoutes === "function" && state && state.data) renderRoute
   CURRENCIES.forEach((c) => { $("c_tot_" + c).addEventListener("input", () => { ovr.tot[c] = true; $("c_tot_" + c).classList.add("ovr"); });
     $("c_out_" + c).addEventListener("input", () => { ovr.out[c] = true; $("c_out_" + c).classList.add("ovr"); }); });
   drawChips();
+  // same class with a one-way price too: AmountOW on the outbound lines, the outbound share = the one-way price
+  const both = document.createElement("label"); both.className = "cp-both"; both.hidden = true;
+  both.innerHTML = `<input type="checkbox" id="cp_bothChk"><span><b>نفس الكلاس فيهو سعر ذهاب بس كمان</b> <small>· «سعر الذهاب» بيبقى سعر الـ OW، وبيتكتب في AmountOW في نفس سطر الذهاب، والعودة بتاخد الباقي</small></span>`;
+  $("cp_f2").after(both);
+  const outTxt = [...$("c_outWrap").childNodes].find((x) => x.nodeType === 3 && x.textContent.trim());
+  $("cp_bothChk").addEventListener("change", (e) => { state.calcBoth = e.target.checked; renderCalc(); });
 
   // ---------- adding to the export file: ask when it already has lines ----------
   const ask = document.createElement("div"); ask.id = "cpAsk"; ask.hidden = true;
