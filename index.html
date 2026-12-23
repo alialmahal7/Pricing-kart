@@ -6333,7 +6333,9 @@ window.v2SetGroups = () => {
 #slCard th { font: 600 12px var(--font-body); color: #6a7790; padding: 7px 6px; border-bottom: 1.5px solid #e3e9f2; text-align: center; position: sticky; top: 0; background: #fff; z-index: 1; }
 #slCard td { padding: 7px 6px; border-bottom: 1px solid #eef1f5; text-align: center; font-family: var(--font-num); }
 #slCard td.l { direction: ltr; font-weight: 700; } #slCard td.t { font-family: var(--font-body); text-align: start; }
-#slCard tr.bad td { background: #fff5f6; } #slCard tr.mid td { background: #fffaf0; } #slCard tr.gr td { color: #8a98b0; } #slCard tr.ok td { color: #41526e; }
+#slCard tr.bad td { background: #fff5f6; } #slCard tr.lv-big td { background: #fde3e6; } #slCard tr.lv-big td.l { box-shadow: inset -4px 0 #c8102e; } #slCard tr.lv-med td { background: #fff1e3; } #slCard tr.lv-med td.l { box-shadow: inset -4px 0 #e07b00; } #slCard tr.lv-sml td { background: #fffbea; } #slCard tr.lv-sml td.l { box-shadow: inset -4px 0 #e2c044; }
+#slCard .pc { font: 700 13px var(--font-num); border-radius: 6px; padding: 2px 7px; direction: ltr; display: inline-block; }
+#slCard .pc.big { background: #c8102e; color: #fff; } #slCard .pc.med { background: #f6c58b; color: #7a3e00; } #slCard .pc.sml { background: #f7e7a6; color: #6b5300; } #slCard tr.mid td { background: #fffaf0; } #slCard tr.gr td { color: #8a98b0; } #slCard tr.ok td { color: #41526e; }
 #slCard tr.grp { cursor: pointer; } #slCard tr.grp:hover td { background: #f1f5fa; }
 #slCard tr.det > td { background: #fafbfd; padding: 4px 40px 10px !important;} #slCard tr.det th{position:static;background:none} #slCard tr.det td { font-size: 12px; color: #41526e; text-align: start; padding: 6px 14px; }
 #slCard .tg { font: 600 11px var(--font-body); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
@@ -6351,7 +6353,7 @@ window.v2SetGroups = () => {
       <button class="btn ghost" id="slXlsx" disabled>نزّل Excel</button><span class="sl-file" id="slName">ارفع ملف Airline sales statements من Zenith</span></div>
     <div class="msgs" id="slMsgs"></div><div id="slBody"></div>`;
   sec.prepend(card);
-  let R = null, tab = "price", onlyBad = true, fStn = "", fCur = "", open = new Set();
+  let R = null, tab = "price", onlyBad = true, onlyBig = false, fStn = "", fCur = "", open = new Set();
   const esc2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const n2 = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? null : Number(v));
   const f2 = (v) => (v === null ? "—" : fmt(Math.round(v * 100) / 100));
@@ -6405,11 +6407,14 @@ window.v2SetGroups = () => {
       const kp = row ? n2(row[x.cur]) : null;
       if (kp === null || x.sold === null) return { ...x, kp, st: "gr", pax: "" };
       const c = [["AD", kp], ["CHD", kp * chd], ["INF", kp * inf]].sort((a, b) => Math.abs(a[1] - x.sold) - Math.abs(b[1] - x.sold))[0];
-      return { ...x, kp, pax: c[0], st: Math.abs(c[1] - x.sold) <= Math.max(1, c[1] * 0.01) ? "ok" : "bad" };
+      return { ...x, kp, pax: c[0], pct: c[1] ? ((x.sold - c[1]) / c[1]) * 100 : null, st: Math.abs(c[1] - x.sold) <= Math.max(1, c[1] * 0.01) ? "ok" : "bad" };
     });
     const G = new Map(); P.forEach((p) => { const k = `${p.route}|${p.cls}|${p.cur}`; const g = G.get(k) || { route: p.route, cls: p.cls, cur: p.cur, kp: p.kp, items: [] }; g.items.push(p); G.set(k, g); });
-    const groups = [...G.values()].map((g) => { g.bad = g.items.filter((i) => i.st === "bad").length; g.st = g.kp === null ? "gr" : g.bad ? "bad" : "ok"; g.sold = [...new Set(g.items.map((i) => i.sold))].sort((a, b) => a - b); return g; });
-    const ord = { bad: 0, gr: 1, ok: 2 }; groups.sort((a, b) => ord[a.st] - ord[b.st] || b.items.length - a.items.length);
+    const groups = [...G.values()].map((g) => { g.bad = g.items.filter((i) => i.st === "bad").length; g.st = g.kp === null ? "gr" : g.bad ? "bad" : "ok";
+      const w = g.items.filter((i) => i.st === "bad" && i.pct !== null).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0]; g.pct = w ? w.pct : null;
+      const ap = Math.round(Math.abs(g.pct || 0) * 10) / 10; g.lvl = g.pct === null ? "" : ap >= 5 ? "big" : ap >= 2 ? "med" : "sml"; g.sold = [...new Set(g.items.map((i) => i.sold))].sort((a, b) => a - b); return g; });
+    const ord = { big: 0, med: 1, sml: 2, gr: 3, ok: 4 }; const rk = (g) => ord[g.st === "bad" ? g.lvl || "sml" : g.st];
+    groups.sort((a, b) => rk(a) - rk(b) || Math.abs(b.pct || 0) - Math.abs(a.pct || 0) || b.items.length - a.items.length);
     // taxes per leg: most common set of codes among single-leg tickets
     const tax = [];
     if (bpu) {
@@ -6432,6 +6437,7 @@ window.v2SetGroups = () => {
     const o3 = { bad: 0, mid: 1, ok: 2 }; legs.sort((a, b) => o3[a.st] - o3[b.st] || b.n - a.n);
     return { T, P, groups, tax, legs, bpu, rt: T.filter((x) => x.jt === "RT" || x.multi) };
   }
+  const PCT = (v) => (v > 0 ? "+" : "") + (Math.round(v * 10) / 10).toFixed(1) + "%";
   const RLBL = (r) => r.includes("@") ? `${r.split("@")[0]} <small style="font-weight:600;color:#8a98b0">via ${r.split("@")[1]}</small>` : r;
   const TXS = { diff: ["bad", "القيمة مختلفة"], miss: ["mid", "ناقص في الكرتونة"], extra: ["gr", "في الكرتونة وما اتخصم"], ok: ["ok", "مطابق"] };
   function paint() {
@@ -6444,16 +6450,16 @@ window.v2SetGroups = () => {
       <div class="bad"><span>سعرها مختلف</span><b>${cnt(R.P, (p) => p.st === "bad")}</b></div><div><span>كلاس ما في الكرتونة</span><b>${cnt(R.P, (p) => p.st === "gr")}</b></div>
       <div class="bad"><span>روت توتال ضرايبو مختلف</span><b>${cnt(R.legs, (l) => l.st === "bad")}</b></div><div class="mid"><span>التوتال صحيح ومحتاج مراجعة</span><b>${cnt(R.legs, (l) => l.st === "mid")}</b></div></div>
       <div class="sl-tabs" role="group"><button type="button" data-t="price" aria-pressed="${tab === "price"}">الأسعار</button><button type="button" data-t="tax" aria-pressed="${tab === "tax"}">الضرايب</button><button type="button" data-t="rt" aria-pressed="${tab === "rt"}">ذهاب وعودة (${R.rt.length})</button></div>
-      <div class="sl-flt"><label><input type="checkbox" id="slBad"${onlyBad ? " checked" : ""}> المختلف بس</label>
+      <div class="sl-flt"><label><input type="checkbox" id="slBad"${onlyBad ? " checked" : ""}> المختلف بس</label>${tab === "price" ? `<label><input type="checkbox" id="slBig"${onlyBig ? " checked" : ""}> الفرق الكبير بس (5% وفوق)</label>` : ""}
       <label>المحطة <select id="slStn"><option value="">الكل</option>${stns.map((s) => `<option${s === fStn ? " selected" : ""}>${s}</option>`).join("")}</select></label>
       ${tab === "price" ? `<label>العملة <select id="slCur"><option value="">الكل</option>${curs.map((c) => `<option${c === fCur ? " selected" : ""}>${c}</option>`).join("")}</select></label>` : ""}</div>`;
     if (tab === "price") {
-      const gs = R.groups.filter((g) => okStn(g.route) && (!fCur || g.cur === fCur) && (!onlyBad || g.st !== "ok"));
-      html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>الكلاس</th><th>العملة</th><th>تذاكر</th><th>السعر في Zenith</th><th>البالغ في الكرتونة</th><th>الطفل</th><th>الرضيع</th><th></th><th></th></tr></thead><tbody>${gs.map((g) => {
+      const gs = R.groups.filter((g) => okStn(g.route) && (!fCur || g.cur === fCur) && (!onlyBad || g.st !== "ok") && (!onlyBig || g.lvl === "big"));
+      html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>الكلاس</th><th>العملة</th><th>تذاكر</th><th>السعر في Zenith</th><th>البالغ في الكرتونة</th><th>الطفل</th><th>الرضيع</th><th>الفرق %</th><th></th><th></th></tr></thead><tbody>${gs.map((g) => {
         const k = `${g.route}|${g.cls}|${g.cur}`; const tg = g.st === "bad" ? `<span class="tg bad">${g.bad} مختلف</span>` : g.st === "gr" ? `<span class="tg gr">ما في الكرتونة</span>` : `<span class="tg ok">مطابق</span>`;
-        const s = sOf(); const det = open.has(k) ? `<tr class="det"><td colspan="10"><table style="margin:0"><thead><tr><th></th><th>السعر</th><th>أقرب نوع</th><th>PNR</th><th>رقم التذكرة</th><th>الوكالة</th></tr></thead><tbody>${g.items.map((i) => `<tr class="${i.st}"><td>${i.st === "bad" ? "🔴" : i.st === "ok" ? "🟢" : "⚪"}</td><td><b>${f2(i.sold)}</b></td><td>${i.pax || "—"}</td><td dir="ltr">${esc2(i.pnr)}</td><td dir="ltr">${esc2(i.tk)}</td><td class="t">${esc2(i.ag)}</td></tr>`).join("")}</tbody></table></td></tr>` : "";
-        return `<tr class="grp ${g.st}" data-k="${esc2(k)}"><td class="l">${RLBL(g.route)}</td><td>${esc2(g.cls)}</td><td>${g.cur}</td><td>${g.items.length}</td><td>${g.sold.map(f2).join(" / ")}</td><td><b>${f2(g.kp)}</b></td><td>${g.kp === null ? "—" : f2(g.kp * (s.chdPct ?? 85) / 100)}</td><td>${g.kp === null ? "—" : f2(g.kp * (s.infPct ?? 25) / 100)}</td><td>${tg}</td><td><button type="button" class="lnk" data-edit="${g.route}">عدّل الروت</button></td></tr>${det}`; }).join("") || `<tr><td colspan="10" class="t">ما في حاجة بالفلتر دا.</td></tr>`}</tbody></table></div>
-        <div class="sl-note">التذكرة البيكون فيها سيقمنتين (زي JUB>CAI عن طريق KRT) بتتقارن مع روت الكونكشن. التقرير ما فيهو نوع الراكب، فكل تذكرة بتتقارن بالأقرب ليها: البالغ، أو الطفل (${sOf().chdPct ?? 85}%)، أو الرضيع (${sOf().infPct ?? 25}%). اضغط على أي سطر عشان تشوف التذاكر.</div>`;
+        const s = sOf(); const det = open.has(k) ? `<tr class="det"><td colspan="11"><table style="margin:0"><thead><tr><th></th><th>السعر</th><th>أقرب نوع</th><th>الفرق %</th><th>PNR</th><th>رقم التذكرة</th><th>الوكالة</th></tr></thead><tbody>${g.items.map((i) => `<tr class="${i.st}"><td>${i.st === "bad" ? "🔴" : i.st === "ok" ? "🟢" : "⚪"}</td><td><b>${f2(i.sold)}</b></td><td>${i.pax || "—"}</td><td dir="ltr">${i.st === "bad" && i.pct !== null ? PCT(i.pct) : "—"}</td><td dir="ltr">${esc2(i.pnr)}</td><td dir="ltr">${esc2(i.tk)}</td><td class="t">${esc2(i.ag)}</td></tr>`).join("")}</tbody></table></td></tr>` : "";
+        return `<tr class="grp ${g.st}${g.st === "bad" ? " lv-" + g.lvl : ""}" data-k="${esc2(k)}"><td class="l">${RLBL(g.route)}</td><td>${esc2(g.cls)}</td><td>${g.cur}</td><td>${g.items.length}</td><td>${g.sold.map(f2).join(" / ")}</td><td><b>${f2(g.kp)}</b></td><td>${g.kp === null ? "—" : f2(g.kp * (s.chdPct ?? 85) / 100)}</td><td>${g.kp === null ? "—" : f2(g.kp * (s.infPct ?? 25) / 100)}</td><td>${g.st === "bad" && g.pct !== null ? `<span class="pc ${g.lvl}">${PCT(g.pct)}</span>` : "—"}</td><td>${tg}</td><td><button type="button" class="lnk" data-edit="${g.route}">عدّل الروت</button></td></tr>${det}`; }).join("") || `<tr><td colspan="11" class="t">ما في حاجة بالفلتر دا.</td></tr>`}</tbody></table></div>
+        <div class="sl-note">التذكرة البيكون فيها سيقمنتين (زي JUB>CAI عن طريق KRT) بتتقارن مع روت الكونكشن. التقرير ما فيهو نوع الراكب، فكل تذكرة بتتقارن بالأقرب ليها: البالغ، أو الطفل (${sOf().chdPct ?? 85}%)، أو الرضيع (${sOf().infPct ?? 25}%). الفرق % محسوب من سعر الكرتونة: سالب يعني Zenith أرخص، وموجب يعني أغلى. الأحمر 5% وفوق، والبرتقالي من 2% لحدي 5%، والأصفر أقل من 2%. اضغط على أي سطر عشان تشوف التذاكر.</div>`;
     } else if (tab === "tax") {
       if (!R.bpu) html += `<p class="sl-note">التقرير ما فيهو ولا تذكرة بالدولار، فما قدرت أحوّل الضرايب للدولار.</p>`;
       const LS = { bad: ["bad", "التوتال مختلف"], mid: ["mid", "التوتال صحيح، محتاج مراجعة داخلية"], ok: ["ok", "مطابق"] };
@@ -6476,6 +6482,7 @@ window.v2SetGroups = () => {
         R = analyse(rows); R.name = f.name; open = new Set(); document.getElementById("slName").textContent = `${f.name} · ${R.T.length} تذكرة`; document.getElementById("slXlsx").disabled = false; paint();
       } catch (er) { showMsgs("slMsgs", [{ kind: "bad", text: "ما قدرت أقرا الملف: " + (er.message || er) }]); } e.target.value = ""; return; }
     if (e.target.id === "slBad") { onlyBad = e.target.checked; paint(); }
+    if (e.target.id === "slBig") { onlyBig = e.target.checked; paint(); }
     if (e.target.id === "slStn") { fStn = e.target.value; paint(); }
     if (e.target.id === "slCur") { fCur = e.target.value; paint(); }
   });
@@ -6492,15 +6499,15 @@ window.v2SetGroups = () => {
     const sum = { name: "الملخص", rtl: true, cols: [44, 12], rows: [[{ v: "مقارنة مبيعات Zenith مع الكرتونة", s: "title" }], [{ v: `${R.name} · ${nowStamp()}`, s: "note" }], [],
       ["تذاكر One Way اتقارنت", R.P.length], ["سعرها مطابق", R.P.filter((p) => p.st === "ok").length], ["سعرها مختلف", R.P.filter((p) => p.st === "bad").length], ["كلاس ما في الكرتونة", R.P.filter((p) => p.st === "gr").length], ["ذهاب وعودة", R.rt.length], [],
       ["روتات ضرايبها اتقارنت", R.legs.length], ["توتال مطابق", R.legs.filter((l) => l.st === "ok").length], ["توتال صحيح ومحتاج مراجعة", R.legs.filter((l) => l.st === "mid").length], ["توتال مختلف", R.legs.filter((l) => l.st === "bad").length], [], ["أكواد ضرايب اتقارنت", R.tax.length], ...Object.keys(TXS).map((k) => [TXS[k][1], R.tax.filter((t) => t.st === k).length])] };
-    const pr = { name: "الأسعار", rtl: true, cols: [11, 8, 8, 9, 28, 14, 11, 11, 14], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "تذاكر", "السعر في Zenith", "البالغ في الكرتونة", "الطفل", "الرضيع", "النتيجة"]),
-      ...R.groups.map((g) => [g.route, g.cls, g.cur, g.items.length, g.sold.map(f2).join(" / "), g.kp ?? "", g.kp === null ? "" : Math.round(g.kp * (s.chdPct ?? 85)) / 100, g.kp === null ? "" : Math.round(g.kp * (s.infPct ?? 25)) / 100, stA[g.st]])] };
+    const pr = { name: "الأسعار", rtl: true, cols: [11, 8, 8, 9, 28, 14, 11, 11, 10, 14], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "تذاكر", "السعر في Zenith", "البالغ في الكرتونة", "الطفل", "الرضيع", "الفرق %", "النتيجة"]),
+      ...R.groups.map((g) => [g.route, g.cls, g.cur, g.items.length, g.sold.map(f2).join(" / "), g.kp ?? "", g.kp === null ? "" : Math.round(g.kp * (s.chdPct ?? 85)) / 100, g.kp === null ? "" : Math.round(g.kp * (s.infPct ?? 25)) / 100, g.st === "bad" && g.pct !== null ? { v: PCT(g.pct), s: g.lvl === "big" ? "warn" : g.lvl === "med" ? "bold" : "txt" } : "", stA[g.st]])] };
     const tx = { name: "الضرايب مفصلة", rtl: true, cols: [11, 8, 8, 13, 14, 18, 22], freeze: { row: 1 }, rows: [H(["الروت", "تذاكر", "الكود", "Zenith (USD)", "الكرتونة (USD)", "الكرتونة كما مكتوبة", "النتيجة"]),
       ...R.tax.map((t) => [t.route, t.n, t.code, t.zv ?? "", t.kv === null ? "" : Math.round(t.kv * 100) / 100, t.raw, TXS[t.st][1]])] };
     const LSx = { bad: "التوتال مختلف", mid: "التوتال صحيح، محتاج مراجعة داخلية", ok: "مطابق" };
     const tt = { name: "توتال الضرايب", rtl: true, cols: [11, 8, 8, 16, 16, 10, 30], freeze: { row: 1 }, rows: [H(["الروت", "تذاكر", "أكواد", "توتال Zenith (USD)", "توتال الكرتونة (USD)", "الفرق", "النتيجة"]),
       ...R.legs.map((l) => [l.route, l.n, l.codes.length, l.zt, l.kt, Math.round((l.kt - l.zt) * 100) / 100, LSx[l.st]])] };
-    const tk = { name: "كل التذاكر OW", rtl: true, cols: [10, 8, 7, 13, 13, 8, 14, 10, 32, 16], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "السعر في Zenith", "البالغ في الكرتونة", "أقرب نوع", "النتيجة", "PNR", "الوكالة", "رقم التذكرة"]),
-      ...R.P.map((p) => [p.route, p.cls, p.cur, p.sold ?? "", p.kp ?? "", p.pax, stA[p.st], p.pnr, p.ag, p.tk])] };
+    const tk = { name: "كل التذاكر OW", rtl: true, cols: [10, 8, 7, 13, 13, 8, 10, 14, 10, 32, 16], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "السعر في Zenith", "البالغ في الكرتونة", "أقرب نوع", "الفرق %", "النتيجة", "PNR", "الوكالة", "رقم التذكرة"]),
+      ...R.P.map((p) => [p.route, p.cls, p.cur, p.sold ?? "", p.kp ?? "", p.pax, p.st === "bad" && p.pct !== null ? PCT(p.pct) : "", stA[p.st], p.pnr, p.ag, p.tk])] };
     const rt = { name: "ذهاب وعودة", rtl: true, cols: [10, 8, 7, 12, 10, 32], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "السعر", "PNR", "الوكالة"]), ...R.rt.map((x) => [x.route, x.cls, x.cur, x.sold ?? "", x.pnr, x.ag])] };
     await saveFile(`zenith-sales-vs-kartona-${today()}.xlsx`, buildStyledXlsx([sum, pr, tt, tx, tk, rt]), "slMsgs");
   });
