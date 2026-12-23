@@ -6426,7 +6426,11 @@ window.v2SetGroups = () => {
       }
       const o2 = { diff: 0, miss: 1, extra: 2, ok: 3 }; tax.sort((a, b) => o2[a.st] - o2[b.st] || a.route.localeCompare(b.route) || a.code.localeCompare(b.code));
     }
-    return { T, P, groups, tax, bpu, rt: T.filter((x) => x.jt === "RT" || x.multi) };
+    const LM = new Map(); tax.forEach((t) => { const l = LM.get(t.route) || { route: t.route, n: t.n, codes: [], zt: 0, kt: 0 }; l.codes.push(t); l.zt += t.zv || 0; l.kt += t.kv || 0; LM.set(t.route, l); });
+    const legs = [...LM.values()].map((l) => { l.zt = Math.round(l.zt * 100) / 100; l.kt = Math.round(l.kt * 100) / 100; const totOk = Math.abs(l.zt - l.kt) <= Math.max(0.1, l.codes.length * 0.01);
+      l.bad = l.codes.filter((c) => c.st !== "ok").length; l.st = !totOk ? "bad" : l.bad ? "mid" : "ok"; return l; });
+    const o3 = { bad: 0, mid: 1, ok: 2 }; legs.sort((a, b) => o3[a.st] - o3[b.st] || b.n - a.n);
+    return { T, P, groups, tax, legs, bpu, rt: T.filter((x) => x.jt === "RT" || x.multi) };
   }
   const RLBL = (r) => r.includes("@") ? `${r.split("@")[0]} <small style="font-weight:600;color:#8a98b0">via ${r.split("@")[1]}</small>` : r;
   const TXS = { diff: ["bad", "القيمة مختلفة"], miss: ["mid", "ناقص في الكرتونة"], extra: ["gr", "في الكرتونة وما اتخصم"], ok: ["ok", "مطابق"] };
@@ -6438,7 +6442,7 @@ window.v2SetGroups = () => {
     const okStn = (r) => { r = r.split("@")[0]; return !fStn || r.startsWith(fStn + "-") || r.endsWith("-" + fStn); };
     let html = `<div class="sl-kp"><div><span>تذاكر One Way اتقارنت</span><b>${R.P.length}</b></div><div class="ok"><span>سعرها مطابق</span><b>${cnt(R.P, (p) => p.st === "ok")}</b></div>
       <div class="bad"><span>سعرها مختلف</span><b>${cnt(R.P, (p) => p.st === "bad")}</b></div><div><span>كلاس ما في الكرتونة</span><b>${cnt(R.P, (p) => p.st === "gr")}</b></div>
-      <div class="bad"><span>ضرايب قيمتها مختلفة</span><b>${cnt(R.tax, (t) => t.st === "diff")}</b></div><div class="mid"><span>ضرايب ناقصة في الكرتونة</span><b>${cnt(R.tax, (t) => t.st === "miss")}</b></div></div>
+      <div class="bad"><span>روت توتال ضرايبو مختلف</span><b>${cnt(R.legs, (l) => l.st === "bad")}</b></div><div class="mid"><span>التوتال صحيح ومحتاج مراجعة</span><b>${cnt(R.legs, (l) => l.st === "mid")}</b></div></div>
       <div class="sl-tabs" role="group"><button type="button" data-t="price" aria-pressed="${tab === "price"}">الأسعار</button><button type="button" data-t="tax" aria-pressed="${tab === "tax"}">الضرايب</button><button type="button" data-t="rt" aria-pressed="${tab === "rt"}">ذهاب وعودة (${R.rt.length})</button></div>
       <div class="sl-flt"><label><input type="checkbox" id="slBad"${onlyBad ? " checked" : ""}> المختلف بس</label>
       <label>المحطة <select id="slStn"><option value="">الكل</option>${stns.map((s) => `<option${s === fStn ? " selected" : ""}>${s}</option>`).join("")}</select></label>
@@ -6452,9 +6456,12 @@ window.v2SetGroups = () => {
         <div class="sl-note">التذكرة البيكون فيها سيقمنتين (زي JUB>CAI عن طريق KRT) بتتقارن مع روت الكونكشن. التقرير ما فيهو نوع الراكب، فكل تذكرة بتتقارن بالأقرب ليها: البالغ، أو الطفل (${sOf().chdPct ?? 85}%)، أو الرضيع (${sOf().infPct ?? 25}%). اضغط على أي سطر عشان تشوف التذاكر.</div>`;
     } else if (tab === "tax") {
       if (!R.bpu) html += `<p class="sl-note">التقرير ما فيهو ولا تذكرة بالدولار، فما قدرت أحوّل الضرايب للدولار.</p>`;
-      const ts = R.tax.filter((t) => okStn(t.route) && (!onlyBad || t.st !== "ok"));
-      html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>تذاكر</th><th>الكود</th><th>Zenith (USD)</th><th>الكرتونة (USD)</th><th>الكرتونة كما مكتوبة</th><th></th><th></th></tr></thead><tbody>${ts.map((t) => `<tr class="${TXS[t.st][0]}"><td class="l">${t.route}</td><td>${t.n}</td><td><b dir="ltr">${esc2(t.code)}</b></td><td>${f2(t.zv)}</td><td>${f2(t.kv)}</td><td dir="ltr">${esc2(t.raw)}${t.ex ? " · معفي " + esc2(t.ex) : ""}</td><td><span class="tg ${TXS[t.st][0]}">${TXS[t.st][1]}</span></td><td><button type="button" class="lnk" data-tax="${t.route}">افتح الضرايب</button></td></tr>`).join("") || `<tr><td colspan="8" class="t">ما في حاجة بالفلتر دا.</td></tr>`}</tbody></table></div>
-        <div class="sl-note">ضرايب Zenith محوّلة للدولار بريت Zenith (1 USD = ${R.bpu ? fmt(Math.round(R.bpu * 100) / 100) : "—"} من تذاكر الدولار). لكل روت اتاخدت مجموعة الضرايب الأكتر تكراراً، والمقارنة دي للتذاكر المباشرة بس. «في الكرتونة وما اتخصم» ممكن يكون كود معفي للتذكرة دي، زي الرضيع.</div>`;
+      const LS = { bad: ["bad", "التوتال مختلف"], mid: ["mid", "التوتال صحيح، محتاج مراجعة داخلية"], ok: ["ok", "مطابق"] };
+      const ls = R.legs.filter((l) => okStn(l.route) && (!onlyBad || l.st !== "ok"));
+      html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>تذاكر</th><th>أكواد</th><th>توتال Zenith (USD)</th><th>توتال الكرتونة (USD)</th><th>الفرق</th><th></th><th></th></tr></thead><tbody>${ls.map((l) => {
+        const k = "tx|" + l.route; const det = open.has(k) ? `<tr class="det"><td colspan="8"><table style="margin:0"><thead><tr><th>الكود</th><th>Zenith (USD)</th><th>الكرتونة (USD)</th><th>الكرتونة كما مكتوبة</th><th></th></tr></thead><tbody>${l.codes.slice().sort((a, b) => a.code.localeCompare(b.code)).map((t) => `<tr class="${TXS[t.st][0]}"><td><b dir="ltr">${esc2(t.code)}</b></td><td>${f2(t.zv)}</td><td>${f2(t.kv)}</td><td dir="ltr">${esc2(t.raw)}${t.ex ? " · معفي " + esc2(t.ex) : ""}</td><td><span class="tg ${TXS[t.st][0]}">${TXS[t.st][1]}</span></td></tr>`).join("")}</tbody></table></td></tr>` : "";
+        return `<tr class="grp ${LS[l.st][0]}" data-k="${esc2(k)}"><td class="l">${l.route}</td><td>${l.n}</td><td>${l.codes.length}${l.bad ? ` <small style="color:#a3001b">(${l.bad} مختلف)</small>` : ""}</td><td><b>${f2(l.zt)}</b></td><td><b>${f2(l.kt)}</b></td><td dir="ltr">${l.st === "bad" ? (l.kt - l.zt > 0 ? "+" : "") + f2(l.kt - l.zt) : "—"}</td><td><span class="tg ${LS[l.st][0]}">${LS[l.st][1]}</span></td><td><button type="button" class="lnk" data-tax="${l.route}">افتح الضرايب</button></td></tr>${det}`; }).join("") || `<tr><td colspan="8" class="t">ما في حاجة بالفلتر دا.</td></tr>`}</tbody></table></div>
+        <div class="sl-note">ضرايب Zenith محوّلة للدولار بريت Zenith (1 USD = ${R.bpu ? fmt(Math.round(R.bpu * 100) / 100) : "—"} من تذاكر الدولار). لكل روت اتاخدت مجموعة الضرايب الأكتر تكراراً. اضغط على الروت عشان تشوف الأكواد مفصلة، والمقارنة دي للتذاكر المباشرة بس. «في الكرتونة وما اتخصم» ممكن يكون كود معفي للتذكرة دي، زي الرضيع.</div>`;
     } else {
       const rs = R.rt.filter((x) => okStn(x.route));
       html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>الكلاس</th><th>العملة</th><th>السعر</th><th>PNR</th><th>الوكالة</th></tr></thead><tbody>${rs.map((x) => `<tr><td class="l">${x.route}</td><td>${esc2(x.cls)}</td><td>${x.cur}</td><td>${f2(x.sold)}</td><td dir="ltr">${esc2(x.pnr)}</td><td class="t">${esc2(x.ag)}</td></tr>`).join("")}</tbody></table></div>
@@ -6484,15 +6491,18 @@ window.v2SetGroups = () => {
     const s = sOf();
     const sum = { name: "الملخص", rtl: true, cols: [44, 12], rows: [[{ v: "مقارنة مبيعات Zenith مع الكرتونة", s: "title" }], [{ v: `${R.name} · ${nowStamp()}`, s: "note" }], [],
       ["تذاكر One Way اتقارنت", R.P.length], ["سعرها مطابق", R.P.filter((p) => p.st === "ok").length], ["سعرها مختلف", R.P.filter((p) => p.st === "bad").length], ["كلاس ما في الكرتونة", R.P.filter((p) => p.st === "gr").length], ["ذهاب وعودة", R.rt.length], [],
-      ["أكواد ضرايب اتقارنت", R.tax.length], ...Object.keys(TXS).map((k) => [TXS[k][1], R.tax.filter((t) => t.st === k).length])] };
+      ["روتات ضرايبها اتقارنت", R.legs.length], ["توتال مطابق", R.legs.filter((l) => l.st === "ok").length], ["توتال صحيح ومحتاج مراجعة", R.legs.filter((l) => l.st === "mid").length], ["توتال مختلف", R.legs.filter((l) => l.st === "bad").length], [], ["أكواد ضرايب اتقارنت", R.tax.length], ...Object.keys(TXS).map((k) => [TXS[k][1], R.tax.filter((t) => t.st === k).length])] };
     const pr = { name: "الأسعار", rtl: true, cols: [11, 8, 8, 9, 28, 14, 11, 11, 14], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "تذاكر", "السعر في Zenith", "البالغ في الكرتونة", "الطفل", "الرضيع", "النتيجة"]),
       ...R.groups.map((g) => [g.route, g.cls, g.cur, g.items.length, g.sold.map(f2).join(" / "), g.kp ?? "", g.kp === null ? "" : Math.round(g.kp * (s.chdPct ?? 85)) / 100, g.kp === null ? "" : Math.round(g.kp * (s.infPct ?? 25)) / 100, stA[g.st]])] };
-    const tx = { name: "الضرايب", rtl: true, cols: [11, 8, 8, 13, 14, 18, 22], freeze: { row: 1 }, rows: [H(["الروت", "تذاكر", "الكود", "Zenith (USD)", "الكرتونة (USD)", "الكرتونة كما مكتوبة", "النتيجة"]),
+    const tx = { name: "الضرايب مفصلة", rtl: true, cols: [11, 8, 8, 13, 14, 18, 22], freeze: { row: 1 }, rows: [H(["الروت", "تذاكر", "الكود", "Zenith (USD)", "الكرتونة (USD)", "الكرتونة كما مكتوبة", "النتيجة"]),
       ...R.tax.map((t) => [t.route, t.n, t.code, t.zv ?? "", t.kv === null ? "" : Math.round(t.kv * 100) / 100, t.raw, TXS[t.st][1]])] };
+    const LSx = { bad: "التوتال مختلف", mid: "التوتال صحيح، محتاج مراجعة داخلية", ok: "مطابق" };
+    const tt = { name: "توتال الضرايب", rtl: true, cols: [11, 8, 8, 16, 16, 10, 30], freeze: { row: 1 }, rows: [H(["الروت", "تذاكر", "أكواد", "توتال Zenith (USD)", "توتال الكرتونة (USD)", "الفرق", "النتيجة"]),
+      ...R.legs.map((l) => [l.route, l.n, l.codes.length, l.zt, l.kt, Math.round((l.kt - l.zt) * 100) / 100, LSx[l.st]])] };
     const tk = { name: "كل التذاكر OW", rtl: true, cols: [10, 8, 7, 13, 13, 8, 14, 10, 32, 16], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "السعر في Zenith", "البالغ في الكرتونة", "أقرب نوع", "النتيجة", "PNR", "الوكالة", "رقم التذكرة"]),
       ...R.P.map((p) => [p.route, p.cls, p.cur, p.sold ?? "", p.kp ?? "", p.pax, stA[p.st], p.pnr, p.ag, p.tk])] };
     const rt = { name: "ذهاب وعودة", rtl: true, cols: [10, 8, 7, 12, 10, 32], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "السعر", "PNR", "الوكالة"]), ...R.rt.map((x) => [x.route, x.cls, x.cur, x.sold ?? "", x.pnr, x.ag])] };
-    await saveFile(`zenith-sales-vs-kartona-${today()}.xlsx`, buildStyledXlsx([sum, pr, tx, tk, rt]), "slMsgs");
+    await saveFile(`zenith-sales-vs-kartona-${today()}.xlsx`, buildStyledXlsx([sum, pr, tt, tx, tk, rt]), "slMsgs");
   });
 })();
 </script>
