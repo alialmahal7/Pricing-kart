@@ -6316,5 +6316,180 @@ window.v2SetGroups = () => {
 })();
 </script>
 
+<style id="sales2Css">
+#slCard .sl-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#slCard .sl-file { margin-inline-start: auto; font-size: 13px; color: #6a7790; }
+#slCard .sl-kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+#slCard .sl-kp div { border-radius: 12px; padding: 10px 14px; background: #f4f7fb; }
+#slCard .sl-kp span { display: block; font-size: 12px; color: #6a7790; }
+#slCard .sl-kp b { font: 700 22px var(--font-num); color: #0b1b33; }
+#slCard .sl-kp .ok { background: #e9f6ef; } #slCard .sl-kp .bad { background: #fde8eb; } #slCard .sl-kp .mid { background: #fff4e0; }
+#slCard .sl-tabs { display: inline-flex; border: 1.5px solid #cfd8e5; border-radius: 10px; overflow: hidden; margin-top: 16px; }
+#slCard .sl-tabs button { border: 0; background: #fff; color: #41526e; font: 600 13px var(--font-body); padding: 7px 16px; cursor: pointer; }
+#slCard .sl-tabs button[aria-pressed="true"] { background: #16264a; color: #fff; }
+#slCard .sl-flt { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: #41526e; }
+#slCard .sl-flt select, #slCard .sl-flt input[type=text] { border: 1.5px solid #cfd8e5; border-radius: 8px; padding: 5px 8px; font: 13px var(--font-body); }
+#slCard table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+#slCard th { font: 600 12px var(--font-body); color: #6a7790; padding: 7px 6px; border-bottom: 1.5px solid #e3e9f2; text-align: center; position: sticky; top: 0; background: #fff; z-index: 1; }
+#slCard td { padding: 7px 6px; border-bottom: 1px solid #eef1f5; text-align: center; font-family: var(--font-num); }
+#slCard td.l { direction: ltr; font-weight: 700; } #slCard td.t { font-family: var(--font-body); text-align: start; }
+#slCard tr.bad td { background: #fff5f6; } #slCard tr.mid td { background: #fffaf0; } #slCard tr.gr td { color: #8a98b0; } #slCard tr.ok td { color: #41526e; }
+#slCard tr.grp { cursor: pointer; } #slCard tr.grp:hover td { background: #f1f5fa; }
+#slCard tr.det > td { background: #fafbfd; padding: 4px 40px 10px !important;} #slCard tr.det th{position:static;background:none} #slCard tr.det td { font-size: 12px; color: #41526e; text-align: start; padding: 6px 14px; }
+#slCard .tg { font: 600 11px var(--font-body); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+#slCard .tg.bad { background: #f8c9d0; color: #a3001b; } #slCard .tg.mid { background: #fbe7c0; color: #8a5200; } #slCard .tg.ok { background: #d6f0e1; color: #1f6b45; } #slCard .tg.gr { background: #e3e7ee; color: #41526e; }
+#slCard .lnk { border: 0; background: none; color: #2f6fb5; font: 600 12px var(--font-body); cursor: pointer; padding: 0 4px; }
+#slCard .sl-scroll { max-height: 560px; overflow: auto; }
+#slCard .sl-note { font-size: 12px; color: #6a7790; margin-top: 8px; }
+</style>
+<script id="sales2Js">
+(() => {
+  const sec = document.getElementById("tab-compare"); if (!sec) return;
+  const card = document.createElement("div"); card.className = "card"; card.id = "slCard";
+  card.innerHTML = `<div class="sl-top"><h2 style="margin:0">مقارنة مع تقرير المبيعات</h2>
+      <label class="btn ghost" style="cursor:pointer">⇪ ارفع تقرير المبيعات<input type="file" id="slFile" accept=".xlsx" hidden></label>
+      <button class="btn ghost" id="slXlsx" disabled>نزّل Excel</button><span class="sl-file" id="slName">ارفع ملف Airline sales statements من Zenith</span></div>
+    <div class="msgs" id="slMsgs"></div><div id="slBody"></div>`;
+  sec.prepend(card);
+  let R = null, tab = "price", onlyBad = true, fStn = "", fCur = "", open = new Set();
+  const esc2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const n2 = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? null : Number(v));
+  const f2 = (v) => (v === null ? "—" : fmt(Math.round(v * 100) / 100));
+  const sOf = () => state.data.settings || {};
+  function taxesOf(s) {
+    const out = {}; String(s || "").split("YQ")[0].replace(/(\d)([A-Z])/g, "$1 | $2").split("|").forEach((p) => {
+      const m = p.trim().match(/^([A-Z][A-Z0-9])\s*([\d.]+)$/); if (!m || m[1] === "YR" || m[1] === "YQ") return; out[m[1]] = (out[m[1]] || 0) + Number(m[2]); });
+    return out;
+  }
+  async function readZenith(u8) {
+    const files = await unzip(u8); const dec = new TextDecoder();
+    const get = (n) => { const f = files.find((x) => x.name.toLowerCase() === n.toLowerCase()); return f ? dec.decode(f.data).replace(/<(\/?)[a-z]+:/g, "<$1") : null; };
+    const sst = []; const ss = get("xl/sharedStrings.xml");
+    if (ss) for (const m of ss.matchAll(/<si>([\s\S]*?)<\/si>/g)) sst.push(xmlUnesc([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")));
+    const ws = files.filter((f) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
+    if (!ws.length) return [];
+    const xml = get(ws[0].name); const rows = [];
+    for (const rm of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = []; let i = 0;
+      for (const cm of rm[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const at = cm[1] || "", inner = cm[2] || ""; const r = at.match(/\br="([A-Z]+)\d+"/); if (r) i = colIndex(r[1]);
+        const t = (at.match(/\bt="([^"]+)"/) || [])[1]; const vv = inner.match(/<v>([\s\S]*?)<\/v>/); let v = null;
+        if (t === "s") v = vv ? sst[+vv[1]] : null;
+        else if (t === "inlineStr") v = xmlUnesc([...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""));
+        else if (vv) v = t === "str" || t === "b" ? xmlUnesc(vv[1]) : vv[1] === "" ? null : Number(vv[1]);
+        row[i++] = v;
+      }
+      rows.push(row);
+    }
+    const head = (rows.shift() || []).map((h) => String(h || "").trim());
+    return rows.map((r) => { const o = {}; head.forEach((h, k) => { o[h] = r[k] === undefined ? null : r[k]; }); return o; });
+  }
+  function analyse(rows) {
+    const s = sOf(); const chd = (s.chdPct ?? 85) / 100, inf = (s.infPct ?? 25) / 100;
+    const T = rows.filter((r) => String(r["Transaction"] || "").trim() === "Ticket payment").map((r) => {
+      const h = String(r["Heading"] || ""); const m = h.match(/\]\s*([A-Z]{3})>([A-Z]{3})(?:>([A-Z]{3}))?/);
+      const cls = (String(r["Fare basis list"] || "").match(/:\s*([A-Z0-9]+)/) || [])[1] || "";
+      return { route: m ? `${m[1]}-${m[2]}` : "", multi: !!(m && m[3]), cls, cur: String(r["Sale currency"] || "").trim(), sold: n2(r["Balance"]), base: n2(r["Balance (base currency)"]),
+        jt: String(r["Journey type"] || "").trim(), pnr: r["Record Locator"] || "", ag: r["Customer"] || "", tk: String(r["Ticket number"] || "").trim(), tx: taxesOf(r["Taxes list (base currency)"]) };
+    }).filter((x) => x.route);
+    const usdT = T.filter((x) => x.cur === "USD" && x.sold && x.base).map((x) => x.base / x.sold).sort((a, b) => a - b);
+    const bpu = usdT.length ? usdT[Math.floor(usdT.length / 2)] : null;
+    // prices: one-way, single leg
+    const P = T.filter((x) => x.jt !== "RT" && !x.multi).map((x) => {
+      const row = ((state.data.fares[x.route] || {}).rows || []).find((r) => String(r.cls).toUpperCase() === x.cls.toUpperCase());
+      const kp = row ? n2(row[x.cur]) : null;
+      if (kp === null || x.sold === null) return { ...x, kp, st: "gr", pax: "" };
+      const c = [["AD", kp], ["CHD", kp * chd], ["INF", kp * inf]].sort((a, b) => Math.abs(a[1] - x.sold) - Math.abs(b[1] - x.sold))[0];
+      return { ...x, kp, pax: c[0], st: Math.abs(c[1] - x.sold) <= Math.max(1, c[1] * 0.01) ? "ok" : "bad" };
+    });
+    const G = new Map(); P.forEach((p) => { const k = `${p.route}|${p.cls}|${p.cur}`; const g = G.get(k) || { route: p.route, cls: p.cls, cur: p.cur, kp: p.kp, items: [] }; g.items.push(p); G.set(k, g); });
+    const groups = [...G.values()].map((g) => { g.bad = g.items.filter((i) => i.st === "bad").length; g.st = g.kp === null ? "gr" : g.bad ? "bad" : "ok"; g.sold = [...new Set(g.items.map((i) => i.sold))].sort((a, b) => a - b); return g; });
+    const ord = { bad: 0, gr: 1, ok: 2 }; groups.sort((a, b) => ord[a.st] - ord[b.st] || b.items.length - a.items.length);
+    // taxes per leg: most common set of codes among single-leg tickets
+    const tax = [];
+    if (bpu) {
+      const byR = new Map(); T.filter((x) => !x.multi).forEach((x) => { (byR.get(x.route) || byR.set(x.route, []).get(x.route)).push(x); });
+      for (const [route, list] of byR) {
+        const cnt = new Map(); list.forEach((x) => { const z = {}; Object.keys(x.tx).sort().forEach((c) => (z[c] = Math.round((x.tx[c] / bpu) * 100) / 100)); const k = JSON.stringify(z); cnt.set(k, (cnt.get(k) || 0) + 1); });
+        const z = JSON.parse([...cnt].sort((a, b) => b[1] - a[1])[0][0]);
+        const mine = {}; (state.data.iata[route] || []).filter((c) => c.code && isNum(c.usd)).forEach((c) => { mine[c.code] = { usd: convertTax(Number(c.usd), "USD", state.data.roe, c.cur || "USD"), raw: `${c.usd} ${c.cur || "USD"}`, ex: c.ex || "" }; });
+        new Set([...Object.keys(z), ...Object.keys(mine)]).forEach((code) => {
+          const zv = code in z ? z[code] : null, kv = mine[code] ? mine[code].usd : null;
+          const st = zv !== null && kv !== null ? (Math.abs(zv - kv) <= 0.1 ? "ok" : "diff") : kv === null ? "miss" : "extra";
+          tax.push({ route, n: list.length, code, zv, kv, raw: mine[code] ? mine[code].raw : "", ex: mine[code] ? mine[code].ex : "", st });
+        });
+      }
+      const o2 = { diff: 0, miss: 1, extra: 2, ok: 3 }; tax.sort((a, b) => o2[a.st] - o2[b.st] || a.route.localeCompare(b.route) || a.code.localeCompare(b.code));
+    }
+    return { T, P, groups, tax, bpu, rt: T.filter((x) => x.jt === "RT" || x.multi) };
+  }
+  const TXS = { diff: ["bad", "القيمة مختلفة"], miss: ["mid", "ناقص في الكرتونة"], extra: ["gr", "في الكرتونة وما اتخصم"], ok: ["ok", "مطابق"] };
+  function paint() {
+    const b = document.getElementById("slBody"); if (!R) { b.innerHTML = ""; return; }
+    const cnt = (a, f) => a.filter(f).length;
+    const stns = [...new Set(R.P.map((p) => p.route.slice(0, 3)).concat(R.P.map((p) => p.route.slice(4))))].filter((x) => SD_AIRPORTS.has(x)).sort();
+    const curs = [...new Set(R.P.map((p) => p.cur))].sort();
+    const okStn = (r) => !fStn || r.startsWith(fStn + "-") || r.endsWith("-" + fStn);
+    let html = `<div class="sl-kp"><div><span>تذاكر One Way اتقارنت</span><b>${R.P.length}</b></div><div class="ok"><span>سعرها مطابق</span><b>${cnt(R.P, (p) => p.st === "ok")}</b></div>
+      <div class="bad"><span>سعرها مختلف</span><b>${cnt(R.P, (p) => p.st === "bad")}</b></div><div><span>كلاس ما في الكرتونة</span><b>${cnt(R.P, (p) => p.st === "gr")}</b></div>
+      <div class="bad"><span>ضرايب قيمتها مختلفة</span><b>${cnt(R.tax, (t) => t.st === "diff")}</b></div><div class="mid"><span>ضرايب ناقصة في الكرتونة</span><b>${cnt(R.tax, (t) => t.st === "miss")}</b></div></div>
+      <div class="sl-tabs" role="group"><button type="button" data-t="price" aria-pressed="${tab === "price"}">الأسعار</button><button type="button" data-t="tax" aria-pressed="${tab === "tax"}">الضرايب</button><button type="button" data-t="rt" aria-pressed="${tab === "rt"}">ذهاب وعودة (${R.rt.length})</button></div>
+      <div class="sl-flt"><label><input type="checkbox" id="slBad"${onlyBad ? " checked" : ""}> المختلف بس</label>
+      <label>المحطة <select id="slStn"><option value="">الكل</option>${stns.map((s) => `<option${s === fStn ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+      ${tab === "price" ? `<label>العملة <select id="slCur"><option value="">الكل</option>${curs.map((c) => `<option${c === fCur ? " selected" : ""}>${c}</option>`).join("")}</select></label>` : ""}</div>`;
+    if (tab === "price") {
+      const gs = R.groups.filter((g) => okStn(g.route) && (!fCur || g.cur === fCur) && (!onlyBad || g.st !== "ok"));
+      html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>الكلاس</th><th>العملة</th><th>تذاكر</th><th>السعر في Zenith</th><th>البالغ في الكرتونة</th><th>الطفل</th><th>الرضيع</th><th></th><th></th></tr></thead><tbody>${gs.map((g) => {
+        const k = `${g.route}|${g.cls}|${g.cur}`; const tg = g.st === "bad" ? `<span class="tg bad">${g.bad} مختلف</span>` : g.st === "gr" ? `<span class="tg gr">ما في الكرتونة</span>` : `<span class="tg ok">مطابق</span>`;
+        const s = sOf(); const det = open.has(k) ? `<tr class="det"><td colspan="10"><table style="margin:0"><thead><tr><th></th><th>السعر</th><th>أقرب نوع</th><th>PNR</th><th>رقم التذكرة</th><th>الوكالة</th></tr></thead><tbody>${g.items.map((i) => `<tr class="${i.st}"><td>${i.st === "bad" ? "🔴" : i.st === "ok" ? "🟢" : "⚪"}</td><td><b>${f2(i.sold)}</b></td><td>${i.pax || "—"}</td><td dir="ltr">${esc2(i.pnr)}</td><td dir="ltr">${esc2(i.tk)}</td><td class="t">${esc2(i.ag)}</td></tr>`).join("")}</tbody></table></td></tr>` : "";
+        return `<tr class="grp ${g.st}" data-k="${esc2(k)}"><td class="l">${g.route}</td><td>${esc2(g.cls)}</td><td>${g.cur}</td><td>${g.items.length}</td><td>${g.sold.map(f2).join(" / ")}</td><td><b>${f2(g.kp)}</b></td><td>${g.kp === null ? "—" : f2(g.kp * (s.chdPct ?? 85) / 100)}</td><td>${g.kp === null ? "—" : f2(g.kp * (s.infPct ?? 25) / 100)}</td><td>${tg}</td><td><button type="button" class="lnk" data-edit="${g.route}">عدّل الروت</button></td></tr>${det}`; }).join("") || `<tr><td colspan="10" class="t">ما في حاجة بالفلتر دا.</td></tr>`}</tbody></table></div>
+        <div class="sl-note">التقرير ما فيهو نوع الراكب، فكل تذكرة بتتقارن بالأقرب ليها: البالغ، أو الطفل (${sOf().chdPct ?? 85}%)، أو الرضيع (${sOf().infPct ?? 25}%). اضغط على أي سطر عشان تشوف التذاكر.</div>`;
+    } else if (tab === "tax") {
+      if (!R.bpu) html += `<p class="sl-note">التقرير ما فيهو ولا تذكرة بالدولار، فما قدرت أحوّل الضرايب للدولار.</p>`;
+      const ts = R.tax.filter((t) => okStn(t.route) && (!onlyBad || t.st !== "ok"));
+      html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>تذاكر</th><th>الكود</th><th>Zenith (USD)</th><th>الكرتونة (USD)</th><th>الكرتونة كما مكتوبة</th><th></th><th></th></tr></thead><tbody>${ts.map((t) => `<tr class="${TXS[t.st][0]}"><td class="l">${t.route}</td><td>${t.n}</td><td><b dir="ltr">${esc2(t.code)}</b></td><td>${f2(t.zv)}</td><td>${f2(t.kv)}</td><td dir="ltr">${esc2(t.raw)}${t.ex ? " · معفي " + esc2(t.ex) : ""}</td><td><span class="tg ${TXS[t.st][0]}">${TXS[t.st][1]}</span></td><td><button type="button" class="lnk" data-tax="${t.route}">افتح الضرايب</button></td></tr>`).join("") || `<tr><td colspan="8" class="t">ما في حاجة بالفلتر دا.</td></tr>`}</tbody></table></div>
+        <div class="sl-note">ضرايب Zenith محوّلة للدولار بريت Zenith (1 USD = ${R.bpu ? fmt(Math.round(R.bpu * 100) / 100) : "—"} من تذاكر الدولار). لكل روت اتاخدت مجموعة الضرايب الأكتر تكراراً. «في الكرتونة وما اتخصم» ممكن يكون كود معفي للتذكرة دي، زي الرضيع.</div>`;
+    } else {
+      const rs = R.rt.filter((x) => okStn(x.route));
+      html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>الكلاس</th><th>العملة</th><th>السعر</th><th>PNR</th><th>الوكالة</th></tr></thead><tbody>${rs.map((x) => `<tr><td class="l">${x.route}</td><td>${esc2(x.cls)}</td><td>${x.cur}</td><td>${f2(x.sold)}</td><td dir="ltr">${esc2(x.pnr)}</td><td class="t">${esc2(x.ag)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="sl-note">تذاكر الذهاب والعودة ما بتتقارن هسي، لأن مقارنتها محتاجة حساب جزء الذهاب.</div>`;
+    }
+    b.innerHTML = html;
+  }
+  card.addEventListener("change", async (e) => {
+    if (e.target.id === "slFile") { const f = e.target.files[0]; if (!f) return; showMsgs("slMsgs", []);
+      try { const rows = await readZenith(new Uint8Array(await f.arrayBuffer()));
+        if (!rows.length || !("Taxes list (base currency)" in rows[0])) { showMsgs("slMsgs", [{ kind: "bad", text: "الملف دا ما شكلو تقرير مبيعات Zenith (Airline sales statements)." }]); return; }
+        R = analyse(rows); R.name = f.name; open = new Set(); document.getElementById("slName").textContent = `${f.name} · ${R.T.length} تذكرة`; document.getElementById("slXlsx").disabled = false; paint();
+      } catch (er) { showMsgs("slMsgs", [{ kind: "bad", text: "ما قدرت أقرا الملف: " + (er.message || er) }]); } e.target.value = ""; return; }
+    if (e.target.id === "slBad") { onlyBad = e.target.checked; paint(); }
+    if (e.target.id === "slStn") { fStn = e.target.value; paint(); }
+    if (e.target.id === "slCur") { fCur = e.target.value; paint(); }
+  });
+  card.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-t]"); if (t) { tab = t.dataset.t; paint(); return; }
+    const ed = e.target.closest("[data-edit]"); if (ed) { const r = ed.dataset.edit; nrOpen(); $("nrRoute").value = r; nrSetConn(false); nrOnRoute(); return; }
+    const tx = e.target.closest("[data-tax]"); if (tx) { const r = tx.dataset.tax; if (state.data.iata[r]) { state.iataLeg = r; location.hash = "iata"; } else goAddTax(r); return; }
+    const g = e.target.closest("tr.grp"); if (g) { const k = g.dataset.k; open.has(k) ? open.delete(k) : open.add(k); paint(); }
+  });
+  document.getElementById("slXlsx").addEventListener("click", async () => {
+    if (!R) return; const H = (a) => a.map((v) => ({ v, s: "head" }));
+    const stA = { bad: "مختلف", ok: "مطابق", gr: "ما في الكرتونة" };
+    const s = sOf();
+    const sum = { name: "الملخص", rtl: true, cols: [44, 12], rows: [[{ v: "مقارنة مبيعات Zenith مع الكرتونة", s: "title" }], [{ v: `${R.name} · ${nowStamp()}`, s: "note" }], [],
+      ["تذاكر One Way اتقارنت", R.P.length], ["سعرها مطابق", R.P.filter((p) => p.st === "ok").length], ["سعرها مختلف", R.P.filter((p) => p.st === "bad").length], ["كلاس ما في الكرتونة", R.P.filter((p) => p.st === "gr").length], ["ذهاب وعودة", R.rt.length], [],
+      ["أكواد ضرايب اتقارنت", R.tax.length], ...Object.keys(TXS).map((k) => [TXS[k][1], R.tax.filter((t) => t.st === k).length])] };
+    const pr = { name: "الأسعار", rtl: true, cols: [11, 8, 8, 9, 28, 14, 11, 11, 14], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "تذاكر", "السعر في Zenith", "البالغ في الكرتونة", "الطفل", "الرضيع", "النتيجة"]),
+      ...R.groups.map((g) => [g.route, g.cls, g.cur, g.items.length, g.sold.map(f2).join(" / "), g.kp ?? "", g.kp === null ? "" : Math.round(g.kp * (s.chdPct ?? 85)) / 100, g.kp === null ? "" : Math.round(g.kp * (s.infPct ?? 25)) / 100, stA[g.st]])] };
+    const tx = { name: "الضرايب", rtl: true, cols: [11, 8, 8, 13, 14, 18, 22], freeze: { row: 1 }, rows: [H(["الروت", "تذاكر", "الكود", "Zenith (USD)", "الكرتونة (USD)", "الكرتونة كما مكتوبة", "النتيجة"]),
+      ...R.tax.map((t) => [t.route, t.n, t.code, t.zv ?? "", t.kv === null ? "" : Math.round(t.kv * 100) / 100, t.raw, TXS[t.st][1]])] };
+    const tk = { name: "كل التذاكر OW", rtl: true, cols: [10, 8, 7, 13, 13, 8, 14, 10, 32, 16], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "السعر في Zenith", "البالغ في الكرتونة", "أقرب نوع", "النتيجة", "PNR", "الوكالة", "رقم التذكرة"]),
+      ...R.P.map((p) => [p.route, p.cls, p.cur, p.sold ?? "", p.kp ?? "", p.pax, stA[p.st], p.pnr, p.ag, p.tk])] };
+    const rt = { name: "ذهاب وعودة", rtl: true, cols: [10, 8, 7, 12, 10, 32], freeze: { row: 1 }, rows: [H(["الروت", "الكلاس", "العملة", "السعر", "PNR", "الوكالة"]), ...R.rt.map((x) => [x.route, x.cls, x.cur, x.sold ?? "", x.pnr, x.ag])] };
+    await saveFile(`zenith-sales-vs-kartona-${today()}.xlsx`, buildStyledXlsx([sum, pr, tx, tk, rt]), "slMsgs");
+  });
+})();
+</script>
+
 </body>
 </html>
