@@ -6392,12 +6392,12 @@ window.v2SetGroups = () => {
       const h = String(r["Heading"] || ""); const m = h.match(/\]\s*([A-Z]{3})>([A-Z]{3})(?:>([A-Z]{3}))?/);
       const fbl = String(r["Fare basis list"] || ""); const cls = (fbl.match(/:\s*([A-Z0-9]+)/) || [])[1] || ""; const segs = (fbl.match(/\(\d+\)\s*:/g) || []).length;
       return { route: m ? `${m[1]}-${m[2]}` : "", multi: !!(m && m[3]), conn: !(m && m[3]) && segs > 1, iataT: n2(r["IATA Taxes Amount (Sale currency)"]), cls, cur: String(r["Sale currency"] || "").trim(), sold: n2(r["Balance"]), base: n2(r["Balance (base currency)"]),
-        jt: String(r["Journey type"] || "").trim(), pnr: r["Record Locator"] || "", ag: r["Customer"] || "", tk: String(r["Ticket number"] || "").trim(), tx: taxesOf(r["Taxes list (base currency)"]) };
-    }).filter((x) => x.route);
+        jt: String(r["Journey type"] || "").trim(), hj: (h.match(/\[([A-Z]+)\]/) || [])[1] || "", pnr: r["Record Locator"] || "", ag: r["Customer"] || "", tk: String(r["Ticket number"] || "").trim(), tx: taxesOf(r["Taxes list (base currency)"]) };
+    }).filter((x) => x.route).map((x) => ({ ...x, rt: x.jt === "RT" || (x.hj && x.hj !== "OW") }));
     const usdT = T.filter((x) => x.cur === "USD" && x.sold && x.base).map((x) => x.base / x.sold).sort((a, b) => a - b);
     const bpu = usdT.length ? usdT[Math.floor(usdT.length / 2)] : null;
     // prices: one-way, single leg
-    const P = T.filter((x) => x.jt !== "RT" && !x.multi).map((x) => {
+    const P = T.filter((x) => !x.rt && !x.multi).map((x) => {
       const rowOf = (k) => ((state.data.fares[k] || {}).rows || []).find((r) => String(r.cls).toUpperCase() === x.cls.toUpperCase());
       const dist = (k) => { const v = n2(rowOf(k)[x.cur]); return v === null || x.sold === null ? 1e15 : Math.min(...[1, chd, inf].map((f) => Math.abs(v * f - x.sold))); };
       const vias = Object.keys(state.data.fares).filter((k) => k.startsWith(x.route + "@") && rowOf(k));
@@ -6418,7 +6418,7 @@ window.v2SetGroups = () => {
     // taxes per leg: most common set of codes among single-leg tickets
     const tax = [];
     if (bpu) {
-      const byR = new Map(); T.filter((x) => !x.multi && !x.conn).forEach((x) => { (byR.get(x.route) || byR.set(x.route, []).get(x.route)).push(x); });
+      const byR = new Map(); T.filter((x) => !x.rt && !x.multi && !x.conn).forEach((x) => { (byR.get(x.route) || byR.set(x.route, []).get(x.route)).push(x); });
       for (const [route, list] of byR) {
         const cnt = new Map(); list.forEach((x) => { const z = {}; Object.keys(x.tx).sort().forEach((c) => (z[c] = Math.round((x.tx[c] / bpu) * 100) / 100)); const k = JSON.stringify(z); cnt.set(k, (cnt.get(k) || 0) + 1); });
         const z = JSON.parse([...cnt].sort((a, b) => b[1] - a[1])[0][0]);
@@ -6435,7 +6435,7 @@ window.v2SetGroups = () => {
     const legs = [...LM.values()].map((l) => { l.zt = Math.round(l.zt * 100) / 100; l.kt = Math.round(l.kt * 100) / 100; const totOk = Math.abs(l.zt - l.kt) <= Math.max(0.1, l.codes.length * 0.01);
       l.bad = l.codes.filter((c) => c.st !== "ok").length; l.st = !totOk ? "bad" : l.bad ? "mid" : "ok"; return l; });
     const o3 = { bad: 0, mid: 1, ok: 2 }; legs.sort((a, b) => o3[a.st] - o3[b.st] || b.n - a.n);
-    return { T, P, groups, tax, legs, bpu, rt: T.filter((x) => x.jt === "RT" || x.multi) };
+    return { T, P, groups, tax, legs, bpu, rt: T.filter((x) => x.rt || x.multi) };
   }
   const PCT = (v) => (v > 0 ? "+" : "") + (Math.round(v * 10) / 10).toFixed(1) + "%";
   const RLBL = (r) => r.includes("@") ? `${r.split("@")[0]} <small style="font-weight:600;color:#8a98b0">via ${r.split("@")[1]}</small>` : r;
