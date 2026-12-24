@@ -6525,6 +6525,7 @@ window.v2SetGroups = () => {
 </script>
 
 <style id="rep2Css">
+body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
 #tab-reports { display: grid; gap: 16px; }
 #tab-reports .rp-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 #tab-reports .rp-files { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
@@ -7022,7 +7023,7 @@ window.v2SetGroups = () => {
   }
 
   const ra = renderAll;
-  renderAll = function () { ra(); if (document.body.dataset.tab === "reports") rxLoad(); };
+  renderAll = function () { ra(); if (document.body.dataset.tab === "reports") { if (document.body.classList.contains("no-reports")) { location.hash = "export"; return; } rxLoad(); } };
   filesPaint(); rxPaint();
   renderTabs();
 })();
