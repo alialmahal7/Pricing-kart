@@ -6703,8 +6703,7 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
     if ("Coupon ID" in h && "Local departure date-time" in h) return "revenue";
     return null;
   }
-  const TXA = { "Ticket payment": "بيع تذكرة", "Ticket void": "إلغاء تذكرة (Void)", "Refund": "استرجاع", "Commission": "عمولة", "Discount": "خصم", "Tour code discount": "خصم Tour code", "Penalty": "غرامة",
-    "Reissuance Adjustment": "فرق إعادة إصدار", "Waived readjustment": "إعفاء فرق", "No show Penalty": "غرامة عدم حضور", "Void commission": "إلغاء عمولة" };
+  const TXA = {}; // العمليات بتظهر بأسمائها في Zenith (إنجليزي)
   function loadSales(rows) {
     const R = rows.filter((r) => r["Transaction"]).map((r) => {
       const h = String(r["Heading"] || ""); const m = h.match(/\]\s*([A-Z]{3}(?:>[A-Z]{3})+)/);
@@ -6804,8 +6803,8 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
       a.cur[r.cc] = (a.cur[r.cc] || 0) + r.ca; a.usd += toUSD(r.ca, r.cc, r.day); a.rows.push(r); M.set(k, a); });
     return [...M.values()];
   }
-  const TXG = [["بيع تذاكر", (r) => r.tx === "Ticket payment"], ["إلغاء (Void)", (r) => r.tx === "Ticket void"], ["استرجاع", (r) => r.tx === "Refund"], ["خصم", (r) => /discount/i.test(r.tx)],
-    ["عمولة", (r) => /commission/i.test(r.tx)], ["غرامات وتعديلات", (r) => !/^(Ticket payment|Ticket void|Refund)$/.test(r.tx) && !/discount|commission/i.test(r.tx)]];
+  const TXG = [["Ticket payment", (r) => r.tx === "Ticket payment"], ["Ticket void", (r) => r.tx === "Ticket void"], ["Refund", (r) => r.tx === "Refund"], ["Discount", (r) => /discount/i.test(r.tx)],
+    ["Commission", (r) => /commission/i.test(r.tx)], ["Penalties & adjustments", (r) => !/^(Ticket payment|Ticket void|Refund)$/.test(r.tx) && !/discount|commission/i.test(r.tx)]];
   function blocksSales() {
     const L = sRows(); const B = []; const curs = [...new Set(L.map((r) => r.cc))].sort(curOrder);
     const all = sAgg(L, () => "*")[0] || { n: 0, free: 0, v: 0, rf: 0, cur: {}, usd: 0, rows: [] };
