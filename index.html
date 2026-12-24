@@ -6353,7 +6353,7 @@ window.v2SetGroups = () => {
       <button class="btn ghost" id="slXlsx" disabled>نزّل Excel</button><span class="sl-file" id="slName">ارفع ملف Airline sales statements من Zenith</span></div>
     <div class="msgs" id="slMsgs"></div><div id="slBody"></div>`;
   sec.prepend(card);
-  let R = null, tab = "price", onlyBad = true, onlyBig = false, fStn = "", fCur = "", open = new Set();
+  let R = null, tab = "price", onlyBad = true, onlyBig = false, fStn = "", fCur = "", fPax = "", open = new Set();
   const esc2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const n2 = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? null : Number(v));
   const f2 = (v) => (v === null ? "—" : fmt(Math.round(v * 100) / 100));
@@ -6386,6 +6386,37 @@ window.v2SetGroups = () => {
     const head = (rows.shift() || []).map((h) => String(h || "").trim());
     return rows.map((r) => { const o = {}; head.forEach((h, k) => { o[h] = r[k] === undefined ? null : r[k]; }); return o; });
   }
+  function groupsOf(P) {
+    const G = new Map(); P.forEach((p) => { const k = `${p.route}|${p.cls}|${p.cur}`; const g = G.get(k) || { route: p.route, cls: p.cls, cur: p.cur, kp: p.kp, items: [] }; g.items.push(p); G.set(k, g); });
+    const groups = [...G.values()].map((g) => { g.bad = g.items.filter((i) => i.st === "bad").length; g.st = g.kp === null ? "gr" : g.bad ? "bad" : "ok";
+      const w = g.items.filter((i) => i.st === "bad" && i.pct !== null).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0]; g.pct = w ? w.pct : null;
+      const ap = Math.round(Math.abs(g.pct || 0) * 10) / 10; g.lvl = g.pct === null ? "" : ap >= 5 ? "big" : ap >= 2 ? "med" : "sml"; g.sold = [...new Set(g.items.map((i) => i.sold))].sort((a, b) => a - b); return g; });
+    const ord = { big: 0, med: 1, sml: 2, gr: 3, ok: 4 }; const rk = (g) => ord[g.st === "bad" ? g.lvl || "sml" : g.st];
+    groups.sort((a, b) => rk(a) - rk(b) || Math.abs(b.pct || 0) - Math.abs(a.pct || 0) || b.items.length - a.items.length);
+    return groups;
+  }
+  function taxOf(T, bpu, pxOf, pax) {
+    const tax = [];
+    if (bpu) {
+      const byR = new Map(); T.filter((x) => !x.rt && !x.multi && !x.conn && (!pax || pxOf.get(x.tk + "|" + x.pnr) === pax)).forEach((x) => { (byR.get(x.route) || byR.set(x.route, []).get(x.route)).push(x); });
+      for (const [route, list] of byR) {
+        const cnt = new Map(); list.forEach((x) => { const z = {}; Object.keys(x.tx).sort().forEach((c) => (z[c] = Math.round((x.tx[c] / bpu) * 100) / 100)); const k = JSON.stringify(z); cnt.set(k, (cnt.get(k) || 0) + 1); });
+        const z = JSON.parse([...cnt].sort((a, b) => b[1] - a[1])[0][0]);
+        const mine = {}; (state.data.iata[route] || []).filter((c) => c.code && isNum(c.usd) && !(pax && pax !== "AD" && String(c.ex || "").split("+").includes(pax))).forEach((c) => { mine[c.code] = { usd: convertTax(Number(c.usd), "USD", state.data.roe, c.cur || "USD"), raw: `${c.usd} ${c.cur || "USD"}`, ex: c.ex || "" }; });
+        new Set([...Object.keys(z), ...Object.keys(mine)]).forEach((code) => {
+          const zv = code in z ? z[code] : null, kv = mine[code] ? mine[code].usd : null;
+          const st = zv !== null && kv !== null ? (Math.abs(zv - kv) <= 0.1 ? "ok" : "diff") : kv === null ? "miss" : "extra";
+          tax.push({ route, n: list.length, code, zv, kv, raw: mine[code] ? mine[code].raw : "", ex: mine[code] ? mine[code].ex : "", st });
+        });
+      }
+      const o2 = { diff: 0, miss: 1, extra: 2, ok: 3 }; tax.sort((a, b) => o2[a.st] - o2[b.st] || a.route.localeCompare(b.route) || a.code.localeCompare(b.code));
+    }
+    const LM = new Map(); tax.forEach((t) => { const l = LM.get(t.route) || { route: t.route, n: t.n, codes: [], zt: 0, kt: 0 }; l.codes.push(t); l.zt += t.zv || 0; l.kt += t.kv || 0; LM.set(t.route, l); });
+    const legs = [...LM.values()].map((l) => { l.zt = Math.round(l.zt * 100) / 100; l.kt = Math.round(l.kt * 100) / 100; const totOk = Math.abs(l.zt - l.kt) <= Math.max(0.1, l.codes.length * 0.01);
+      l.bad = l.codes.filter((c) => c.st !== "ok").length; l.st = !totOk ? "bad" : l.bad ? "mid" : "ok"; return l; });
+    const o3 = { bad: 0, mid: 1, ok: 2 }; legs.sort((a, b) => o3[a.st] - o3[b.st] || b.n - a.n);
+    return { tax, legs };
+  }
   function analyse(rows) {
     const s = sOf(); const chd = (s.chdPct ?? 85) / 100, inf = (s.infPct ?? 25) / 100;
     const T = rows.filter((r) => String(r["Transaction"] || "").trim() === "Ticket payment").map((r) => {
@@ -6409,33 +6440,9 @@ window.v2SetGroups = () => {
       const c = [["AD", kp], ["CHD", kp * chd], ["INF", kp * inf]].sort((a, b) => Math.abs(a[1] - x.sold) - Math.abs(b[1] - x.sold))[0];
       return { ...x, kp, pax: c[0], pct: c[1] ? ((x.sold - c[1]) / c[1]) * 100 : null, st: Math.abs(c[1] - x.sold) <= Math.max(1, c[1] * 0.01) ? "ok" : "bad" };
     });
-    const G = new Map(); P.forEach((p) => { const k = `${p.route}|${p.cls}|${p.cur}`; const g = G.get(k) || { route: p.route, cls: p.cls, cur: p.cur, kp: p.kp, items: [] }; g.items.push(p); G.set(k, g); });
-    const groups = [...G.values()].map((g) => { g.bad = g.items.filter((i) => i.st === "bad").length; g.st = g.kp === null ? "gr" : g.bad ? "bad" : "ok";
-      const w = g.items.filter((i) => i.st === "bad" && i.pct !== null).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0]; g.pct = w ? w.pct : null;
-      const ap = Math.round(Math.abs(g.pct || 0) * 10) / 10; g.lvl = g.pct === null ? "" : ap >= 5 ? "big" : ap >= 2 ? "med" : "sml"; g.sold = [...new Set(g.items.map((i) => i.sold))].sort((a, b) => a - b); return g; });
-    const ord = { big: 0, med: 1, sml: 2, gr: 3, ok: 4 }; const rk = (g) => ord[g.st === "bad" ? g.lvl || "sml" : g.st];
-    groups.sort((a, b) => rk(a) - rk(b) || Math.abs(b.pct || 0) - Math.abs(a.pct || 0) || b.items.length - a.items.length);
-    // taxes per leg: most common set of codes among single-leg tickets
-    const tax = [];
-    if (bpu) {
-      const byR = new Map(); T.filter((x) => !x.rt && !x.multi && !x.conn).forEach((x) => { (byR.get(x.route) || byR.set(x.route, []).get(x.route)).push(x); });
-      for (const [route, list] of byR) {
-        const cnt = new Map(); list.forEach((x) => { const z = {}; Object.keys(x.tx).sort().forEach((c) => (z[c] = Math.round((x.tx[c] / bpu) * 100) / 100)); const k = JSON.stringify(z); cnt.set(k, (cnt.get(k) || 0) + 1); });
-        const z = JSON.parse([...cnt].sort((a, b) => b[1] - a[1])[0][0]);
-        const mine = {}; (state.data.iata[route] || []).filter((c) => c.code && isNum(c.usd)).forEach((c) => { mine[c.code] = { usd: convertTax(Number(c.usd), "USD", state.data.roe, c.cur || "USD"), raw: `${c.usd} ${c.cur || "USD"}`, ex: c.ex || "" }; });
-        new Set([...Object.keys(z), ...Object.keys(mine)]).forEach((code) => {
-          const zv = code in z ? z[code] : null, kv = mine[code] ? mine[code].usd : null;
-          const st = zv !== null && kv !== null ? (Math.abs(zv - kv) <= 0.1 ? "ok" : "diff") : kv === null ? "miss" : "extra";
-          tax.push({ route, n: list.length, code, zv, kv, raw: mine[code] ? mine[code].raw : "", ex: mine[code] ? mine[code].ex : "", st });
-        });
-      }
-      const o2 = { diff: 0, miss: 1, extra: 2, ok: 3 }; tax.sort((a, b) => o2[a.st] - o2[b.st] || a.route.localeCompare(b.route) || a.code.localeCompare(b.code));
-    }
-    const LM = new Map(); tax.forEach((t) => { const l = LM.get(t.route) || { route: t.route, n: t.n, codes: [], zt: 0, kt: 0 }; l.codes.push(t); l.zt += t.zv || 0; l.kt += t.kv || 0; LM.set(t.route, l); });
-    const legs = [...LM.values()].map((l) => { l.zt = Math.round(l.zt * 100) / 100; l.kt = Math.round(l.kt * 100) / 100; const totOk = Math.abs(l.zt - l.kt) <= Math.max(0.1, l.codes.length * 0.01);
-      l.bad = l.codes.filter((c) => c.st !== "ok").length; l.st = !totOk ? "bad" : l.bad ? "mid" : "ok"; return l; });
-    const o3 = { bad: 0, mid: 1, ok: 2 }; legs.sort((a, b) => o3[a.st] - o3[b.st] || b.n - a.n);
-    return { T, P, groups, tax, legs, bpu, rt: T.filter((x) => x.rt || x.multi) };
+    const pxOf = new Map(P.map((p) => [p.tk + "|" + p.pnr, p.pax]));
+    const groups = groupsOf(P); const { tax, legs } = taxOf(T, bpu, pxOf, "");
+    return { T, P, groups, tax, legs, bpu, pxOf, rt: T.filter((x) => x.rt || x.multi) };
   }
   const PCT = (v) => (v > 0 ? "+" : "") + (Math.round(v * 10) / 10).toFixed(1) + "%";
   const RLBL = (r) => r.includes("@") ? `${r.split("@")[0]} <small style="font-weight:600;color:#8a98b0">via ${r.split("@")[1]}</small>` : r;
@@ -6452,9 +6459,10 @@ window.v2SetGroups = () => {
       <div class="sl-tabs" role="group"><button type="button" data-t="price" aria-pressed="${tab === "price"}">الأسعار</button><button type="button" data-t="tax" aria-pressed="${tab === "tax"}">الضرايب</button><button type="button" data-t="rt" aria-pressed="${tab === "rt"}">ذهاب وعودة (${R.rt.length})</button></div>
       <div class="sl-flt"><label><input type="checkbox" id="slBad"${onlyBad ? " checked" : ""}> المختلف بس</label>${tab === "price" ? `<label><input type="checkbox" id="slBig"${onlyBig ? " checked" : ""}> الفرق الكبير بس (5% وفوق)</label>` : ""}
       <label>المحطة <select id="slStn"><option value="">الكل</option>${stns.map((s) => `<option${s === fStn ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+      ${tab !== "rt" ? `<label>نوع الراكب <select id="slPax">${[["", "الكل"], ["AD", "بالغ"], ["CHD", "طفل"], ["INF", "رضيع"]].map(([v, t]) => `<option value="${v}"${v === fPax ? " selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}
       ${tab === "price" ? `<label>العملة <select id="slCur"><option value="">الكل</option>${curs.map((c) => `<option${c === fCur ? " selected" : ""}>${c}</option>`).join("")}</select></label>` : ""}</div>`;
     if (tab === "price") {
-      const gs = R.groups.filter((g) => okStn(g.route) && (!fCur || g.cur === fCur) && (!onlyBad || g.st !== "ok") && (!onlyBig || g.lvl === "big"));
+      const gs = (fPax ? groupsOf(R.P.filter((p) => p.pax === fPax)) : R.groups).filter((g) => okStn(g.route) && (!fCur || g.cur === fCur) && (!onlyBad || g.st !== "ok") && (!onlyBig || g.lvl === "big"));
       html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>الكلاس</th><th>العملة</th><th>تذاكر</th><th>السعر في Zenith</th><th>البالغ في الكرتونة</th><th>الطفل</th><th>الرضيع</th><th>الفرق %</th><th></th><th></th></tr></thead><tbody>${gs.map((g) => {
         const k = `${g.route}|${g.cls}|${g.cur}`; const tg = g.st === "bad" ? `<span class="tg bad">${g.bad} مختلف</span>` : g.st === "gr" ? `<span class="tg gr">ما في الكرتونة</span>` : `<span class="tg ok">مطابق</span>`;
         const s = sOf(); const det = open.has(k) ? `<tr class="det"><td colspan="11"><table style="margin:0"><thead><tr><th></th><th>السعر</th><th>أقرب نوع</th><th>الفرق %</th><th>PNR</th><th>رقم التذكرة</th><th>الوكالة</th></tr></thead><tbody>${g.items.map((i) => `<tr class="${i.st}"><td>${i.st === "bad" ? "🔴" : i.st === "ok" ? "🟢" : "⚪"}</td><td><b>${f2(i.sold)}</b></td><td>${i.pax || "—"}</td><td dir="ltr">${i.st === "bad" && i.pct !== null ? PCT(i.pct) : "—"}</td><td dir="ltr">${esc2(i.pnr)}</td><td dir="ltr">${esc2(i.tk)}</td><td class="t">${esc2(i.ag)}</td></tr>`).join("")}</tbody></table></td></tr>` : "";
@@ -6463,11 +6471,11 @@ window.v2SetGroups = () => {
     } else if (tab === "tax") {
       if (!R.bpu) html += `<p class="sl-note">التقرير ما فيهو ولا تذكرة بالدولار، فما قدرت أحوّل الضرايب للدولار.</p>`;
       const LS = { bad: ["bad", "التوتال مختلف"], mid: ["mid", "التوتال صحيح، محتاج مراجعة داخلية"], ok: ["ok", "مطابق"] };
-      const ls = R.legs.filter((l) => okStn(l.route) && (!onlyBad || l.st !== "ok"));
+      const ls = (fPax ? taxOf(R.T, R.bpu, R.pxOf, fPax).legs : R.legs).filter((l) => okStn(l.route) && (!onlyBad || l.st !== "ok"));
       html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>تذاكر</th><th>أكواد</th><th>توتال Zenith (USD)</th><th>توتال الكرتونة (USD)</th><th>الفرق</th><th></th><th></th></tr></thead><tbody>${ls.map((l) => {
         const k = "tx|" + l.route; const det = open.has(k) ? `<tr class="det"><td colspan="8"><table style="margin:0"><thead><tr><th>الكود</th><th>Zenith (USD)</th><th>الكرتونة (USD)</th><th>الكرتونة كما مكتوبة</th><th></th></tr></thead><tbody>${l.codes.slice().sort((a, b) => a.code.localeCompare(b.code)).map((t) => `<tr class="${TXS[t.st][0]}"><td><b dir="ltr">${esc2(t.code)}</b></td><td>${f2(t.zv)}</td><td>${f2(t.kv)}</td><td dir="ltr">${esc2(t.raw)}${t.ex ? " · معفي " + esc2(t.ex) : ""}</td><td><span class="tg ${TXS[t.st][0]}">${TXS[t.st][1]}</span></td></tr>`).join("")}</tbody></table></td></tr>` : "";
         return `<tr class="grp ${LS[l.st][0]}" data-k="${esc2(k)}"><td class="l">${l.route}</td><td>${l.n}</td><td>${l.codes.length}${l.bad ? ` <small style="color:#a3001b">(${l.bad} مختلف)</small>` : ""}</td><td><b>${f2(l.zt)}</b></td><td><b>${f2(l.kt)}</b></td><td dir="ltr">${l.st === "bad" ? (l.kt - l.zt > 0 ? "+" : "") + f2(l.kt - l.zt) : "—"}</td><td><span class="tg ${LS[l.st][0]}">${LS[l.st][1]}</span></td><td><button type="button" class="lnk" data-tax="${l.route}">افتح الضرايب</button></td></tr>${det}`; }).join("") || `<tr><td colspan="8" class="t">ما في حاجة بالفلتر دا.</td></tr>`}</tbody></table></div>
-        <div class="sl-note">ضرايب Zenith محوّلة للدولار بريت Zenith (1 USD = ${R.bpu ? fmt(Math.round(R.bpu * 100) / 100) : "—"} من تذاكر الدولار). لكل روت اتاخدت مجموعة الضرايب الأكتر تكراراً. اضغط على الروت عشان تشوف الأكواد مفصلة، والمقارنة دي للتذاكر المباشرة بس. «في الكرتونة وما اتخصم» ممكن يكون كود معفي للتذكرة دي، زي الرضيع.</div>`;
+        <div class="sl-note">ضرايب Zenith محوّلة للدولار بريت Zenith (1 USD = ${R.bpu ? fmt(Math.round(R.bpu * 100) / 100) : "—"} من تذاكر الدولار). لكل روت اتاخدت مجموعة الضرايب الأكتر تكراراً. اضغط على الروت عشان تشوف الأكواد مفصلة. لما تختار طفل أو رضيع، الكرتونة بتشيل الأكواد المعفي منها النوع داك، ونوع الراكب بيتعرف من السعر (الأقرب للبالغ أو الطفل أو الرضيع)، والمقارنة دي للتذاكر المباشرة بس. «في الكرتونة وما اتخصم» ممكن يكون كود معفي للتذكرة دي، زي الرضيع.</div>`;
     } else {
       const rs = R.rt.filter((x) => okStn(x.route));
       html += `<div class="sl-scroll"><table><thead><tr><th>الروت</th><th>الكلاس</th><th>العملة</th><th>السعر</th><th>PNR</th><th>الوكالة</th></tr></thead><tbody>${rs.map((x) => `<tr><td class="l">${x.route}</td><td>${esc2(x.cls)}</td><td>${x.cur}</td><td>${f2(x.sold)}</td><td dir="ltr">${esc2(x.pnr)}</td><td class="t">${esc2(x.ag)}</td></tr>`).join("")}</tbody></table></div>
@@ -6485,6 +6493,7 @@ window.v2SetGroups = () => {
     if (e.target.id === "slBig") { onlyBig = e.target.checked; paint(); }
     if (e.target.id === "slStn") { fStn = e.target.value; paint(); }
     if (e.target.id === "slCur") { fCur = e.target.value; paint(); }
+    if (e.target.id === "slPax") { fPax = e.target.value; open = new Set(); paint(); }
   });
   card.addEventListener("click", (e) => {
     const t = e.target.closest("[data-t]"); if (t) { tab = t.dataset.t; paint(); return; }
