@@ -6383,7 +6383,7 @@ window.v2SetGroups = () => {
       }
       rows.push(row);
     }
-    const head = (rows.shift() || []).map((h) => String(h || "").trim());
+    const seenH = {}; const head = (rows.shift() || []).map((h) => { h = String(h || "").trim(); seenH[h] = (seenH[h] || 0) + 1; return seenH[h] > 1 ? `${h} ${seenH[h]}` : h; });
     return rows.map((r) => { const o = {}; head.forEach((h, k) => { o[h] = r[k] === undefined ? null : r[k]; }); return o; });
   }
   function groupsOf(P) {
@@ -6525,73 +6525,186 @@ window.v2SetGroups = () => {
 </script>
 
 <style id="rep2Css">
+#tab-reports { display: grid; gap: 16px; }
 #tab-reports .rp-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-#tab-reports .rp-file { margin-inline-start: auto; font-size: 13px; color: #6a7790; }
-#tab-reports .rp-kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
+#tab-reports .rp-files { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+#tab-reports .rp-fc { display: flex; align-items: center; gap: 10px; border: 1.5px solid #dbe3ee; border-radius: 12px; padding: 8px 12px; background: #fff; }
+#tab-reports .rp-fc i { font-style: normal; font-size: 20px; }
+#tab-reports .rp-fc b { display: block; font: 700 14px var(--font-body); color: #0b1b33; }
+#tab-reports .rp-fc small { display: block; font-size: 12px; color: #6a7790; direction: ltr; text-align: end; }
+#tab-reports .rp-fc button { border: 0; background: #eef2f7; color: #41526e; border-radius: 999px; width: 24px; height: 24px; cursor: pointer; }
+#tab-reports .rp-drop { margin-top: 12px; padding: 22px; border: 2px dashed #cfd8e5; border-radius: 14px; text-align: center; color: #6a7790; }
+#tab-reports .rp-drop.on { border-color: #2f6fb5; background: #f1f6fc; }
+#tab-reports .rp-pick { display: grid; gap: 10px; }
+#tab-reports .rp-grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#tab-reports .rp-grp > span { font: 700 13px var(--font-body); color: #41526e; min-width: 110px; }
+#tab-reports .rp-grp button { border: 1.5px solid #cfd8e5; background: #fff; color: #41526e; font: 600 13px var(--font-body); padding: 6px 13px; border-radius: 999px; cursor: pointer; }
+#tab-reports .rp-grp button[aria-pressed="true"] { background: #16264a; border-color: #16264a; color: #fff; }
+#tab-reports .rp-flt { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; margin-top: 12px; }
+#tab-reports .rp-flt label { display: grid; gap: 3px; font-size: 12px; color: #6a7790; }
+#tab-reports select, #tab-reports input[type=text], #tab-reports input[type=date], #tab-reports input[type=number], #tab-reports input[type=month], #tab-reports textarea { border: 1.5px solid #cfd8e5; border-radius: 8px; padding: 6px 8px; font: 13px var(--font-body); background: #fff; color: #0b1b33; }
+#tab-reports input[type=number] { font-family: var(--font-num); width: 110px; }
+#tab-reports .rp-kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 #tab-reports .rp-kp div { border-radius: 12px; padding: 10px 14px; background: #f4f7fb; }
 #tab-reports .rp-kp span { display: block; font-size: 12px; color: #6a7790; }
-#tab-reports .rp-kp b { font: 700 21px var(--font-num); color: #0b1b33; }
+#tab-reports .rp-kp b { font: 700 20px var(--font-num); color: #0b1b33; direction: ltr; display: inline-block; }
 #tab-reports .rp-kp .ok { background: #e9f6ef; } #tab-reports .rp-kp .bad { background: #fde8eb; } #tab-reports .rp-kp .mid { background: #fff4e0; }
-#tab-reports .rp-curs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-#tab-reports .rp-cur { direction: ltr; border: 1.5px solid #dbe3ee; border-radius: 10px; padding: 6px 12px; font: 13px var(--font-body); color: #41526e; background: #fff; }
-#tab-reports .rp-cur b { font: 700 15px var(--font-num); color: #0b1b33; margin-inline-start: 6px; direction: ltr; display: inline-block; }
-#tab-reports .rp-sec { margin-top: 16px; font: 600 13px var(--font-body); color: #41526e; }
-#tab-reports .rp-dims { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-#tab-reports .rp-dims button { border: 1.5px solid #cfd8e5; background: #fff; color: #41526e; font: 600 13px var(--font-body); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
-#tab-reports .rp-dims button[aria-pressed="true"] { background: #16264a; border-color: #16264a; color: #fff; }
-#tab-reports .rp-flt { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 12px; margin-top: 8px; }
-#tab-reports .rp-flt label { display: grid; gap: 3px; font-size: 12px; color: #6a7790; }
-#tab-reports .rp-flt select, #tab-reports .rp-flt input, #tab-reports .rp-opt select { border: 1.5px solid #cfd8e5; border-radius: 8px; padding: 6px 8px; font: 13px var(--font-body); background: #fff; color: #0b1b33; }
-#tab-reports .rp-opt { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: #41526e; }
-#tab-reports .rp-mode { display: inline-flex; border: 1.5px solid #cfd8e5; border-radius: 10px; overflow: hidden; }
-#tab-reports .rp-mode button { border: 0; background: #fff; color: #41526e; font: 600 13px var(--font-body); padding: 6px 14px; cursor: pointer; }
-#tab-reports .rp-mode button[aria-pressed="true"] { background: #16264a; color: #fff; }
-#tab-reports table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+#tab-reports h3 { font: 700 16px var(--font-body); color: #0b1b33; margin: 18px 0 4px; }
+#tab-reports table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
 #tab-reports th { font: 600 12px var(--font-body); color: #6a7790; padding: 8px 6px; border-bottom: 1.5px solid #e3e9f2; text-align: center; position: sticky; top: 0; background: #fff; z-index: 1; white-space: nowrap; }
-#tab-reports td { padding: 8px 6px; border-bottom: 1px solid #eef1f5; text-align: center; font-family: var(--font-num); white-space: nowrap; }
+#tab-reports td { padding: 7px 6px; border-bottom: 1px solid #eef1f5; text-align: center; font-family: var(--font-num); white-space: nowrap; }
 #tab-reports td.t { font-family: var(--font-body); text-align: start; font-weight: 600; color: #0b1b33; white-space: normal; }
-#tab-reports td.z { color: #c3ccd9; }
-#tab-reports td.neg { color: #b0001e; }
+#tab-reports td.z { color: #c3ccd9; } #tab-reports td.neg { color: #b0001e; }
+#tab-reports tr.tot td { background: #16264a; color: #fff; font-weight: 700; border: 0; } #tab-reports tr.tot td.neg { color: #ffb3be; } #tab-reports tr.tot td.z { color: #6f7fa0; }
+#tab-reports tr.sec td { background: #eef3f9; font: 700 13px var(--font-body); color: #16264a; }
+#tab-reports tr.warn td { background: #fff7ec; }
 #tab-reports tr.g { cursor: pointer; } #tab-reports tr.g:hover td { background: #f1f5fa; }
-#tab-reports tr.g td.t::before { content: "◂"; color: #9aa7bb; margin-inline-end: 6px; font-size: 11px; }
-#tab-reports tr.g.on td.t::before { content: "▾"; }
+#tab-reports tr.g td.t::before { content: "◂"; color: #9aa7bb; margin-inline-end: 6px; font-size: 11px; } #tab-reports tr.g.on td.t::before { content: "▾"; }
 #tab-reports tr.sub td { background: #fafbfd; font-size: 12px; } #tab-reports tr.sub td.t { font-weight: 500; padding-inline-start: 30px; color: #41526e; }
-#tab-reports tr.tot td { background: #16264a; color: #fff; font-weight: 700; border: 0; } #tab-reports tr.tot td.neg { color: #ffb3be; }
-#tab-reports .bar { display: block; height: 4px; border-radius: 3px; background: #2f6fb5; margin-top: 4px; opacity: .55; }
 #tab-reports .rp-scroll { max-height: 640px; overflow: auto; }
-#tab-reports .rp-note { font-size: 12px; color: #6a7790; margin-top: 8px; }
-#tab-reports .rp-empty { margin-top: 18px; padding: 26px; border: 2px dashed #cfd8e5; border-radius: 14px; text-align: center; color: #6a7790; }
+#tab-reports .rp-note { font-size: 12px; color: #6a7790; margin-top: 8px; line-height: 1.7; }
+#tab-reports .tag { font: 600 11px var(--font-body); border-radius: 6px; padding: 1px 7px; background: #e3e7ee; color: #41526e; white-space: nowrap; }
+#tab-reports .tag.bad { background: #f8c9d0; color: #a3001b; } #tab-reports .tag.mid { background: #fbe7c0; color: #8a5200; } #tab-reports .tag.ok { background: #d6f0e1; color: #1f6b45; }
+#tab-reports .pnrs { font: 12px var(--font-num); direction: ltr; color: #41526e; white-space: normal; text-align: start; }
+#tab-reports .lnk { border: 0; background: none; color: #2f6fb5; font: 600 12px var(--font-body); cursor: pointer; padding: 0 4px; }
+#tab-reports .rp-seg { display: inline-flex; border: 1.5px solid #cfd8e5; border-radius: 10px; overflow: hidden; }
+#tab-reports .rp-seg button { border: 0; background: #fff; color: #41526e; font: 600 13px var(--font-body); padding: 6px 14px; cursor: pointer; }
+#tab-reports .rp-seg button[aria-pressed="true"] { background: #16264a; color: #fff; }
+#tab-reports .rp-opt { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: #41526e; }
+#tab-reports details.rx > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+#tab-reports details.rx > summary::-webkit-details-marker { display: none; }
+#tab-reports details.rx > summary h2 { margin: 0; }
+#tab-reports details.rx > summary::after { content: "▾"; margin-inline-start: auto; color: #6a7790; }
+#tab-reports details.rx:not([open]) > summary::after { content: "◂"; }
+#tab-reports .rx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; }
+#tab-reports .rx-grid label { display: grid; gap: 3px; font: 600 12px var(--font-num); color: #41526e; }
+#tab-reports .rx-grid label em { font: 11px var(--font-body); color: #8a98b0; font-style: normal; }
+#tab-reports .rx-pv { max-height: 260px; overflow: auto; border: 1px solid #e3e9f2; border-radius: 10px; margin-top: 8px; }
 </style>
 <script id="rep2Js">
 (() => {
-  // تاب «التقارير»
+  // ================= التاب =================
   const ci = TABS.findIndex((t) => t[0] === "compare");
   TABS.splice(ci + 1, 0, ["reports", "التقارير"]);
   ICONS.reports = '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>';
   const sec = document.createElement("section"); sec.id = "tab-reports"; sec.hidden = true;
-  sec.innerHTML = `<div class="card">
-    <div class="rp-top"><h2 style="margin:0">تقرير المبيعات</h2>
-      <label class="btn ghost" style="cursor:pointer">⇪ ارفع تقرير المبيعات<input type="file" id="rpFile" accept=".xlsx" hidden></label>
-      <button class="btn ghost" id="rpXlsx" disabled>نزّل Excel</button><span class="rp-file" id="rpName">ارفع ملف Airline sales statements من Zenith</span></div>
-    <div class="msgs" id="rpMsgs"></div><div id="rpBody"><div class="rp-empty">ارفع تقرير المبيعات من Zenith عشان تفصّلو بالمكتب أو الوكالة أو المستخدم أو العملة.</div></div></div>`;
+  sec.innerHTML = `<div class="card" id="rpUpCard">
+      <div class="rp-top"><h2 style="margin:0">التقارير</h2>
+        <label class="btn" style="cursor:pointer">⇪ ارفع تقرير من Zenith<input type="file" id="rpFile" accept=".xlsx" multiple hidden></label></div>
+      <div class="msgs" id="rpMsgs"></div><div id="rpFiles"></div></div>
+    <div class="card" id="rpPickCard" hidden></div>
+    <div class="card" id="rpOutCard" hidden></div>
+    <div class="card"><details class="rx" id="rxBox"><summary><h2>أسعار الصرف للتقارير</h2><span class="muted" id="rxSum" style="font-size:13px"></span></summary><div id="rxBody"></div></details></div>`;
   const anchor = document.getElementById("tab-compare"); anchor.parentNode.insertBefore(sec, anchor.nextSibling);
 
-  const TXA = { "Ticket payment": "بيع تذكرة", "Ticket void": "إلغاء تذكرة (Void)", "Refund": "استرجاع", "Commission": "عمولة", "Discount": "خصم", "Penalty": "غرامة",
-    "Reissuance Adjustment": "فرق إعادة إصدار", "Waived readjustment": "إعفاء فرق", "No show Penalty": "غرامة عدم حضور", "Void commission": "إلغاء عمولة" };
-  const DIMS = [
-    ["pos", "المكتب / نقطة البيع", (r) => r.pos], ["cust", "الوكالة / العميل", (r) => r.cust], ["agent", "المستخدم", (r) => r.agent],
-    ["cur", "العملة", (r) => r.cur], ["chan", "قناة البيع", (r) => r.chan], ["route", "الروت", (r) => r.route], ["cls", "الكلاس", (r) => r.cls],
-    ["day", "اليوم", (r) => r.day], ["tx", "نوع العملية", (r) => TXA[r.tx] || r.tx], ["pay", "طريقة الدفع", (r) => (r.pay === "On account" ? "على الحساب" : r.pay === "Cash down" ? "كاش" : r.pay)],
-  ];
-  const DL = Object.fromEntries(DIMS.map((d) => [d[0], d]));
-  const FLT = ["pos", "cust", "agent", "cur", "chan", "tx"];
-  let D = null, name = "", by = "pos", by2 = "", mode = "net", F = {}, d1 = "", d2 = "", q = "", open = new Set();
+  // ================= أدوات =================
   const esc3 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const num = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? 0 : Number(v));
-  const fm = (v, d = 2) => { const r = Math.round(v * 10 ** d) / 10 ** d; return r.toLocaleString("en-US", { maximumFractionDigits: d }); };
+  const num = (v) => { if (v === null || v === undefined || v === "") return 0; const n = Number(String(v).replace(/,/g, "")); return isFinite(n) ? n : 0; };
+  const fm = (v, d = 2) => { if (v === null || v === undefined || !isFinite(v)) return "—"; const r = Math.round(v * 10 ** d) / 10 ** d; return r.toLocaleString("en-US", { maximumFractionDigits: d }); };
   const s0 = (v) => String(v ?? "").trim() || "—";
-  const dt = (v) => { if (typeof v === "number" && isFinite(v)) { const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0, 16).replace("T", " "); } return String(v || ""); };
-  function load(rows) {
+  const dt = (v) => { if (typeof v === "number" && isFinite(v)) return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 16).replace("T", " "); return String(v || "").trim(); };
+  const ALLC = ["SDG", "USD", "SAR", "AED", "QAR", "OMR", "KWD", "BHD", "EGP", "ETB"];
+  const curOrder = (a, b) => { const ia = ALLC.indexOf(a), ib = ALLC.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); };
+  const FIXED = ["USD", "SAR", "AED", "QAR", "OMR", "KWD", "BHD"], VAR = ["SDG", "EGP", "ETB"];
+  const DEF_RATES = { USD: 1, SAR: 3.75, AED: 3.6725, QAR: 3.64, OMR: 0.385, KWD: 0.307, BHD: 0.376 };
+  const canRates = () => state.role === undefined || state.role === null || state.role === "owner";
+
+  // ================= أسعار الصرف =================
+  let RX = { rates: { ...DEF_RATES }, months: {}, periods: [], days: {}, updated: null }, rxLoaded = false, rxDirty = false;
+  async function rxLoad() {
+    if (rxLoaded || !state.db) return; rxLoaded = true;
+    try { const d = await state.db.doc("pricing/reprates").get(); if (d.exists) { const v = d.data(); RX = { rates: { ...DEF_RATES, ...(v.rates || {}) }, months: v.months || {}, periods: v.periods || [], days: v.days || {}, updated: v.updated || null }; } }
+    catch (e) { console.warn("reprates load", e); }
+    rxPaint(); paintAll();
+  }
+  function rateAt(cur, day) {
+    if (cur === "USD") return { r: 1, src: "ثابت" };
+    const d = RX.days[day]; if (d && d[cur] > 0) return { r: d[cur], src: "يوم" };
+    const p = RX.periods.find((x) => x.cur === cur && x.from <= day && day <= x.to && x.rate > 0); if (p) return { r: p.rate, src: "فترة" };
+    const m = RX.months[String(day).slice(0, 7)]; if (m && m[cur] > 0) return { r: m[cur], src: "شهر" };
+    if (RX.rates[cur] > 0) return { r: RX.rates[cur], src: "عام" };
+    return null;
+  }
+  const rateV = (cur, day) => { const x = rateAt(cur, day); return x ? x.r : null; };
+  let missRate = new Set();
+  const toUSD = (amt, cur, day) => { if (!amt) return 0; const r = rateV(cur, day); if (!r) { missRate.add(cur + " " + String(day).slice(0, 7)); return 0; } return amt / r; };
+
+  const rxPaste = { cur: "SDG", text: "", fill: true };
+  function rxParse() {
+    const out = []; String(rxPaste.text || "").split(/\r?\n/).forEach((ln) => {
+      const t = ln.trim(); if (!t) return; const parts = t.split(/[\t;|]+|\s+/).map((x) => x.trim()).filter(Boolean); if (parts.length < 2) return;
+      let d = parts[0], v = num(parts[parts.length - 1]); let m;
+      if ((m = d.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) d = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      else if ((m = d.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))) { const y = m[3].length === 2 ? "20" + m[3] : m[3]; d = `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; }
+      else if (/^\d{5}(\.\d+)?$/.test(d)) d = dt(Number(d)).slice(0, 10); else return;
+      if (v > 0) out.push([d, v]);
+    });
+    out.sort((a, b) => a[0].localeCompare(b[0]));
+    if (rxPaste.fill && out.length > 1) { const full = []; for (let i = 0; i < out.length; i++) { full.push(out[i]); if (i < out.length - 1) { const d = new Date(out[i][0] + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
+      while (d.toISOString().slice(0, 10) < out[i + 1][0]) { full.push([d.toISOString().slice(0, 10), out[i][1], true]); d.setUTCDate(d.getUTCDate() + 1); } } } return full; }
+    return out;
+  }
+  function rxPaint() {
+    const b = document.getElementById("rxBody"); const ed = canRates(); const dis = ed ? "" : " disabled";
+    const nDays = Object.keys(RX.days).length, nMon = Object.keys(RX.months).length;
+    document.getElementById("rxSum").textContent = `${nDays} يوم · ${nMon} شهر · ${RX.periods.length} فترة${RX.updated ? " · آخر تعديل " + new Date(RX.updated).toLocaleDateString("en-GB") : ""}${rxDirty ? " · في تعديلات ما اتحفظت" : ""}`;
+    const months = Object.keys(RX.months).sort().reverse();
+    const pv = rxPaste.text ? rxParse() : [];
+    const dayCurs = VAR.concat(FIXED.filter((c) => c !== "USD"));
+    const recentDays = Object.keys(RX.days).sort().reverse().slice(0, 62);
+    const dCurs = dayCurs.filter((c) => recentDays.some((d) => RX.days[d][c]));
+    b.innerHTML = `<p class="rp-note" style="margin-top:10px">السعر = كم وحدة من العملة تساوي دولار واحد (مثلاً SAR 3.75). الأولوية: <b>سعر اليوم</b>، ثم <b>الفترة</b>، ثم <b>الشهر</b>، ثم <b>السعر العام</b>. الأسعار دي للتقارير بس، وما ليها علاقة بـ ROE الكرتونة.${ed ? "" : " التعديل متاح لصاحب الكرتونة بس."}</p>
+      <h3>السعر العام</h3><div class="rx-grid">${FIXED.concat(VAR).map((c) => `<label>${c}${FIXED.includes(c) ? " <em>ثابت</em>" : " <em>متغير</em>"}<input type="number" step="any" data-rx-gen="${c}" value="${RX.rates[c] ?? ""}"${c === "USD" ? " disabled" : dis}></label>`).join("")}</div>
+      <h3>سعر الشهر</h3><div class="rp-scroll" style="max-height:260px"><table><thead><tr><th>الشهر</th>${VAR.map((c) => `<th>${c}</th>`).join("")}<th></th></tr></thead><tbody>${months.map((m) => `<tr><td dir="ltr">${m}</td>${VAR.map((c) => `<td><input type="number" step="any" data-rx-mon="${m}|${c}" value="${(RX.months[m] || {})[c] ?? ""}"${dis}></td>`).join("")}<td>${ed ? `<button type="button" class="lnk" data-rx-delmon="${m}">احذف</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="${VAR.length + 2}" class="t" style="font-weight:400;color:#6a7790">ما في أسعار شهور لسه.</td></tr>`}</tbody></table></div>
+      ${ed ? `<div class="rp-opt"><input type="month" id="rxNewMon"><button type="button" class="btn ghost" id="rxAddMon">+ شهر</button></div>` : ""}
+      <h3>فترة مخصصة</h3><table><thead><tr><th>العملة</th><th>من</th><th>لحدي</th><th>السعر</th><th></th></tr></thead><tbody>${RX.periods.map((p, i) => `<tr><td>${p.cur}</td><td dir="ltr">${p.from}</td><td dir="ltr">${p.to}</td><td>${fm(p.rate, 6)}</td><td>${ed ? `<button type="button" class="lnk" data-rx-delper="${i}">احذف</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="5" class="t" style="font-weight:400;color:#6a7790">ما في فترات.</td></tr>`}</tbody></table>
+      ${ed ? `<div class="rp-opt"><select id="rxPCur">${dayCurs.map((c) => `<option>${c}</option>`).join("")}</select><input type="date" id="rxPFrom"><input type="date" id="rxPTo"><input type="number" step="any" id="rxPRate" placeholder="السعر"><button type="button" class="btn ghost" id="rxAddPer">+ فترة</button></div>` : ""}
+      <h3>سعر كل يوم</h3>
+      ${ed ? `<div class="rp-opt"><label>العملة <select id="rxDCur">${dayCurs.map((c) => `<option${c === rxPaste.cur ? " selected" : ""}>${c}</option>`).join("")}</select></label><label><input type="checkbox" id="rxFill"${rxPaste.fill ? " checked" : ""}> كمّل أيام العطلة الناقصة بسعر آخر يوم قبلها</label></div>
+      <textarea id="rxPasteBox" rows="5" style="width:100%;margin-top:8px;direction:ltr;font-family:var(--font-num)" placeholder="الصق من الإكسل: التاريخ والسعر في كل سطر&#10;2026-12-01	4500&#10;02/12/2026	4520">${esc3(rxPaste.text)}</textarea>
+      ${pv.length ? `<div class="rx-pv"><table><thead><tr><th>التاريخ</th><th>${rxPaste.cur}</th><th>الحالي</th><th></th></tr></thead><tbody>${pv.map(([d, v, f]) => { const old = (RX.days[d] || {})[rxPaste.cur]; return `<tr${f ? ' class="warn"' : ""}><td dir="ltr">${d}</td><td>${fm(v, 6)}</td><td>${old ? fm(old, 6) : "—"}</td><td>${f ? '<span class="tag mid">مكمّل</span>' : old && old !== v ? '<span class="tag bad">بيتغيّر</span>' : old ? '<span class="tag ok">نفسو</span>' : '<span class="tag">جديد</span>'}</td></tr>`; }).join("")}</tbody></table></div>
+        <div class="rp-opt"><button type="button" class="btn" id="rxApplyDays">طبّق ${pv.length} يوم</button><span class="muted">راجع الأرقام قبل ما تطبّق.</span></div>` : ""}` : ""}
+      ${recentDays.length ? `<div class="rp-scroll" style="max-height:260px;margin-top:8px"><table><thead><tr><th>اليوم</th>${dCurs.map((c) => `<th>${c}</th>`).join("")}<th></th></tr></thead><tbody>${recentDays.map((d) => `<tr><td dir="ltr">${d}</td>${dCurs.map((c) => `<td${RX.days[d][c] ? "" : ' class="z"'}>${RX.days[d][c] ? fm(RX.days[d][c], 6) : "—"}</td>`).join("")}<td>${ed ? `<button type="button" class="lnk" data-rx-delday="${d}">احذف</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="rp-note">ما في أسعار أيام لسه.</p>`}
+      ${ed ? `<div class="rp-opt"><button type="button" class="btn" id="rxSave"${rxDirty ? "" : " disabled"}>احفظ أسعار الصرف</button><span class="muted">${rxDirty ? "في تعديلات ما اتحفظت." : ""}</span></div>` : ""}<div class="msgs" id="rxMsgs"></div>`;
+  }
+  function rxChanged() { rxDirty = true; rxPaint(); paintAll(); }
+  sec.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.rxGen) { const v = num(t.value); if (v > 0) RX.rates[t.dataset.rxGen] = v; else delete RX.rates[t.dataset.rxGen]; rxChanged(); }
+    if (t.dataset.rxMon) { const [m, c] = t.dataset.rxMon.split("|"); const v = num(t.value); RX.months[m] = RX.months[m] || {}; if (v > 0) RX.months[m][c] = v; else delete RX.months[m][c]; rxChanged(); }
+    if (t.id === "rxDCur") { rxPaste.cur = t.value; rxPaint(); }
+    if (t.id === "rxFill") { rxPaste.fill = t.checked; rxPaint(); }
+  });
+  sec.addEventListener("input", (e) => { if (e.target.id === "rxPasteBox") { rxPaste.text = e.target.value; clearTimeout(rxPaste.tm); rxPaste.tm = setTimeout(() => { const el = document.getElementById("rxPasteBox"); const p = el.selectionStart; rxPaint(); const n = document.getElementById("rxPasteBox"); n.focus(); n.setSelectionRange(p, p); }, 350); } });
+  sec.addEventListener("click", async (e) => {
+    const t = e.target;
+    if (t.id === "rxAddMon") { const m = document.getElementById("rxNewMon").value; if (m) { RX.months[m] = RX.months[m] || {}; rxChanged(); } }
+    if (t.dataset.rxDelmon) { delete RX.months[t.dataset.rxDelmon]; rxChanged(); }
+    if (t.id === "rxAddPer") { const p = { cur: document.getElementById("rxPCur").value, from: document.getElementById("rxPFrom").value, to: document.getElementById("rxPTo").value, rate: num(document.getElementById("rxPRate").value) };
+      if (!p.from || !p.to || p.from > p.to || !(p.rate > 0)) { showMsgs("rxMsgs", [{ kind: "bad", text: "اكتب العملة وتاريخ البداية والنهاية والسعر." }]); return; } RX.periods.push(p); rxChanged(); }
+    if (t.dataset.rxDelper !== undefined) { RX.periods.splice(+t.dataset.rxDelper, 1); rxChanged(); }
+    if (t.dataset.rxDelday) { delete RX.days[t.dataset.rxDelday]; rxChanged(); }
+    if (t.id === "rxApplyDays") { rxParse().forEach(([d, v]) => { RX.days[d] = RX.days[d] || {}; RX.days[d][rxPaste.cur] = v; }); rxPaste.text = ""; rxChanged(); showMsgs("rxMsgs", [{ kind: "good", text: "اتطبّق. اضغط «احفظ أسعار الصرف» عشان يتحفظ." }]); }
+    if (t.id === "rxSave") {
+      if (!state.db) { showMsgs("rxMsgs", [{ kind: "bad", text: "الحفظ ما متاح هنا." }]); return; }
+      try { RX.updated = Date.now(); await state.db.doc("pricing/reprates").set(JSON.parse(JSON.stringify(RX))); rxDirty = false; rxPaint(); showMsgs("rxMsgs", [{ kind: "good", text: "اتحفظت أسعار الصرف." }]); }
+      catch (er) { showMsgs("rxMsgs", [{ kind: "bad", text: "الحفظ فشل (" + (er.code || er.message || er) + ")." }]); }
+    }
+  });
+
+  // ================= الملفات =================
+  const FILES = [];
+  const KIND = { sales: ["📊", "المبيعات"], credit: ["💳", "تغذية الرصيد"] };
+  function detect(rows) {
+    const h = rows[0] || {};
+    if ("Point of sales" in h && "Sale currency" in h && "Transaction" in h) return "sales";
+    if ("Date of payment" in h && "Payment amount (Sale currency)" in h) return "credit";
+    if ("Coupon ID" in h && "Local departure date-time" in h) return "revenue";
+    return null;
+  }
+  const TXA = { "Ticket payment": "بيع تذكرة", "Ticket void": "إلغاء تذكرة (Void)", "Refund": "استرجاع", "Commission": "عمولة", "Discount": "خصم", "Tour code discount": "خصم Tour code", "Penalty": "غرامة",
+    "Reissuance Adjustment": "فرق إعادة إصدار", "Waived readjustment": "إعفاء فرق", "No show Penalty": "غرامة عدم حضور", "Void commission": "إلغاء عمولة" };
+  function loadSales(rows) {
     const R = rows.filter((r) => r["Transaction"]).map((r) => {
       const h = String(r["Heading"] || ""); const m = h.match(/\]\s*([A-Z]{3}(?:>[A-Z]{3})+)/);
       return { tx: s0(r["Transaction"]), date: dt(r["Date"]), day: dt(r["Date"]).slice(0, 10), pos: s0(r["Point of sales"]), cust: s0(r["Customer"]),
@@ -6599,89 +6712,318 @@ window.v2SetGroups = () => {
         route: m ? m[1].replace(/>/g, "-") : "—", cls: (String(r["Fare basis list"] || "").match(/:\s*([A-Z0-9]+)/) || [])[1] || "—",
         pnr: s0(r["Record Locator"]), tk: s0(r["Ticket number"]), pax: (h.match(/\[([^\]]+)\]\s*$/) || [])[1] || "" };
     });
-    const u = R.filter((r) => r.tx === "Ticket payment" && r.cur === "USD" && r.amt && r.base).map((r) => r.base / r.amt).sort((a, b) => a - b);
-    return { R, bpu: u.length ? u[Math.floor(u.length / 2)] : null, days: [...new Set(R.map((r) => r.day))].sort() };
+    const zr = {}; R.forEach((r) => { if (r.tx === "Ticket payment" && r.amt > 0 && r.base > 0) { const k = r.cur + "|" + r.day; (zr[k] = zr[k] || []).push(r.base / r.amt); } });
+    const zAll = {}; Object.keys(zr).forEach((k) => { const a = zr[k].sort((x, y) => x - y); zr[k] = a[Math.floor(a.length / 2)]; const c = k.split("|")[0]; (zAll[c] = zAll[c] || []).push(zr[k]); });
+    Object.keys(zAll).forEach((c) => { const a = zAll[c].sort((x, y) => x - y); zAll[c] = a[Math.floor(a.length / 2)]; });
+    const zRate = (cur, day) => zr[cur + "|" + day] || zAll[cur] || null;
+    const pc = {}; R.forEach((r) => { if (r.tx === "Ticket payment") { pc[r.pos] = pc[r.pos] || {}; pc[r.pos][r.cur] = (pc[r.pos][r.cur] || 0) + 1; } });
+    const posCur = {}; Object.entries(pc).forEach(([p, c]) => { posCur[p] = Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; });
+    const tkKey = new Set(R.filter((r) => r.tx === "Ticket payment").map((r) => `${r.pos}|${r.pnr}|${r.cur}`));
+    R.forEach((r) => {
+      r.oc = posCur[r.pos] || r.cur; r.cc = r.cur; r.ca = r.amt; r.conv = false;
+      if (!/^Ticket (payment|void)$/.test(r.tx) && r.cur !== r.oc && !tkKey.has(`${r.pos}|${r.pnr}|${r.cur}`)) {
+        const z = zRate(r.oc, r.day); if (z && r.base) { r.cc = r.oc; r.ca = r.base / z; r.conv = true; r.zr = z; }
+      }
+    });
+    const disc = {}, tks = {};
+    R.forEach((r) => { const k = r.pnr + "|" + r.cur; if (/discount/i.test(r.tx)) disc[k] = (disc[k] || 0) + Math.abs(r.amt); if (r.tx === "Ticket payment") tks[k] = (tks[k] || 0) + r.amt; });
+    R.forEach((r) => { if (r.tx === "Ticket payment") { const k = r.pnr + "|" + r.cur; r.free = r.amt === 0 || (disc[k] > 0 && disc[k] >= tks[k] - 0.01); } });
+    return R;
   }
-  const curOrder = (a, b) => { const ia = CURRENCIES.indexOf(a), ib = CURRENCIES.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); };
-  function rowsNow() {
-    return D.R.filter((r) => (mode === "net" || r.tx === "Ticket payment") && FLT.every((k) => !F[k] || DL[k][2](r) === F[k]) && (!d1 || r.day >= d1) && (!d2 || r.day <= d2)
-      && (!q || [r.pnr, r.tk, r.pax, r.cust, r.agent, r.pos].join(" ").toLowerCase().includes(q.toLowerCase())));
+  function loadCredit(rows) {
+    return rows.filter((r) => r["Date of payment"]).map((r) => ({ id: s0(r["Customer ID"]), ag: s0(r["Agency Name"]), date: dt(r["Date of payment"]), day: dt(r["Date of payment"]).slice(0, 10),
+      amt: num(r["Payment amount (Sale currency)"]), cur: s0(r["Sale currency"]), base: num(r["Payment amount (Base currency)"]), bef: num(r["Available credit before payment (incl. authorized credit)"]),
+      aft: num(r["Available credit after payment (incl. authorized credit)"]), by: s0(r["Payment registered by"]), lim: num(r["Autorized credit (credit limit)"]),
+      ref: String(r["Reference number"] ?? "").trim(), fop: s0(r["FOP"]), trx: String(r["Transaction number"] ?? "").trim() }));
   }
-  function agg(list, key) {
+  const STAFF_FOP = ["Cash", "Bank transfer", "Cheque"];
+  const isStaff = (fop) => STAFF_FOP.includes(fop);
+
+  function filesPaint() {
+    const el = document.getElementById("rpFiles");
+    el.innerHTML = FILES.length ? `<div class="rp-files">${FILES.map((f, i) => `<div class="rp-fc"><i>${KIND[f.type][0]}</i><div><b>${KIND[f.type][1]}</b><small>${esc3(f.name.replace(/^[0-9a-f]{8}-/, ""))}</small><small>${f.rows.length} سطر · ${f.days[0] || ""}${f.days.length > 1 ? " ← " + f.days.at(-1) : ""}</small></div><button type="button" data-rmf="${i}" aria-label="شيل الملف">✕</button></div>`).join("")}</div>`
+      : `<div class="rp-drop" id="rpDrop">ارفع ملف أو أكتر من Zenith (المبيعات أو تغذية الرصيد)، أو اسحبهم هنا. الكرتونة بتعرف نوع كل ملف براها.</div>`;
+  }
+  async function addFiles(list) {
+    const msgs = [];
+    for (const f of list) {
+      try {
+        const rows = await window.krtReadZenith(new Uint8Array(await f.arrayBuffer())); const type = detect(rows);
+        if (type === "revenue") { msgs.push({ kind: "bad", text: `${f.name}: ده ملف الريفينيو، وما ضمن التقارير هسي.` }); continue; }
+        if (!type) { msgs.push({ kind: "bad", text: `${f.name}: ما عرفت نوع الملف ده. الكرتونة بتقرا تقرير المبيعات (Airline sales statements) وتغذية الرصيد (Credit limit payments).` }); continue; }
+        const data = type === "sales" ? loadSales(rows) : loadCredit(rows);
+        const days = [...new Set(data.map((r) => r.day).filter(Boolean))].sort();
+        const old = FILES.findIndex((x) => x.type === type); const item = { type, name: f.name, rows: data, days };
+        if (old >= 0) { FILES[old] = item; msgs.push({ text: `${KIND[type][1]}: الملف الجديد بدّل القديم.` }); } else FILES.push(item);
+        if (!cur.rep || REPS[cur.rep].type !== type) cur.rep = type === "sales" ? "s_sum" : "c_sum";
+      } catch (er) { msgs.push({ kind: "bad", text: `${f.name}: ما قدرت أقرا الملف (${er.message || er}).` }); }
+    }
+    showMsgs("rpMsgs", msgs); filesPaint(); paintAll();
+  }
+  const fileOf = (type) => FILES.find((f) => f.type === type);
+
+  // ================= الاختيار =================
+  const cur = { rep: "", d1: "", d2: "", curF: "", q: "", mode: "net", by: "pos", by2: "", F: {}, ag: "", neg: true, open: new Set() };
+  const REPS = {
+    s_sum: { type: "sales", t: "الملخص" }, s_pos: { type: "sales", t: "المكاتب" }, s_cust: { type: "sales", t: "الوكالات" }, s_agent: { type: "sales", t: "الموظفين" },
+    s_free: { type: "sales", t: "التذاكر المجانية" }, s_rev: { type: "sales", t: "حالات للمراجعة (PNR)" }, s_cus: { type: "sales", t: "تقرير مخصص" },
+    c_sum: { type: "credit", t: "الملخص" }, c_day: { type: "credit", t: "التغذيات اليومية" }, c_top: { type: "credit", t: "أعلى الوكالات" }, c_one: { type: "credit", t: "وكالة معيّنة" },
+    c_fop: { type: "credit", t: "حسب طريقة الدفع" }, c_by: { type: "credit", t: "مسجّل الدفعة" }, c_bal: { type: "credit", t: "رصيد الوكالات" },
+  };
+  function pickPaint() {
+    const c = document.getElementById("rpPickCard"); c.hidden = !FILES.length; if (!FILES.length) return;
+    const R = REPS[cur.rep]; const f = R && fileOf(R.type); const rows = f ? f.rows : [];
+    const curs = [...new Set(rows.map((r) => r.cc || r.cur))].sort(curOrder);
+    c.innerHTML = `<h2 style="margin:0 0 10px">اختار التقرير</h2><div class="rp-pick">${Object.keys(KIND).filter((k) => fileOf(k)).map((k) => `<div class="rp-grp"><span>${KIND[k][0]} ${KIND[k][1]}</span>${Object.entries(REPS).filter(([, v]) => v.type === k).map(([id, v]) => `<button type="button" data-rep="${id}" aria-pressed="${cur.rep === id}">${v.t}</button>`).join("")}</div>`).join("")}</div>
+      <div class="rp-flt"><label>من يوم<input type="date" id="rpD1" value="${cur.d1}" min="${f ? f.days[0] || "" : ""}" max="${f ? f.days.at(-1) || "" : ""}"></label><label>لحدي يوم<input type="date" id="rpD2" value="${cur.d2}" min="${f ? f.days[0] || "" : ""}" max="${f ? f.days.at(-1) || "" : ""}"></label>
+        <label>العملة<select id="rpCur"><option value="">الكل</option>${curs.map((x) => `<option${x === cur.curF ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+        <label>بحث (${R && R.type === "credit" ? "وكالة، ID، مرجع" : "PNR، تذكرة، اسم"})<input type="text" id="rpQ" value="${esc3(cur.q)}"></label></div>
+      <div class="rp-opt">${R && R.type === "credit" ? `<span class="rp-seg"><button type="button" data-neg="1" aria-pressed="${cur.neg}">السالب محسوب</button><button type="button" data-neg="0" aria-pressed="${!cur.neg}">الموجب بس</button></span>` : ""}<button type="button" class="btn ghost" id="rpXlsx">نزّل Excel</button></div>`;
+  }
+
+  // ================= تقارير المبيعات =================
+  const SD = [
+    ["pos", "المكتب / نقطة البيع", (r) => r.pos], ["cust", "الوكالة / العميل", (r) => r.cust], ["agent", "الموظف", (r) => r.agent],
+    ["cur", "العملة", (r) => r.cc], ["chan", "قناة البيع", (r) => r.chan], ["route", "الوجهة", (r) => r.route], ["cls", "الكلاس", (r) => r.cls],
+    ["day", "اليوم", (r) => r.day], ["tx", "نوع العملية", (r) => TXA[r.tx] || r.tx], ["pay", "طريقة الدفع", (r) => (r.pay === "On account" ? "على الحساب" : r.pay === "Cash down" ? "كاش" : r.pay)],
+  ];
+  const SDL = Object.fromEntries(SD.map((d) => [d[0], d]));
+  const SFLT = ["pos", "cust", "agent", "chan", "tx"];
+  function sRows() {
+    const f = fileOf("sales"); if (!f) return []; const q = cur.q.toLowerCase(); const cus = cur.rep === "s_cus";
+    return f.rows.filter((r) => (!cur.d1 || r.day >= cur.d1) && (!cur.d2 || r.day <= cur.d2) && (!cur.curF || r.cc === cur.curF)
+      && (!cus || cur.mode === "net" || r.tx === "Ticket payment") && (!cus || SFLT.every((k) => !cur.F[k] || SDL[k][2](r) === cur.F[k]))
+      && (!q || [r.pnr, r.tk, r.pax, r.cust, r.agent, r.pos].join(" ").toLowerCase().includes(q)));
+  }
+  function sAgg(list, key) {
     const M = new Map();
-    list.forEach((r) => { const k = key(r); const a = M.get(k) || { k, n: 0, v: 0, rf: 0, cur: {}, base: 0, rows: [] };
-      if (r.tx === "Ticket payment") a.n++; if (r.tx === "Ticket void") a.v++; if (r.tx === "Refund") a.rf++;
-      a.cur[r.cur] = (a.cur[r.cur] || 0) + r.amt; a.base += r.base; a.rows.push(r); M.set(k, a); });
-    return [...M.values()].sort((a, b) => (by === "day" ? a.k.localeCompare(b.k) : b.base - a.base));
+    list.forEach((r) => { const k = key(r); const a = M.get(k) || { k, n: 0, free: 0, v: 0, rf: 0, cur: {}, tkc: {}, usd: 0, rows: [] };
+      if (r.tx === "Ticket payment") { if (r.free) a.free++; else { a.n++; a.tkc[r.cc] = (a.tkc[r.cc] || 0) + 1; } }
+      if (r.tx === "Ticket void") a.v++; if (r.tx === "Refund") a.rf++;
+      a.cur[r.cc] = (a.cur[r.cc] || 0) + r.ca; a.usd += toUSD(r.ca, r.cc, r.day); a.rows.push(r); M.set(k, a); });
+    return [...M.values()];
   }
-  function paint() {
-    const b = document.getElementById("rpBody"); if (!D) return;
-    const list = rowsNow(); const curs = [...new Set(list.map((r) => r.cur))].sort(curOrder);
-    const tot = agg(list, () => "*")[0] || { n: 0, v: 0, rf: 0, cur: {}, base: 0 };
-    const usd = (base) => (D.bpu ? base / D.bpu : null);
-    const opts = (k) => { const c = new Map(); D.R.forEach((r) => { const v = DL[k][2](r); c.set(v, (c.get(v) || 0) + 1); });
-      return `<option value="">الكل</option>` + [...c].sort((a, b) => b[1] - a[1]).map(([v, n]) => `<option value="${esc3(v)}"${F[k] === v ? " selected" : ""}>${esc3(v)} (${n})</option>`).join(""); };
-    const G = agg(list, DL[by][2]); const mx = Math.max(1, ...G.map((g) => Math.abs(g.base)));
-    const cell = (v) => (v ? `<td class="${v < 0 ? "neg" : ""}" dir="ltr">${fm(v)}</td>` : `<td class="z">—</td>`);
-    const line = (g, cls, extra = "") => `<tr class="${cls}" ${extra}><td class="t"><bdi>${esc3(g.k)}</bdi>${cls.startsWith("g") ? `<span class="bar" style="width:${Math.max(2, (Math.abs(g.base) / mx) * 100)}%"></span>` : ""}</td><td>${g.n}</td>${mode === "net" ? `<td>${g.v || "—"}</td><td>${g.rf || "—"}</td>` : ""}${curs.map((c) => cell(g.cur[c] || 0)).join("")}${cell(g.base)}${D.bpu ? cell(usd(g.base)) : ""}</tr>`;
-    let body = "";
-    G.forEach((g) => { const k = by + "|" + g.k; const on = by2 && open.has(k);
-      body += line(g, "g" + (on ? " on" : ""), `data-k="${esc3(k)}"`);
-      if (on) agg(g.rows, DL[by2][2]).forEach((s) => (body += line(s, "sub"))); });
-    const ncol = 2 + (mode === "net" ? 2 : 0) + curs.length + 1 + (D.bpu ? 1 : 0);
-    b.innerHTML = `<div class="rp-kp"><div><span>تذاكر مباعة</span><b>${tot.n}</b></div>${mode === "net" ? `<div class="bad"><span>تذاكر ملغية (Void)</span><b>${tot.v}</b></div><div class="mid"><span>استرجاع</span><b>${tot.rf}</b></div>` : ""}
-      <div class="ok"><span>${mode === "net" ? "الصافي" : "المبيعات"} بالجنيه</span><b dir="ltr">${fm(tot.base, 0)}</b></div>${D.bpu ? `<div class="ok"><span>${mode === "net" ? "الصافي" : "المبيعات"} بالدولار تقريباً</span><b dir="ltr">${fm(usd(tot.base), 0)}</b></div>` : ""}</div>
-      <div class="rp-curs">${curs.map((c) => `<span class="rp-cur">${c} <b>${fm(tot.cur[c] || 0)}</b></span>`).join("")}</div>
-      <div class="rp-opt"><span class="rp-mode" role="group"><button type="button" data-m="net" aria-pressed="${mode === "net"}">الصافي (بعد الإلغاء والاسترجاع)</button><button type="button" data-m="gross" aria-pressed="${mode === "gross"}">بيع التذاكر بس</button></span>
-        <label>وفصّل كل سطر حسب <select id="rpBy2"><option value="">ما في</option>${DIMS.filter((d) => d[0] !== by).map((d) => `<option value="${d[0]}"${by2 === d[0] ? " selected" : ""}>${d[1]}</option>`).join("")}</select></label></div>
-      <div class="rp-sec">قسّم التقرير حسب</div><div class="rp-dims">${DIMS.map((d) => `<button type="button" data-by="${d[0]}" aria-pressed="${by === d[0]}">${d[1]}</button>`).join("")}</div>
-      <div class="rp-sec">فلتر</div><div class="rp-flt">${FLT.map((k) => `<label>${DL[k][1]}<select data-f="${k}">${opts(k)}</select></label>`).join("")}
-        <label>من يوم<input type="date" id="rpD1" value="${d1}" min="${D.days[0] || ""}" max="${D.days.at(-1) || ""}"></label><label>لحدي يوم<input type="date" id="rpD2" value="${d2}" min="${D.days[0] || ""}" max="${D.days.at(-1) || ""}"></label>
-        <label>بحث (PNR، تذكرة، اسم)<input type="text" id="rpQ" value="${esc3(q)}" placeholder="02ZZEU"></label></div>
-      <div class="rp-scroll"><table><thead><tr><th>${DL[by][1]}</th><th>تذاكر</th>${mode === "net" ? "<th>ملغية</th><th>استرجاع</th>" : ""}${curs.map((c) => `<th>${c}</th>`).join("")}<th>الكل بالجنيه</th>${D.bpu ? "<th>الكل بالدولار</th>" : ""}</tr></thead>
-      <tbody>${body || `<tr><td colspan="${ncol}" class="t">ما في عمليات بالفلتر دا.</td></tr>`}${G.length ? line({ ...tot, k: `المجموع (${G.length})` }, "tot") : ""}</tbody></table></div>
-      <div class="rp-note">كل عملة مجموعة براها بالمبلغ الاتباع بيهو. «الكل بالجنيه» من عمود العملة الأساسية في Zenith، و«الكل بالدولار» محوّل بريت Zenith من تذاكر الدولار (1 USD = ${D.bpu ? fm(D.bpu) : "—"}).${by2 ? " اضغط على أي سطر عشان تشوف تفصيلو." : " اختار «وفصّل كل سطر حسب» عشان تفتح كل سطر لتفصيل تاني، زي المكتب ← المستخدمين."}</div>`;
+  const TXG = [["بيع تذاكر", (r) => r.tx === "Ticket payment"], ["إلغاء (Void)", (r) => r.tx === "Ticket void"], ["استرجاع", (r) => r.tx === "Refund"], ["خصم", (r) => /discount/i.test(r.tx)],
+    ["عمولة", (r) => /commission/i.test(r.tx)], ["غرامات وتعديلات", (r) => !/^(Ticket payment|Ticket void|Refund)$/.test(r.tx) && !/discount|commission/i.test(r.tx)]];
+  function blocksSales() {
+    const L = sRows(); const B = []; const curs = [...new Set(L.map((r) => r.cc))].sort(curOrder);
+    const all = sAgg(L, () => "*")[0] || { n: 0, free: 0, v: 0, rf: 0, cur: {}, usd: 0, rows: [] };
+    const kp = `<div class="rp-kp"><div><span>تذاكر مباعة</span><b>${all.n}</b></div><div class="mid"><span>تذاكر مجانية (ما محسوبة)</span><b>${all.free}</b></div><div class="bad"><span>ملغية (Void)</span><b>${all.v}</b></div><div class="bad"><span>استرجاع</span><b>${all.rf}</b></div><div class="ok"><span>الصافي بالدولار</span><b>${fm(all.usd, 0)}</b></div></div>`;
+    const tot = (lead) => [...lead, ...curs.map((c) => all.cur[c] || 0), all.usd];
+    if (cur.rep === "s_sum") {
+      B.push({ html: kp });
+      B.push({ title: "حسب العملة", head: ["العملة", "تذاكر", "متوسط التذكرة", ...TXG.map((g) => g[0]), "الصافي", "الصافي بالدولار"],
+        rows: curs.map((c) => { const R = L.filter((r) => r.cc === c); const tk = R.filter((r) => r.tx === "Ticket payment" && !r.free); const s = (f) => R.filter(f).reduce((a, r) => a + r.ca, 0);
+          return [c, tk.length, tk.length ? tk.reduce((a, r) => a + r.amt, 0) / tk.length : null, ...TXG.map((g) => s(g[1])), s(() => true), R.reduce((a, r) => a + toUSD(r.ca, r.cc, r.day), 0)]; }),
+        total: ["المجموع", all.n, null, ...TXG.map(() => null), null, all.usd] });
+      const days = sAgg(L, (r) => r.day).sort((a, b) => a.k.localeCompare(b.k));
+      B.push({ title: "حسب اليوم", head: ["اليوم", "تذاكر", ...curs, "بالدولار"], rows: days.map((d) => [d.k, d.n, ...curs.map((c) => d.cur[c] || 0), d.usd]), total: tot(["المجموع", all.n]) });
+      B.push({ note: "الغرامات والتعديلات والاسترجاع البعملة غير عملة المكتب اتحوّلت لعملة المكتب بسعر Zenith لليوم داك، والتذاكر بتفضل بعملتها. التذكرة المجانية (غطّاها الخصم كلها أو رصيدها صفر) ما بتدخل في عدد التذاكر ولا متوسط السعر." });
+    }
+    if (cur.rep === "s_pos" || cur.rep === "s_cust") {
+      const isP = cur.rep === "s_pos"; const G = sAgg(L, isP ? (r) => r.pos : (r) => r.cust).sort((a, b) => b.usd - a.usd);
+      B.push({ html: kp });
+      const rev = isP ? G.filter((g) => g.n === 0 || g.usd < 0) : [];
+      B.push({ title: isP ? `المكاتب (${G.length})` : `الوكالات (${G.length})`, head: [isP ? "المكتب / نقطة البيع" : "الوكالة / العميل", ...(isP ? ["عملة المكتب"] : []), "تذاكر", "مجانية", "ملغية", "استرجاع", ...curs, "بالدولار"],
+        rows: G.map((g) => [g.k, ...(isP ? [g.rows[0].oc] : []), g.n, g.free || null, g.v || null, g.rf || null, ...curs.map((c) => g.cur[c] || 0), g.usd]), warnRows: new Set(rev.map((g) => g.k)),
+        total: tot(["المجموع", ...(isP ? [""] : []), all.n, all.free || null, all.v || null, all.rf || null]) });
+      if (rev.length) B.push({ title: `⚠ نقاط بيع للمراجعة (${rev.length})`, head: ["المكتب / نقطة البيع", "السبب", "الصافي", "PNRs"], copy: true,
+        rows: rev.map((g) => [g.k, g.n === 0 ? "ما فيها تذاكر" : "صافيها سالب", Object.entries(g.cur).map(([c, v]) => `${c} ${fm(v)}`).join(" · "), { pnrs: [...new Set(g.rows.map((r) => r.pnr))] }]) });
+    }
+    if (cur.rep === "s_agent") {
+      const G = sAgg(L, (r) => r.agent).map((g) => { const main = Object.entries(g.tkc).sort((a, b) => b[1] - a[1])[0]; g.main = main ? main[0] : Object.keys(g.cur)[0]; return g; }).sort((a, b) => b.usd - a.usd);
+      B.push({ html: kp });
+      B.push({ title: `الموظفين (${G.length})`, head: ["الموظف", "العملة الأساسية", "تذاكر", "مجانية", "ملغية", "الصافي بالعملة الأساسية", "متوسط التذكرة", "وتعديلات بعملة تانية", "بالدولار"],
+        rows: G.map((g) => { const tk = g.rows.filter((r) => r.tx === "Ticket payment" && !r.free && r.cc === g.main);
+          return [g.k, g.main, g.n, g.free || null, g.v || null, g.cur[g.main] || 0, tk.length ? tk.reduce((a, r) => a + r.amt, 0) / tk.length : null, Object.entries(g.cur).filter(([c]) => c !== g.main).map(([c, v]) => `${c} ${fm(v)}`).join(" · ") || "", g.usd]; }),
+        total: ["المجموع", "", all.n, all.free || null, all.v || null, null, null, "", all.usd] });
+      B.push({ note: "العملة الأساسية لكل موظف = العملة البيها أكتر تذاكر. المبالغ بالعملات التانية بتظهر زي ما هي من غير تحويل." });
+    }
+    if (cur.rep === "s_free") {
+      const F = L.filter((r) => r.tx === "Ticket payment" && r.free);
+      B.push({ html: kp });
+      B.push({ title: `التذاكر المجانية (${F.length})`, head: ["PNR", "رقم التذكرة", "الراكب", "الوجهة", "المكتب", "الوكالة / العميل", "الموظف", "العملة", "سعر التذكرة"], copy: true,
+        rows: F.map((r) => [r.pnr, r.tk, r.pax, r.route, r.pos, r.cust, r.agent, r.cur, r.amt]) });
+    }
+    if (cur.rep === "s_rev") {
+      const C = L.filter((r) => r.conv), O = L.filter((r) => r.tx === "Ticket payment" && r.cur !== r.oc), F = L.filter((r) => r.tx === "Ticket payment" && r.free);
+      const P = sAgg(L, (r) => r.pos).filter((g) => g.n === 0 || g.usd < 0);
+      B.push({ html: `<div class="rp-kp"><div class="mid"><span>تعديلات اتحوّلت لعملة المكتب</span><b>${C.length}</b></div><div class="mid"><span>تذاكر بعملة غير عملة المكتب</span><b>${O.length}</b></div><div><span>تذاكر مجانية</span><b>${F.length}</b></div><div class="bad"><span>نقاط بيع للمراجعة</span><b>${P.length}</b></div></div>` });
+      B.push({ title: `تعديلات اتحوّلت لعملة المكتب (${C.length})`, head: ["PNR", "العملية", "المكتب", "المبلغ الأصلي", "العملة الأصلية", "سعر Zenith", "بعد التحويل", "عملة المكتب"], copy: true,
+        rows: C.map((r) => [r.pnr, TXA[r.tx] || r.tx, r.pos, r.amt, r.cur, r.zr, r.ca, r.cc]) });
+      B.push({ title: `تذاكر بعملة غير عملة المكتب (${O.length})`, head: ["PNR", "رقم التذكرة", "المكتب", "عملة المكتب", "عملة التذكرة", "المبلغ"], copy: true, rows: O.map((r) => [r.pnr, r.tk, r.pos, r.oc, r.cur, r.amt]) });
+      B.push({ title: `تذاكر مجانية (${F.length})`, head: ["PNR", "رقم التذكرة", "المكتب", "العملة", "سعر التذكرة"], copy: true, rows: F.map((r) => [r.pnr, r.tk, r.pos, r.cur, r.amt]) });
+      B.push({ title: `نقاط بيع للمراجعة (${P.length})`, head: ["المكتب / نقطة البيع", "السبب", "PNRs"], copy: true, rows: P.map((g) => [g.k, g.n === 0 ? "ما فيها تذاكر" : "صافيها سالب", { pnrs: [...new Set(g.rows.map((r) => r.pnr))] }]) });
+    }
+    if (cur.rep === "s_cus") {
+      const G = sAgg(L, SDL[cur.by][2]).sort((a, b) => (cur.by === "day" ? a.k.localeCompare(b.k) : b.usd - a.usd));
+      const opts = (k) => { const cn = new Map(); fileOf("sales").rows.forEach((r) => { const v = SDL[k][2](r); cn.set(v, (cn.get(v) || 0) + 1); });
+        return `<option value="">الكل</option>` + [...cn].sort((a, b) => b[1] - a[1]).map(([v, n]) => `<option value="${esc3(v)}"${cur.F[k] === v ? " selected" : ""}>${esc3(v)} (${n})</option>`).join(""); };
+      B.push({ html: `<div class="rp-opt"><span class="rp-seg"><button type="button" data-m="net" aria-pressed="${cur.mode === "net"}">الصافي</button><button type="button" data-m="gross" aria-pressed="${cur.mode === "gross"}">بيع التذاكر بس</button></span>
+        <label>قسّم حسب <select id="rpBy">${SD.map((d) => `<option value="${d[0]}"${cur.by === d[0] ? " selected" : ""}>${d[1]}</option>`).join("")}</select></label>
+        <label>وفصّل كل سطر حسب <select id="rpBy2"><option value="">ما في</option>${SD.filter((d) => d[0] !== cur.by).map((d) => `<option value="${d[0]}"${cur.by2 === d[0] ? " selected" : ""}>${d[1]}</option>`).join("")}</select></label></div>
+        <div class="rp-flt">${SFLT.map((k) => `<label>${SDL[k][1]}<select data-f="${k}">${opts(k)}</select></label>`).join("")}</div>` });
+      const rows = [], cls = [];
+      G.forEach((g) => { const k = cur.by + "|" + g.k; const on = cur.by2 && cur.open.has(k);
+        rows.push([g.k, g.n, g.v || null, g.rf || null, ...curs.map((c) => g.cur[c] || 0), g.usd]); cls.push(cur.by2 ? "g" + (on ? " on" : "") + "|" + k : "");
+        if (on) sAgg(g.rows, SDL[cur.by2][2]).sort((a, b) => b.usd - a.usd).forEach((s) => { rows.push([s.k, s.n, s.v || null, s.rf || null, ...curs.map((c) => s.cur[c] || 0), s.usd]); cls.push("sub"); }); });
+      B.push({ title: `حسب ${SDL[cur.by][1]}`, head: [SDL[cur.by][1], "تذاكر", "ملغية", "استرجاع", ...curs, "بالدولار"], rows, rowCls: cls, total: tot(["المجموع", all.n, all.v || null, all.rf || null]) });
+      if (!cur.by2) B.push({ note: "اختار «وفصّل كل سطر حسب» عشان تفتح كل سطر لتفصيل تاني، زي المكتب ← الموظفين." });
+    }
+    return B;
   }
-  sec.addEventListener("change", async (e) => {
+
+  // ================= تقارير تغذية الرصيد =================
+  function cRows(noDate) {
+    const f = fileOf("credit"); if (!f) return []; const q = cur.q.toLowerCase();
+    return f.rows.filter((r) => (noDate || ((!cur.d1 || r.day >= cur.d1) && (!cur.d2 || r.day <= cur.d2))) && (!cur.curF || r.cur === cur.curF) && (cur.neg || r.amt > 0)
+      && (!q || [r.ag, r.id, r.ref, r.by, r.trx].join(" ").toLowerCase().includes(q)));
+  }
+  function cAgg(list, key) {
+    const M = new Map(); list.forEach((r) => { const k = key(r); const a = M.get(k) || { k, n: 0, cur: {}, usd: 0, rows: [] }; a.n++; a.cur[r.cur] = (a.cur[r.cur] || 0) + r.amt; a.usd += toUSD(r.amt, r.cur, r.day); a.rows.push(r); M.set(k, a); });
+    return [...M.values()];
+  }
+  const low = (r) => { const rr = rateV(r.cur, r.day); return r.bef <= 0 || (rr && r.bef / rr < 10); };
+  function blocksCredit() {
+    const L = cRows(); const B = []; const curs = [...new Set(L.map((r) => r.cur))].sort(curOrder);
+    const all = cAgg(L, () => "*")[0] || { n: 0, cur: {}, usd: 0, rows: [] };
+    const nAg = new Set(L.map((r) => r.id)).size, lows = L.filter(low);
+    const kp = `<div class="rp-kp"><div><span>عدد التغذيات</span><b>${all.n}</b></div><div><span>عدد الوكالات</span><b>${nAg}</b></div><div class="ok"><span>المجموع بالدولار</span><b>${fm(all.usd, 0)}</b></div><div class="mid"><span>غذّوا ورصيدهم كان قرّب يخلص</span><b>${new Set(lows.map((r) => r.id)).size}</b></div><div class="bad"><span>تغذيات سالبة</span><b>${L.filter((r) => r.amt < 0).length}</b></div></div>`;
+    const curTot = ["المجموع", all.n, ...curs.map((c) => all.cur[c] || 0), all.usd];
+    if (cur.rep === "c_sum") {
+      B.push({ html: kp });
+      B.push({ title: "حسب العملة", head: ["العملة", "تغذيات", "المجموع", "أكبر تغذية", "بالدولار"], rows: curs.map((c) => { const R = L.filter((r) => r.cur === c); return [c, R.length, R.reduce((a, r) => a + r.amt, 0), Math.max(...R.map((r) => r.amt)), R.reduce((a, r) => a + toUSD(r.amt, r.cur, r.day), 0)]; }), total: ["المجموع", all.n, null, null, all.usd] });
+      const st = L.filter((r) => isStaff(r.fop)), ow = L.filter((r) => !isStaff(r.fop)); const u = (R) => R.reduce((a, r) => a + toUSD(r.amt, r.cur, r.day), 0);
+      B.push({ title: "مسجّل الدفعة", head: ["", "تغذيات", "بالدولار"], rows: [["الموظفين (Cash، Bank transfer، Cheque)", st.length, u(st)], ["أصحاب الوكالات (BOK، FIB، Bravo، CashiPay…)", ow.length, u(ow)]], total: ["المجموع", all.n, all.usd] });
+      const LA = new Map(); lows.forEach((r) => { const x = LA.get(r.id) || { r, n: 0 }; x.n++; if (r.date > x.r.date) x.r = r; LA.set(r.id, x); });
+      B.push({ title: `غذّوا ورصيدهم كان قرّب يخلص (${LA.size})`, head: ["الوكالة", "ID", "آخر تغذية", "العملة", "الرصيد قبل", "المبلغ", "الرصيد بعد", "مرات"],
+        rows: [...LA.values()].sort((a, b) => b.r.date.localeCompare(a.r.date)).map(({ r, n }) => [r.ag, r.id, r.date, r.cur, r.bef, r.amt, r.aft, n]) });
+      B.push({ note: "«قرّب يخلص» = الرصيد قبل التغذية صفر أو أقل من 10 دولار." });
+    }
+    if (cur.rep === "c_day") {
+      B.push({ html: kp });
+      const D = cAgg(L, (r) => r.day).sort((a, b) => a.k.localeCompare(b.k));
+      B.push({ title: "التغذيات اليومية", head: ["اليوم", "تغذيات", ...curs, "بالدولار"], rows: D.map((d) => [d.k, d.n, ...curs.map((c) => d.cur[c] || 0), d.usd]), total: curTot });
+    }
+    if (cur.rep === "c_top") {
+      B.push({ html: kp });
+      const G = cAgg(L, (r) => r.id).sort((a, b) => b.usd - a.usd);
+      B.push({ title: `أعلى الوكالات (${G.length})`, head: ["الوكالة", "ID", "تغذيات", ...curs, "بالدولار"], rows: G.map((g) => [g.rows[0].ag, g.k, g.n, ...curs.map((c) => g.cur[c] || 0), g.usd]), total: ["المجموع", "", all.n, ...curs.map((c) => all.cur[c] || 0), all.usd] });
+    }
+    if (cur.rep === "c_fop") {
+      B.push({ html: kp });
+      const G = cAgg(L, (r) => r.fop).sort((a, b) => b.usd - a.usd);
+      B.push({ title: "حسب طريقة الدفع", head: ["طريقة الدفع", "مسجّل الدفعة", "تغذيات", ...curs, "بالدولار"], rows: G.map((g) => [g.k, isStaff(g.k) ? "الموظفين" : "صاحب الوكالة", g.n, ...curs.map((c) => g.cur[c] || 0), g.usd]), total: ["المجموع", "", all.n, ...curs.map((c) => all.cur[c] || 0), all.usd] });
+    }
+    if (cur.rep === "c_one") {
+      const allF = fileOf("credit").rows; const ags = new Map(); allF.forEach((r) => ags.set(r.id, r.ag));
+      B.push({ html: `<div class="rp-opt"><label>الوكالة <select id="rpAg" style="min-width:340px"><option value="">اختار وكالة (${ags.size})</option>${[...ags].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${esc3(id)}"${cur.ag === id ? " selected" : ""}>${esc3(n)} · ${esc3(id)}</option>`).join("")}</select></label></div>` });
+      if (cur.ag) {
+        const R = L.filter((r) => r.id === cur.ag).sort((a, b) => a.date.localeCompare(b.date)); const A = cAgg(R, () => "*")[0];
+        const prev = allF.filter((r) => r.id === cur.ag && cur.d1 && r.day < cur.d1).sort((a, b) => b.date.localeCompare(a.date))[0];
+        const last = R.length ? R.at(-1) : prev;
+        B.push({ html: `<div class="rp-kp" style="margin-top:12px"><div><span>تغذيات</span><b>${R.length}</b></div>${A ? Object.entries(A.cur).map(([c, v]) => `<div class="ok"><span>المجموع ${c}</span><b>${fm(v)}</b></div>`).join("") : ""}<div><span>آخر رصيد ${last ? last.cur : ""}</span><b>${last ? fm(last.aft) : "—"}</b></div></div>${!R.length && prev ? `<p class="rp-note">ما في تغذية في الفترة دي. آخر رصيد معروف قبلها: ${fm(prev.aft)} ${prev.cur} (${prev.date}).</p>` : ""}` });
+        B.push({ title: "التغذيات", head: ["التاريخ", "العملة", "الرصيد قبل", "المبلغ", "الرصيد بعد", "مسجّل الدفعة", "طريقة الدفع", "المرجع"], rows: R.map((r) => [r.date, r.cur, r.bef, r.amt, r.aft, r.by, r.fop, r.ref || r.trx]) });
+      } else B.push({ note: "اختار وكالة بالاسم أو الـ ID. ممكن تحدد يوم أو فترة من فوق." });
+    }
+    if (cur.rep === "c_by") {
+      B.push({ html: kp });
+      const G = cAgg(L, (r) => (isStaff(r.fop) ? "1" : "2") + "|" + r.by).sort((a, b) => a.k[0].localeCompare(b.k[0]) || b.usd - a.usd);
+      const rows = [], cls = []; let g0 = "";
+      G.forEach((g) => { if (g.k[0] !== g0) { g0 = g.k[0]; const S = G.filter((x) => x.k[0] === g0); rows.push([g0 === "1" ? `الموظفين (${S.length})` : `أصحاب الوكالات (${S.length})`, S.reduce((a, x) => a + x.n, 0), ...curs.map((c) => S.reduce((a, x) => a + (x.cur[c] || 0), 0)), S.reduce((a, x) => a + x.usd, 0)]); cls.push("sec"); }
+        rows.push([g.k.slice(2), g.n, ...curs.map((c) => g.cur[c] || 0), g.usd]); cls.push(""); });
+      B.push({ title: "مسجّل الدفعة", head: ["مسجّل الدفعة", "تغذيات", ...curs, "بالدولار"], rows, rowCls: cls, total: curTot });
+      B.push({ note: "الموظفين = Cash وBank transfer وCheque. أصحاب الوكالات = باقي طرق الدفع (AmazonPS، BOK، FIB، أم درمان الوطني، Bravo، CashiPay…). BOK محسوب مع أصحاب الوكالات." });
+    }
+    if (cur.rep === "c_bal") {
+      const allR = cRows(true); const lastIn = new Map(), lastBefore = new Map();
+      allR.forEach((r) => { const inP = (!cur.d1 || r.day >= cur.d1) && (!cur.d2 || r.day <= cur.d2); const M = inP ? lastIn : (cur.d1 && r.day < cur.d1) ? lastBefore : null; if (!M) return; const x = M.get(r.id); if (!x || r.date > x.date) M.set(r.id, r); });
+      const ids = new Set([...lastIn.keys(), ...lastBefore.keys()]);
+      const rows = [...ids].map((id) => { const r = lastIn.get(id) || lastBefore.get(id); return [r.ag, id, r.date, r.cur, r.bef, r.amt, r.aft, toUSD(r.aft, r.cur, r.day), lastIn.has(id) ? "" : "قبل الفترة"]; }).sort((a, b) => b[7] - a[7]);
+      B.push({ html: `<div class="rp-kp"><div><span>وكالات</span><b>${rows.length}</b></div><div class="ok"><span>رصيدهم بالدولار</span><b>${fm(rows.reduce((a, r) => a + r[7], 0), 0)}</b></div><div class="mid"><span>رصيدهم أقل من 10 دولار</span><b>${rows.filter((r) => r[7] < 10).length}</b></div></div>` });
+      B.push({ title: "رصيد الوكالات لحظة آخر تغذية", head: ["الوكالة", "ID", "آخر تغذية", "العملة", "الرصيد قبل", "المبلغ", "الرصيد بعد", "بعد بالدولار", ""], rows });
+      B.push({ note: "ده الرصيد لحظة آخر تغذية في الفترة، ما الرصيد الحالي. لو حددت «من يوم»، الوكالة الما غذّت في الفترة بيظهر ليها آخر رصيد معروف قبلها." });
+    }
+    return B;
+  }
+
+  // ================= العرض =================
+  const isNumV = (v) => typeof v === "number" && isFinite(v);
+  function cellHtml(v, j) {
+    if (v && typeof v === "object" && v.pnrs) return `<td class="pnrs">${v.pnrs.map(esc3).join(" ")}</td>`;
+    if (v === null || v === undefined || v === "") return `<td class="z">—</td>`;
+    if (isNumV(v)) return v === 0 ? `<td class="z">—</td>` : `<td class="${v < 0 ? "neg" : ""}" dir="ltr">${fm(v)}</td>`;
+    return j === 0 ? `<td class="t"><bdi>${esc3(String(v).trim())}</bdi></td>` : `<td${/^[\x00-\x7F]*$/.test(String(v)) ? ' dir="ltr"' : ""}>${esc3(v)}</td>`;
+  }
+  let lastBlocks = [];
+  function outPaint() {
+    const c = document.getElementById("rpOutCard"); const R = REPS[cur.rep]; c.hidden = !R || !fileOf(R.type); if (c.hidden) return;
+    missRate = new Set();
+    const B = R.type === "sales" ? blocksSales() : blocksCredit(); lastBlocks = B;
+    let h = `<h2 style="margin:0 0 10px">${KIND[R.type][1]} · ${R.t}</h2>`;
+    B.forEach((b, bi) => {
+      if (b.html) h += b.html;
+      if (b.note) h += `<p class="rp-note">${b.note}</p>`;
+      if (b.head) {
+        h += `<div class="rp-top"><h3>${esc3(b.title || "")}</h3>${b.copy && b.rows.length ? `<button type="button" class="lnk" data-copy="${bi}">📋 انسخ الـ PNRs</button>` : ""}</div>`;
+        h += `<div class="rp-scroll"><table><thead><tr>${b.head.map((x) => `<th>${esc3(x)}</th>`).join("")}</tr></thead><tbody>`;
+        h += b.rows.map((r, i) => { const cl = (b.rowCls || [])[i] || ""; const [cn, k] = cl.split("|"); const w = b.warnRows && b.warnRows.has(r[0]) ? " warn" : "";
+          return `<tr class="${cn || ""}${w}"${k ? ` data-k="${esc3(k)}"` : ""}>${r.map(cellHtml).join("")}</tr>`; }).join("") || `<tr><td colspan="${b.head.length}" class="t" style="font-weight:400;color:#6a7790">ما في حاجة بالفلتر ده.</td></tr>`;
+        if (b.total && b.rows.length) h += `<tr class="tot">${b.total.map(cellHtml).join("")}</tr>`;
+        h += `</tbody></table></div>`;
+      }
+    });
+    h += `<p class="rp-note">«بالدولار» محسوب بأسعار الصرف للتقارير (تحت)، كل سطر بسعر يومو.${missRate.size ? ` <b style="color:#b0001e">ناقص سعر لـ: ${[...missRate].sort().join("، ")}.</b> المبالغ دي ما دخلت في الدولار، دخّل سعرها في «أسعار الصرف للتقارير».` : ""}</p>`;
+    c.innerHTML = h;
+  }
+  function paintAll() { pickPaint(); outPaint(); }
+
+  // ================= الأحداث =================
+  sec.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.id === "rpFile") { const f = t.files[0]; if (!f) return; showMsgs("rpMsgs", []);
-      try { const rows = await window.krtReadZenith(new Uint8Array(await f.arrayBuffer()));
-        if (!rows.length || !("Point of sales" in rows[0]) || !("Sale currency" in rows[0])) { showMsgs("rpMsgs", [{ kind: "bad", text: "الملف دا ما شكلو تقرير مبيعات Zenith (Airline sales statements)." }]); return; }
-        D = load(rows); name = f.name; F = {}; d1 = d2 = q = ""; open = new Set();
-        document.getElementById("rpName").textContent = `${f.name} · ${D.R.length} عملية${D.days.length ? ` · ${D.days[0]}${D.days.length > 1 ? " ← " + D.days.at(-1) : ""}` : ""}`;
-        document.getElementById("rpXlsx").disabled = false; paint();
-      } catch (er) { showMsgs("rpMsgs", [{ kind: "bad", text: "ما قدرت أقرا الملف: " + (er.message || er) }]); } t.value = ""; return; }
-    if (t.dataset.f) { F[t.dataset.f] = t.value; open = new Set(); paint(); }
-    if (t.id === "rpBy2") { by2 = t.value; open = new Set(); paint(); }
-    if (t.id === "rpD1") { d1 = t.value; paint(); } if (t.id === "rpD2") { d2 = t.value; paint(); }
+    if (t.id === "rpFile") { addFiles([...t.files]); t.value = ""; return; }
+    if (t.id === "rpD1") cur.d1 = t.value; else if (t.id === "rpD2") cur.d2 = t.value; else if (t.id === "rpCur") cur.curF = t.value;
+    else if (t.id === "rpBy") { cur.by = t.value; if (cur.by2 === cur.by) cur.by2 = ""; cur.open = new Set(); }
+    else if (t.id === "rpBy2") { cur.by2 = t.value; cur.open = new Set(); }
+    else if (t.dataset.f) { cur.F[t.dataset.f] = t.value; cur.open = new Set(); }
+    else if (t.id === "rpAg") cur.ag = t.value; else return;
+    paintAll();
   });
-  sec.addEventListener("input", (e) => { if (e.target.id === "rpQ") { q = e.target.value; const pos = e.target.selectionStart; paint(); const el = document.getElementById("rpQ"); el.focus(); el.setSelectionRange(pos, pos); } });
+  sec.addEventListener("input", (e) => { if (e.target.id === "rpQ") { cur.q = e.target.value; clearTimeout(cur.tq); cur.tq = setTimeout(outPaint, 300); } });
   sec.addEventListener("click", (e) => {
-    const m = e.target.closest("[data-m]"); if (m) { mode = m.dataset.m; paint(); return; }
-    const bb = e.target.closest("[data-by]"); if (bb) { by = bb.dataset.by; if (by2 === by) by2 = ""; open = new Set(); paint(); return; }
-    const g = e.target.closest("tr.g"); if (g && by2) { const k = g.dataset.k; open.has(k) ? open.delete(k) : open.add(k); paint(); }
+    const t = e.target;
+    const rf = t.closest("[data-rmf]"); if (rf) { FILES.splice(+rf.dataset.rmf, 1); if (!FILES.some((f) => REPS[cur.rep] && f.type === REPS[cur.rep].type)) cur.rep = FILES[0] ? (FILES[0].type === "sales" ? "s_sum" : "c_sum") : ""; filesPaint(); paintAll(); return; }
+    const rp = t.closest("[data-rep]"); if (rp) { cur.rep = rp.dataset.rep; cur.curF = ""; cur.open = new Set(); paintAll(); return; }
+    const m = t.closest("[data-m]"); if (m) { cur.mode = m.dataset.m; paintAll(); return; }
+    const ng = t.closest("[data-neg]"); if (ng) { cur.neg = ng.dataset.neg === "1"; paintAll(); return; }
+    const cp = t.closest("[data-copy]"); if (cp) { const b = lastBlocks[+cp.dataset.copy]; const set = new Set(); b.rows.forEach((r) => { r.forEach((v) => { if (v && v.pnrs) v.pnrs.forEach((p) => set.add(p)); }); if (/^[0-9A-Z]{6}$/.test(String(r[0]))) set.add(r[0]); });
+      const txt = [...set].join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { cp.textContent = `✓ اتنسخ ${set.size}`; }, () => { cp.textContent = "ما قدرت أنسخ"; }); return; }
+    const g = t.closest("tr.g"); if (g && g.dataset.k) { const k = g.dataset.k; cur.open.has(k) ? cur.open.delete(k) : cur.open.add(k); outPaint(); return; }
+    if (t.id === "rpXlsx") exportX();
   });
-  document.getElementById("rpXlsx").addEventListener("click", async () => {
-    if (!D) return; const list = rowsNow(); const curs = [...new Set(list.map((r) => r.cur))].sort(curOrder); const H = (a) => a.map((v) => ({ v, s: "head" }));
-    const usd = (b) => (D.bpu ? Math.round((b / D.bpu) * 100) / 100 : "");
-    const fl = FLT.filter((k) => F[k]).map((k) => `${DL[k][1]}: ${F[k]}`).concat(d1 ? [`من ${d1}`] : [], d2 ? [`لحدي ${d2}`] : [], q ? [`بحث: ${q}`] : []).join(" · ") || "بدون فلتر";
-    const rowOf = (g, label) => [label, g.n, ...(mode === "net" ? [g.v, g.rf] : []), ...curs.map((c) => Math.round((g.cur[c] || 0) * 100) / 100), Math.round(g.base), ...(D.bpu ? [usd(g.base)] : [])];
-    const heads = [DL[by][1], "تذاكر", ...(mode === "net" ? ["ملغية", "استرجاع"] : []), ...curs, "الكل بالجنيه", ...(D.bpu ? ["الكل بالدولار"] : [])];
-    const G = agg(list, DL[by][2]); const tot = agg(list, () => "*")[0];
-    const main = [H(by2 ? [heads[0], DL[by2][1], ...heads.slice(1)] : heads)];
-    G.forEach((g) => { const r = rowOf(g, g.k); main.push(by2 ? [{ v: r[0], s: "bold" }, "", ...r.slice(1)] : r);
-      if (by2) agg(g.rows, DL[by2][2]).forEach((s) => { const x = rowOf(s, s.k); main.push(["", x[0], ...x.slice(1)]); }); });
-    if (tot) { const r = rowOf(tot, "المجموع"); main.push((by2 ? [r[0], "", ...r.slice(1)] : r).map((v) => ({ v, s: "bold" }))); }
-    const sumR = [[{ v: "تقرير المبيعات من Zenith", s: "title" }], [{ v: `${name} · ${mode === "net" ? "الصافي" : "بيع التذاكر بس"} · ${fl}`, s: "note" }], [], H(["العملة", "بيع تذاكر", "إلغاء", "استرجاع", "باقي العمليات", "الصافي"])];
-    curs.forEach((c) => { const L2 = list.filter((r) => r.cur === c); const s = (f) => Math.round(L2.filter(f).reduce((a, r) => a + r.amt, 0) * 100) / 100;
-      sumR.push([c, s((r) => r.tx === "Ticket payment"), s((r) => r.tx === "Ticket void"), s((r) => r.tx === "Refund"), s((r) => !["Ticket payment", "Ticket void", "Refund"].includes(r.tx)), s(() => true)]); });
-    const all = [H(["التاريخ", "العملية", "PNR", "رقم التذكرة", "الراكب", "الروت", "الكلاس", "المكتب", "الوكالة / العميل", "المستخدم", "القناة", "الدفع", "العملة", "المبلغ", "بالجنيه"]),
-      ...list.map((r) => [r.date, TXA[r.tx] || r.tx, r.pnr, r.tk, r.pax, r.route, r.cls, r.pos, r.cust, r.agent, r.chan, r.pay, r.cur, r.amt, Math.round(r.base)])];
-    await saveFile(`zenith-sales-report-${today()}.xlsx`, buildStyledXlsx([
-      { name: "الملخص", rtl: true, cols: [12, 14, 12, 12, 14, 14], rows: sumR },
-      { name: ("حسب " + DL[by][1]).replace(/[\\/?*[\]:]/g, "-").slice(0, 31), rtl: true, cols: [34, ...(by2 ? [30] : []), 8, ...(mode === "net" ? [8, 8] : []), ...curs.map(() => 14), 16, ...(D.bpu ? [14] : [])], freeze: { row: 1 }, rows: main },
-      { name: "كل العمليات", rtl: true, cols: [18, 16, 9, 15, 24, 14, 7, 26, 30, 20, 22, 11, 7, 12, 13], freeze: { row: 1 }, rows: all }]), "rpMsgs");
-  });
+  sec.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); const d = document.getElementById("rpDrop"); if (d) d.classList.add("on"); } });
+  sec.addEventListener("dragleave", () => { const d = document.getElementById("rpDrop"); if (d) d.classList.remove("on"); });
+  sec.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
+
+  async function exportX() {
+    const R = REPS[cur.rep]; if (!R) return; missRate = new Set(); const B = R.type === "sales" ? blocksSales() : blocksCredit();
+    const used = new Set(); const sheets = [];
+    const fl = [cur.d1 ? `من ${cur.d1}` : "", cur.d2 ? `لحدي ${cur.d2}` : "", cur.curF ? `العملة ${cur.curF}` : "", cur.q ? `بحث: ${cur.q}` : "", cur.ag && R.type === "credit" ? `الوكالة ${cur.ag}` : ""].filter(Boolean).join(" · ") || "بدون فلتر";
+    const out = (v) => (v && typeof v === "object" && v.pnrs ? v.pnrs.join(" ") : isNumV(v) ? Math.round(v * 100) / 100 : v ?? "");
+    B.filter((b) => b.head).forEach((b) => {
+      let nm = String(b.title || R.t).replace(/[\\/?*[\]:⚠]/g, "").replace(/\(\d+\)/, "").trim().slice(0, 31) || "Sheet"; let k = 2; const base = nm; while (used.has(nm)) nm = base.slice(0, 28) + " " + k++; used.add(nm);
+      const rows = [[{ v: `${KIND[R.type][1]} · ${R.t} · ${b.title || ""}`, s: "title" }], [{ v: fl, s: "note" }], [], b.head.map((v) => ({ v, s: "head" })),
+        ...b.rows.map((r, i) => (((b.rowCls || [])[i] || "").startsWith("sec") ? r.map((v) => ({ v: out(v), s: "bold" })) : r.map(out))),
+        ...(b.total && b.rows.length ? [b.total.map((v) => ({ v: out(v), s: "bold" }))] : [])];
+      sheets.push({ name: nm, rtl: true, cols: b.head.map((h, j) => (j === 0 ? 34 : String(h).length > 12 ? 18 : 14)), freeze: { row: 4 }, rows });
+    });
+    if (!sheets.length) return;
+    await saveFile(`tarco-${R.type === "sales" ? "sales" : "credit"}-${cur.rep}-${today()}.xlsx`, buildStyledXlsx(sheets), "rpMsgs");
+  }
+
+  const ra = renderAll;
+  renderAll = function () { ra(); if (document.body.dataset.tab === "reports") rxLoad(); };
+  filesPaint(); rxPaint();
   renderTabs();
 })();
 </script>

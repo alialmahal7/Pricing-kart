@@ -17,7 +17,7 @@ window.avMini = (name) => { const p = avOf(name); return p ? `<img class="av-min
 // ---------- permissions: each section and the database documents it writes ----------
 const PERMS = [
   ["fares", "الأسعار", ["fares", "flights", "explocks"]], ["iata", "ضرايب IATA", ["iata"]], ["excess", "الوزن الزائد", ["excess"]],
-  ["settings", "الريت والإعدادات", ["settings", "roe", "roehist"]], ["agreement", "الاتفاقيات", ["agreement"]],
+  ["settings", "الريت والإعدادات", ["settings", "roe", "roehist", "reprates"]], ["agreement", "الاتفاقيات", ["agreement"]],
   ["pen", "الغرامات", ["pensettings", "penmeta", "penex-"]], ["prop", "المقترحات", ["proposals"]], ["users", "المستخدمين", []],
 ];
 const PRESETS = { owner: ["مالك", PERMS.map((p) => p[0])], editor: ["أسعار وضرايب", ["fares", "iata"]], viewer: ["قراءة بس", []] };
