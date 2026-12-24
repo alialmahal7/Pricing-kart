@@ -6557,7 +6557,7 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
 #tab-reports td.t { font-family: var(--font-body); text-align: start; font-weight: 600; color: #0b1b33; white-space: normal; }
 #tab-reports td.z { color: #c3ccd9; } #tab-reports td.neg { color: #b0001e; }
 #tab-reports tr.tot td { background: #16264a; color: #fff; font-weight: 700; border: 0; } #tab-reports tr.tot td.neg { color: #ffb3be; } #tab-reports tr.tot td.z { color: #6f7fa0; }
-#tab-reports tr.sec td { background: #eef3f9; font: 700 13px var(--font-body); color: #16264a; }
+#tab-reports tr.sec td { background: #eef3f9; font-weight: 700; color: #16264a; }
 #tab-reports tr.warn td { background: #fff7ec; }
 #tab-reports tr.g { cursor: pointer; } #tab-reports tr.g:hover td { background: #f1f5fa; }
 #tab-reports tr.g td.t::before { content: "◂"; color: #9aa7bb; margin-inline-end: 6px; font-size: 11px; } #tab-reports tr.g.on td.t::before { content: "▾"; }
@@ -6763,9 +6763,9 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
   const fileOf = (type) => FILES.find((f) => f.type === type);
 
   // ================= الاختيار =================
-  const cur = { rep: "", d1: "", d2: "", curF: "", q: "", mode: "net", by: "pos", by2: "", F: {}, ag: "", neg: true, open: new Set() };
+  const cur = { dcurs: [], dpos: "", dagent: "", rep: "", d1: "", d2: "", curF: "", q: "", mode: "net", by: "pos", by2: "", F: {}, ag: "", neg: true, open: new Set() };
   const REPS = {
-    s_sum: { type: "sales", t: "الملخص" }, s_pos: { type: "sales", t: "المكاتب" }, s_cust: { type: "sales", t: "الوكالات" }, s_agent: { type: "sales", t: "الموظفين" },
+    s_sum: { type: "sales", t: "الملخص" }, s_daily: { type: "sales", t: "المبيعات اليومية" }, s_pos: { type: "sales", t: "المكاتب" }, s_cust: { type: "sales", t: "الوكالات" }, s_agent: { type: "sales", t: "الموظفين" },
     s_free: { type: "sales", t: "التذاكر المجانية" }, s_rev: { type: "sales", t: "حالات للمراجعة (PNR)" }, s_cus: { type: "sales", t: "تقرير مخصص" },
     c_sum: { type: "credit", t: "الملخص" }, c_day: { type: "credit", t: "التغذيات اليومية" }, c_top: { type: "credit", t: "أعلى الوكالات" }, c_one: { type: "credit", t: "وكالة معيّنة" },
     c_fop: { type: "credit", t: "حسب طريقة الدفع" }, c_by: { type: "credit", t: "مسجّل الدفعة" }, c_bal: { type: "credit", t: "رصيد الوكالات" },
@@ -6776,7 +6776,7 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
     const curs = [...new Set(rows.map((r) => r.cc || r.cur))].sort(curOrder);
     c.innerHTML = `<h2 style="margin:0 0 10px">اختار التقرير</h2><div class="rp-pick">${Object.keys(KIND).filter((k) => fileOf(k)).map((k) => `<div class="rp-grp"><span>${KIND[k][0]} ${KIND[k][1]}</span>${Object.entries(REPS).filter(([, v]) => v.type === k).map(([id, v]) => `<button type="button" data-rep="${id}" aria-pressed="${cur.rep === id}">${v.t}</button>`).join("")}</div>`).join("")}</div>
       <div class="rp-flt"><label>من يوم<input type="date" id="rpD1" value="${cur.d1}" min="${f ? f.days[0] || "" : ""}" max="${f ? f.days.at(-1) || "" : ""}"></label><label>لحدي يوم<input type="date" id="rpD2" value="${cur.d2}" min="${f ? f.days[0] || "" : ""}" max="${f ? f.days.at(-1) || "" : ""}"></label>
-        <label>العملة<select id="rpCur"><option value="">الكل</option>${curs.map((x) => `<option${x === cur.curF ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+        <label${cur.rep === "s_daily" ? " hidden" : ""}>العملة<select id="rpCur"><option value="">الكل</option>${curs.map((x) => `<option${x === cur.curF ? " selected" : ""}>${x}</option>`).join("")}</select></label>
         <label>بحث (${R && R.type === "credit" ? "وكالة، ID، مرجع" : "PNR، تذكرة، اسم"})<input type="text" id="rpQ" value="${esc3(cur.q)}"></label></div>
       <div class="rp-opt">${R && R.type === "credit" ? `<span class="rp-seg"><button type="button" data-neg="1" aria-pressed="${cur.neg}">السالب محسوب</button><button type="button" data-neg="0" aria-pressed="${!cur.neg}">الموجب بس</button></span>` : ""}<button type="button" class="btn ghost" id="rpXlsx">نزّل Excel</button></div>`;
   }
@@ -6819,6 +6819,32 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
       const days = sAgg(L, (r) => r.day).sort((a, b) => a.k.localeCompare(b.k));
       B.push({ title: "حسب اليوم", head: ["اليوم", "تذاكر", ...curs, "بالدولار"], rows: days.map((d) => [d.k, d.n, ...curs.map((c) => d.cur[c] || 0), d.usd]), total: tot(["المجموع", all.n]) });
       B.push({ note: "الغرامات والتعديلات والاسترجاع البعملة غير عملة المكتب اتحوّلت لعملة المكتب بسعر Zenith لليوم داك، والتذاكر بتفضل بعملتها. التذكرة المجانية (غطّاها الخصم كلها أو رصيدها صفر) ما بتدخل في عدد التذاكر ولا متوسط السعر." });
+    }
+    if (cur.rep === "s_daily") {
+      const allF = fileOf("sales").rows; const avail = [...new Set(allF.map((r) => r.cc))].sort(curOrder);
+      const sel = cur.dcurs.filter((c) => avail.includes(c)); const use = sel.length ? sel : avail;
+      const opt = (key, val) => { const cn = new Map(); allF.forEach((r) => cn.set(r[key], (cn.get(r[key]) || 0) + 1)); return `<option value="">الكل</option>` + [...cn].sort((a, b) => b[1] - a[1]).map(([v, n]) => `<option value="${esc3(v)}"${val === v ? " selected" : ""}>${esc3(v)} (${n})</option>`).join(""); };
+      const D = L.filter((r) => use.includes(r.cc) && (!cur.dpos || r.pos === cur.dpos) && (!cur.dagent || r.agent === cur.dagent));
+      const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const dlab = (d) => `${+d.slice(8, 10)}-${MN[+d.slice(5, 7) - 1]}-${d.slice(0, 4)}`; const mlab = (m) => `Total ${MN[+m.slice(5, 7) - 1]}-${m.slice(0, 4)}`;
+      B.push({ html: `<div class="rp-opt"><span>العملات:</span><span class="rp-grp">${avail.map((c) => `<button type="button" data-dc="${c}" aria-pressed="${sel.includes(c)}">${c}</button>`).join("")}<button type="button" data-dc="*" aria-pressed="${!sel.length}">الكل</button></span></div>
+        <div class="rp-flt"><label>المكتب / نقطة البيع<select id="rpDPos">${opt("pos", cur.dpos)}</select></label><label>الموظف<select id="rpDAg">${opt("agent", cur.dagent)}</select></label></div>` });
+      const T = (R) => { const s = (f) => R.filter(f).reduce((a, r) => a + r.ca, 0); return [R.filter((r) => r.tx === "Ticket payment" && !r.free).length, s((r) => r.tx === "Ticket payment"), s((r) => r.tx === "Ticket void"), s((r) => r.tx === "Refund"), s((r) => !/^(Ticket payment|Ticket void|Refund)$/.test(r.tx)), s(() => true)]; };
+      if (use.length > 1) {
+        const days = [...new Set(D.map((r) => r.day))].sort(); const rows = [], cls = [];
+        const line = (lab, R) => [lab, R.filter((r) => r.tx === "Ticket payment" && !r.free).length, ...use.map((c) => R.filter((r) => r.cc === c).reduce((a, r) => a + r.ca, 0)), R.reduce((a, r) => a + toUSD(r.ca, r.cc, r.day), 0)];
+        days.forEach((d, i) => { rows.push(line(dlab(d), D.filter((r) => r.day === d))); cls.push(""); const m = d.slice(0, 7);
+          if ((days[i + 1] || "").slice(0, 7) !== m && days.filter((x) => x.slice(0, 7) === m).length > 1) { rows.push(line(mlab(m), D.filter((r) => r.day.startsWith(m)))); cls.push("sec"); } });
+        B.push({ title: "كل العملات المختارة", head: ["DATE", "تذاكر", ...use, "بالدولار"], rows, rowCls: cls, total: line("المجموع", D) });
+      }
+      use.forEach((c) => {
+        const R = D.filter((r) => r.cc === c); if (!R.length) return; const days = [...new Set(R.map((r) => r.day))].sort(); const rows = [], cls = [];
+        days.forEach((d, i) => { rows.push([dlab(d), ...T(R.filter((r) => r.day === d))]); cls.push(""); const m = d.slice(0, 7);
+          if ((days[i + 1] || "").slice(0, 7) !== m && days.filter((x) => x.slice(0, 7) === m).length > 1) { rows.push([mlab(m), ...T(R.filter((r) => r.day.startsWith(m)))]); cls.push("sec"); } });
+        B.push({ title: c, head: ["DATE", "تذاكر", "Ticket payment", "Ticket void", "Refund", "Penalties & adjustments", "الصافي"], rows, rowCls: cls, total: ["المجموع", ...T(R)] });
+      });
+      if (!D.length) B.push({ note: "ما في مبيعات بالعملات والفلاتر دي." });
+      B.push({ note: "تقدر تختار عملة واحدة أو أكتر. لو اخترت أكتر من عملة بيظهر جدول يجمعهم، وبعدو جدول لكل عملة براها. سطر «Total» بيظهر لو الشهر فيهو أكتر من يوم. وفي الـ Excel كل عملة في شيت براها." });
     }
     if (cur.rep === "s_pos" || cur.rep === "s_cust") {
       const isP = cur.rep === "s_pos"; const G = sAgg(L, isP ? (r) => r.pos : (r) => r.cust).sort((a, b) => b.usd - a.usd);
@@ -6986,7 +7012,7 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
     else if (t.id === "rpBy") { cur.by = t.value; if (cur.by2 === cur.by) cur.by2 = ""; cur.open = new Set(); }
     else if (t.id === "rpBy2") { cur.by2 = t.value; cur.open = new Set(); }
     else if (t.dataset.f) { cur.F[t.dataset.f] = t.value; cur.open = new Set(); }
-    else if (t.id === "rpAg") cur.ag = t.value; else return;
+    else if (t.id === "rpAg") cur.ag = t.value; else if (t.id === "rpDPos") cur.dpos = t.value; else if (t.id === "rpDAg") cur.dagent = t.value; else return;
     paintAll();
   });
   sec.addEventListener("input", (e) => { if (e.target.id === "rpQ") { cur.q = e.target.value; clearTimeout(cur.tq); cur.tq = setTimeout(outPaint, 300); } });
@@ -6994,6 +7020,7 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
     const t = e.target;
     const rf = t.closest("[data-rmf]"); if (rf) { FILES.splice(+rf.dataset.rmf, 1); if (!FILES.some((f) => REPS[cur.rep] && f.type === REPS[cur.rep].type)) cur.rep = FILES[0] ? (FILES[0].type === "sales" ? "s_sum" : "c_sum") : ""; filesPaint(); paintAll(); return; }
     const rp = t.closest("[data-rep]"); if (rp) { cur.rep = rp.dataset.rep; cur.curF = ""; cur.open = new Set(); paintAll(); return; }
+    const dc = t.closest("[data-dc]"); if (dc) { const c = dc.dataset.dc; if (c === "*") cur.dcurs = []; else cur.dcurs = cur.dcurs.includes(c) ? cur.dcurs.filter((x) => x !== c) : [...cur.dcurs, c]; outPaint(); return; }
     const m = t.closest("[data-m]"); if (m) { cur.mode = m.dataset.m; paintAll(); return; }
     const ng = t.closest("[data-neg]"); if (ng) { cur.neg = ng.dataset.neg === "1"; paintAll(); return; }
     const cp = t.closest("[data-copy]"); if (cp) { const b = lastBlocks[+cp.dataset.copy]; const set = new Set(); b.rows.forEach((r) => { r.forEach((v) => { if (v && v.pnrs) v.pnrs.forEach((p) => set.add(p)); }); if (/^[0-9A-Z]{6}$/.test(String(r[0]))) set.add(r[0]); });
