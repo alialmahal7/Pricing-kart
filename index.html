@@ -6848,18 +6848,19 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
       const dlab = (d) => `${+d.slice(8, 10)}-${MN[+d.slice(5, 7) - 1]}-${d.slice(0, 4)}`; const mlab = (m) => `Total ${MN[+m.slice(5, 7) - 1]}-${m.slice(0, 4)}`;
       B.push({ html: `<div class="rp-opt"><span>العملات:</span><span class="rp-grp">${avail.map((c) => `<button type="button" data-dc="${c}" aria-pressed="${sel.includes(c)}">${c}</button>`).join("")}<button type="button" data-dc="*" aria-pressed="${!sel.length}">الكل</button></span></div>
         <div class="rp-flt"><label>المكتب / نقطة البيع<select id="rpDPos">${opt("pos", cur.dpos)}</select></label><label>الموظف<select id="rpDAg">${opt("agent", cur.dagent)}</select></label></div>` });
+      const multiM = new Set(D.map((r) => r.day.slice(0, 7))).size > 1;
       const T = (R) => [R.reduce((a, r) => a + r.ca, 0), R.reduce((a, r) => a + toUSD(r.ca, r.cc, r.day), 0)];
       if (use.length > 1) {
         const days = [...new Set(D.map((r) => r.day))].sort(); const rows = [], cls = [];
         const line = (lab, R) => [lab, ...use.map((c) => R.filter((r) => r.cc === c).reduce((a, r) => a + r.ca, 0)), R.reduce((a, r) => a + toUSD(r.ca, r.cc, r.day), 0)];
         days.forEach((d, i) => { rows.push(line(dlab(d), D.filter((r) => r.day === d))); cls.push(""); const m = d.slice(0, 7);
-          if ((days[i + 1] || "").slice(0, 7) !== m && days.filter((x) => x.slice(0, 7) === m).length > 1) { rows.push(line(mlab(m), D.filter((r) => r.day.startsWith(m)))); cls.push("sec"); } });
+          if (multiM && (days[i + 1] || "").slice(0, 7) !== m && days.filter((x) => x.slice(0, 7) === m).length > 1) { rows.push(line(mlab(m), D.filter((r) => r.day.startsWith(m)))); cls.push("sec"); } });
         B.push({ title: "كل العملات المختارة", head: ["DATE", ...use.map((c) => `TOTAL ${c}`), "TOTAL (USD)"], rows, rowCls: cls, total: line("المجموع", D) });
       }
       use.forEach((c) => {
         const R = D.filter((r) => r.cc === c); if (!R.length) return; const days = [...new Set(R.map((r) => r.day))].sort(); const rows = [], cls = [];
         days.forEach((d, i) => { rows.push([dlab(d), ...T(R.filter((r) => r.day === d))]); cls.push(""); const m = d.slice(0, 7);
-          if ((days[i + 1] || "").slice(0, 7) !== m && days.filter((x) => x.slice(0, 7) === m).length > 1) { rows.push([mlab(m), ...T(R.filter((r) => r.day.startsWith(m)))]); cls.push("sec"); } });
+          if (multiM && (days[i + 1] || "").slice(0, 7) !== m && days.filter((x) => x.slice(0, 7) === m).length > 1) { rows.push([mlab(m), ...T(R.filter((r) => r.day.startsWith(m)))]); cls.push("sec"); } });
         B.push({ title: c, head: ["DATE", `TOTAL ${c}`, "TOTAL (USD)"], rows, rowCls: cls, total: ["المجموع", ...T(R)] });
       });
       if (!D.length) B.push({ note: "ما في مبيعات بالعملات والفلاتر دي." });
@@ -7099,7 +7100,8 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
   }
   async function drawShare(opt = {}) {
     const R = REPS[cur.rep]; missRate = new Set(); const B = prune(R.type === "sales" ? blocksSales() : blocksCredit());
-    const tbls = B.filter((b) => b.head && b.rows.length);
+    let tbls = B.filter((b) => b.head && b.rows.length);
+    if (cur.rep === "s_daily" && tbls.length > 1 && tbls[0].title === "كل العملات المختارة") tbls = [tbls[0]];
     try { await document.fonts.ready; } catch (e) {}
     if (LOGO.src && !LOGO.complete) await new Promise((ok) => { LOGO.onload = ok; LOGO.onerror = ok; });
     const FB = getComputedStyle(document.body).fontFamily || "sans-serif";
