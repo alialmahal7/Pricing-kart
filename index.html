@@ -7268,6 +7268,143 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
 })();
 </script>
 
+<style id="roe2Css">
+#zr { margin-top: 6px; }
+#zrCard { margin-top: 16px; }
+#zrCard > h2 { margin-top: 0; }
+#zr .zr-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0 12px; }
+#zr .zr-big { display: flex; align-items: center; gap: 10px; background: #16264a; color: #fff; border-radius: 14px; padding: 9px 14px; font: 600 14px var(--font-body); }
+#zr .zr-big input { border: 1.5px solid #c8a24a; border-radius: 10px; padding: 7px 10px; font: 700 18px var(--font-num); width: 120px; text-align: center; background: #fff; color: #0b1b33; }
+#zr .zr-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-inline-start: auto; }
+#zr table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#zr th { color: var(--muted, #6a7790); font: 600 12.5px var(--font-body); padding: 9px 6px; border-bottom: 1.5px solid var(--line, #e3e9f2); text-align: center; white-space: nowrap; }
+#zr td { padding: 6px; text-align: center; border-bottom: 1px solid var(--line, #eef1f5); font-family: var(--font-num); }
+#zr td.c { font: 700 15px var(--font-num); color: #16264a; }
+#zr td.a { color: #41526e; }
+#zr td input { border: 1.5px solid #cfd8e5; border-radius: 8px; padding: 5px 8px; font: 600 14px var(--font-num); width: 96px; text-align: center; background: #fff; color: #0b1b33; }
+#zr td input.dec { width: 46px; }
+#zr td input:disabled { background: #f1f4f9; color: #6a7790; }
+#zr tr.ch td { background: #fff7e8; }
+#zr .tag { font: 600 11px var(--font-body); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+#zr .ok { background: #d6f0e1; color: #1f6b45; } #zr .warn { background: #fbe7c0; color: #8a5200; } #zr .new { background: #dbe9ff; color: #1c4f9c; }
+#zr .cp { border: 1px dashed transparent; border-radius: 6px; padding: 3px 6px; cursor: copy; background: none; font: 600 14px var(--font-num); color: #0b1b33; }
+#zr .cp:hover { border-color: #9fb3cf; background: #f1f6fc; }
+#zr .cp.done { border-color: #1f6b45; background: #e9f6ef; }
+#zr .lnk { border: 0; background: none; color: #2f6fb5; font: 600 12px var(--font-body); cursor: pointer; padding: 0 4px; }
+#zr details { margin-top: 10px; } #zr summary { cursor: pointer; color: #2f6fb5; font: 600 13px var(--font-body); }
+#zr .zr-extra { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+#zr .zr-extra button { border: 1.5px solid #cfd8e5; background: #fff; border-radius: 999px; padding: 5px 12px; font: 700 13px var(--font-num); color: #16264a; cursor: pointer; }
+.zr-pv { position: fixed; inset: 0; background: rgba(11,27,51,.55); z-index: 300; display: grid; place-items: center; padding: 20px; }
+.zr-pv > div { background: #fff; border-radius: 18px; width: min(760px, 100%); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+.zr-pv h3 { margin: 0; padding: 14px 18px; border-bottom: 1px solid #e3e9f2; font: 700 16px var(--font-body); }
+.zr-pv .b { overflow: auto; padding: 8px 18px; } .zr-pv table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.zr-pv th { color: #6a7790; font: 600 12.5px var(--font-body); padding: 8px; border-bottom: 1.5px solid #e3e9f2; } .zr-pv td { padding: 7px 8px; text-align: center; border-bottom: 1px solid #eef1f5; font-family: var(--font-num); }
+.zr-pv .f { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid #e3e9f2; justify-content: flex-end; }
+</style>
+<script id="roe2Js">
+(() => {
+  const box = document.getElementById("roeFields"); if (!box) return;
+  const h2 = box.previousElementSibling && box.previousElementSibling.previousElementSibling;
+  if (h2 && h2.tagName === "H2") { h2.textContent = "سعر الصرف من الجنيه للضرايب (System ROE)"; const p = h2.nextElementSibling; if (p && p.tagName === "P") p.textContent = "العملة الأساسية الجنيه السوداني. VS SDG = كم جنيه بيساوي الوحدة من العملة (بعد التقريب)، وSDG VS = 1 ÷ VS SDG، وده البتتحوّل بيهو الضرايب في الكرتونة والبتنزّلو في Zenith."; }
+  box.hidden = true; const saveRow = document.getElementById("roeSave") && document.getElementById("roeSave").closest(".row"); if (saveRow) saveRow.hidden = true;
+  const zr = document.createElement("div"); zr.id = "zr"; box.parentNode.insertBefore(zr, box.nextSibling);
+  // جزء براهو في الإعدادات، منفصل من «سعر الصرف للأسعار»
+  { const host = box.closest(".card, section"); const card = document.createElement("div"); card.className = "card"; card.id = "zrCard";
+    const msgs = document.getElementById("roeMsgs");
+    [h2, h2 && h2.nextElementSibling && h2.nextElementSibling.tagName === "P" ? h2.nextElementSibling : null, box, zr, saveRow, msgs].forEach((el) => { if (el) card.appendChild(el); });
+    if (host && host.classList.contains("card")) host.parentNode.insertBefore(card, host.nextSibling); else if (host) host.appendChild(card); }
+
+  // من شيت علي المهل: سعر كل عملة قدام الدولار، وVS SDG
+  const SHEET = { USD: [1, 4500], SAR: [3.75, 1200], QAR: [3.64, 1240], EGP: [55, 80], AED: [3.67, 1225], JOD: [0.71, 6335], XAF: [567, 8], KWD: [0.31, 14500], ERN: [15, 300], KES: [130, 35], ETB: [155, 29],
+    TRY: [43.05, 105], EUR: [0.86, 5230], GBP: [0.75, 6000], SEK: [9.23, 490], NOK: [10.09, 445], CZK: [21, 215], CAD: [1.39, 3235], CHF: [0.8, 5625], NUC: [1, 4500], HKD: [7.84, 375], OMR: [0.38, 11800], BHD: [0.376, 3560] };
+  const DEC = { EGP: 1, CHF: 0 };
+  const r6 = (v) => Number((1 / v).toFixed(6));
+  const fmt2 = (v) => (v == null || !isFinite(v) ? "—" : (Math.round(v * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }));
+  let Z = null; // { usdSdg, rows: {CUR: {x, vs, dec}} , base: {CUR: rate} }
+  function load() {
+    const roe = state.data.roe || {}; const meta = (state.saved && state.saved.roe && state.saved.roe.meta) || {};
+    const rows = {};
+    Object.keys(roe).filter((c) => c !== "SDG" && isNum(roe[c]) && roe[c] > 0).forEach((c) => {
+      const m = (meta.rows || {})[c] || {}; const sh = SHEET[c];
+      let vs = isNum(m.vs) ? m.vs : sh && r6(sh[1]) === Number(Number(roe[c]).toFixed(6)) ? sh[1] : Math.round((1 / roe[c]) * 100) / 100;
+      rows[c] = { x: isNum(m.x) ? m.x : sh ? sh[0] : null, vs, dec: isNum(m.dec) ? m.dec : DEC[c] ?? 2 };
+    });
+    if (rows.USD) rows.USD.x = 1;
+    Z = { usdSdg: rows.USD ? rows.USD.vs : 4500, rows, base: { ...roe } };
+  }
+  const dirty = () => Object.keys(Z.rows).some((c) => !Z.base[c] || r6(Z.rows[c].vs) !== Number(Number(Z.base[c]).toFixed(6)) || JSON.stringify(rowMeta(c)) !== JSON.stringify(((state.saved && state.saved.roe && state.saved.roe.meta) || {}).rows?.[c] || null));
+  const rowMeta = (c) => ({ x: Z.rows[c].x, vs: Z.rows[c].vs, dec: Z.rows[c].dec });
+  const ORDER = Object.keys(SHEET);
+  const ord = (a, b) => { const i = ORDER.indexOf(a), j = ORDER.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b); };
+  const canEdit = () => !document.body.classList.contains("no-settings");
+  function paint() {
+    if (!Z) load(); const ed = canEdit() ? "" : " disabled";
+    const cs = Object.keys(Z.rows).sort(ord); const extra = ORDER.filter((c) => !Z.rows[c]);
+    const meta = (state.saved && state.saved.roe && state.saved.roe.meta) || {};
+    zr.innerHTML = `<div class="zr-top"><div class="zr-big"><span>الدولار بالجنيه السوداني</span><input id="zrUsd" type="text" inputmode="decimal" value="${Z.usdSdg}"${ed}></div>
+      <span class="muted" style="font-size:13px">${meta.at ? `آخر تحديث ${new Date(meta.at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}${meta.by ? " · " + esc(meta.by) : ""}` : "المحسوب = الدولار بالجنيه ÷ سعر العملة قدام الدولار"}</span>
+      <div class="zr-acts">${ed ? "" : ""}<button class="btn ghost" id="zrCalc"${ed}>طبّق المحسوب</button><button class="btn ghost" id="zrCopy">📋 انسخ SDG VS</button><button class="btn" id="zrSave"${ed}>معاينة وحفظ</button></div></div>
+      <div class="tbl"><table><thead><tr><th>#</th><th>العملة</th><th>قدام الدولار</th><th>المحسوب</th><th>VS SDG (بعد التقريب)</th><th>الفرق</th><th>SDG VS (يتحسب براهو)</th><th>خانات الضرايب</th><th></th></tr></thead><tbody>
+      ${cs.map((c, i) => { const r = Z.rows[c]; const calc = r.x ? Z.usdSdg / r.x : null; const diff = calc ? ((r.vs - calc) / calc) * 100 : null; const sv = r6(r.vs); const ch = !Z.base[c] || sv !== Number(Number(Z.base[c]).toFixed(6));
+        const tg = diff == null ? "" : Math.abs(diff) < 0.05 ? '<span class="tag ok">مطابق</span>' : `<span class="tag ${Math.abs(diff) >= 2 ? "warn" : "ok"}" dir="ltr">${diff > 0 ? "+" : ""}${diff.toFixed(1)}%</span>`;
+        return `<tr class="${ch ? "ch" : ""}"><td class="a">${i + 1}</td><td class="c">${c}${!Z.base[c] ? ' <span class="tag new">جديدة</span>' : ""}</td>
+          <td><input data-zx="${c}" value="${r.x ?? ""}" inputmode="decimal"${c === "USD" ? " disabled" : ed}></td><td class="a">${fmt2(calc)}</td>
+          <td><input data-zv="${c}" value="${r.vs}" inputmode="decimal" style="width:110px"${c === "USD" ? " disabled" : ed}></td><td>${tg}</td>
+          <td><button type="button" class="cp" data-cp="${sv.toFixed(6)}" title="اضغط عشان تنسخ">${sv.toFixed(6)}</button></td>
+          <td><input class="dec" data-zd="${c}" value="${r.dec}" inputmode="numeric"${ed}></td>
+          <td>${calc && Math.abs(diff) >= 0.05 && c !== "USD" && !ed ? `<button type="button" class="lnk" data-zc="${c}" title="خلّي VS SDG = المحسوب">↺ المحسوب</button>` : ""}${!Z.base[c] && !ed ? `<button type="button" class="lnk" data-zrm="${c}">شيل</button>` : ""}</td></tr>`; }).join("")}
+      </tbody></table></div>
+      ${extra.length && !ed ? `<details><summary>+ عملات في Zenith ما موجودة في الكرتونة (${extra.length})</summary><div class="zr-extra">${extra.map((c) => `<button type="button" data-zadd="${c}">+ ${c}</button>`).join("")}</div></details>` : ""}
+      <p class="muted" style="font-size:12px;margin-top:8px">اضغط على أي رقم في عمود SDG VS عشان تنسخو. الفرق البرتقالي = الرقم المقرّب بعيد من المحسوب بـ 2% أو أكتر. «خانات الضرايب» للمرجع بس، زي Zenith.</p>`;
+  }
+  function changed() { markDirty("roe", "roeMsgs"); paint(); }
+  zr.addEventListener("change", (e) => {
+    const t = e.target, v = numOrNull(t.value);
+    if (t.id === "zrUsd") { if (v > 0) { Z.usdSdg = v; if (Z.rows.USD) Z.rows.USD.vs = v; } changed(); return; }
+    if (t.dataset.zx) { Z.rows[t.dataset.zx].x = v > 0 ? v : null; changed(); }
+    if (t.dataset.zv) { if (v > 0) Z.rows[t.dataset.zv].vs = v; changed(); }
+    if (t.dataset.zd) { const d = parseInt(t.value, 10); Z.rows[t.dataset.zd].dec = isFinite(d) && d >= 0 ? d : 2; changed(); }
+  });
+  const roundNice = (v) => (v >= 100 ? Math.round(v) : v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100);
+  async function copyTxt(txt, el, label) {
+    try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove(); }
+    if (el) { const o = el.textContent; el.classList.add("done"); if (label) el.textContent = label; setTimeout(() => { el.classList.remove("done"); el.textContent = o; }, 1200); }
+  }
+  zr.addEventListener("click", (e) => {
+    const t = e.target;
+    const cp = t.closest("[data-cp]"); if (cp) { copyTxt(cp.dataset.cp, cp, "✓ اتنسخ"); return; }
+    if (t.id === "zrCopy") { const cs = Object.keys(Z.rows).sort(ord); copyTxt(cs.map((c) => `${c}\t${r6(Z.rows[c].vs).toFixed(6)}`).join("\n"), t, `✓ اتنسخ ${cs.length}`); return; }
+    if (t.id === "zrCalc") { Object.keys(Z.rows).forEach((c) => { const r = Z.rows[c]; if (c !== "USD" && r.x) r.vs = roundNice(Z.usdSdg / r.x); }); changed(); return; }
+    const zc = t.closest("[data-zc]"); if (zc) { const r = Z.rows[zc.dataset.zc]; r.vs = roundNice(Z.usdSdg / r.x); changed(); return; }
+    const za = t.closest("[data-zadd]"); if (za) { const c = za.dataset.zadd, sh = SHEET[c]; Z.rows[c] = { x: sh[0], vs: sh[1], dec: DEC[c] ?? 2 }; changed(); return; }
+    const rm = t.closest("[data-zrm]"); if (rm) { delete Z.rows[rm.dataset.zrm]; changed(); return; }
+    if (t.id === "zrSave") preview();
+  });
+  function preview() {
+    const cs = Object.keys(Z.rows).sort(ord); const chg = cs.filter((c) => !Z.base[c] || r6(Z.rows[c].vs) !== Number(Number(Z.base[c]).toFixed(6)));
+    const m = document.createElement("div"); m.className = "zr-pv"; m.setAttribute("role", "dialog");
+    m.innerHTML = `<div><h3>معاينة قبل الحفظ</h3><div class="b">${chg.length ? `<table><thead><tr><th>العملة</th><th>VS SDG القديم</th><th>VS SDG الجديد</th><th>SDG VS القديم</th><th>SDG VS الجديد</th></tr></thead><tbody>${chg.map((c) => `<tr><td><b>${c}</b></td><td>${Z.base[c] ? fmt2(1 / Z.base[c]) : "جديدة"}</td><td><b>${fmt2(Z.rows[c].vs)}</b></td><td>${Z.base[c] ? Number(Z.base[c]).toFixed(6) : "—"}</td><td><b>${r6(Z.rows[c].vs).toFixed(6)}</b></td></tr>`).join("")}</tbody></table>
+      <p class="muted" style="font-size:12px">الضرايب في الكرتونة كلها بتتحوّل بالأرقام الجديدة بعد الحفظ.</p>` : `<p class="muted">ما في تغيير في SDG VS. الحفظ بيسجّل سعر قدام الدولار وخانات الضرايب بس.</p>`}</div>
+      <div class="f"><button class="btn ghost" data-x>إلغاء</button><button class="btn" data-ok>احفظ${chg.length ? " " + chg.length + " عملة" : ""}</button></div></div>`;
+    document.body.appendChild(m);
+    m.addEventListener("click", async (e) => {
+      if (e.target === m || e.target.closest("[data-x]")) { m.remove(); return; }
+      if (e.target.closest("[data-ok]")) {
+        const rates = { SDG: 1 }; const rows = {}; cs.forEach((c) => { rates[c] = r6(Z.rows[c].vs); rows[c] = rowMeta(c); });
+        const meta = { usdSdg: Z.usdSdg, rows, at: Date.now(), ...(state.me ? { by: typeof state.me === "string" ? state.me : state.me.name || state.me.email || "" } : {}) };
+        state.data.roe = rates; m.remove();
+        await saveDoc("roe", { rates, meta }, "roeMsgs");
+        Z = null; paint(); try { renderAll(); } catch (er) {}
+      }
+    });
+  }
+  const rs0 = renderSettings;
+  renderSettings = function () { rs0(); if (!dirtyNow()) { Z = null; } paint(); };
+  const dirtyNow = () => Z && (typeof dirty === "function") && dirty();
+  paint();
+})();
+</script>
+
 <style id="merge2Css">
 #tab-sheet .subtabs { margin-bottom: 12px; }
 #shRouteChip { display: inline-flex; align-items: center; gap: 6px; background: #16264a; color: #fff; border-radius: 999px; padding: 4px 6px 4px 12px; font: 600 13px var(--font-body); }
