@@ -7342,7 +7342,7 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
     const cs = Object.keys(Z.rows).sort(ord); const extra = ORDER.filter((c) => !Z.rows[c]);
     const meta = (state.saved && state.saved.roe && state.saved.roe.meta) || {};
     zr.innerHTML = `<div class="zr-top"><div class="zr-big"><span>الدولار بالجنيه السوداني</span><input id="zrUsd" type="text" inputmode="decimal" value="${Z.usdSdg}"${ed}></div>
-      <span class="muted" style="font-size:13px">${meta.at ? `آخر تحديث ${new Date(meta.at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}${meta.by ? " · " + esc(meta.by) : ""}` : "المحسوب = الدولار بالجنيه ÷ سعر العملة قدام الدولار"}</span>
+      <span class="muted" style="font-size:13px">${meta.at ? `آخر تحديث ${new Date(meta.at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}${meta.by ? " · " + esc(meta.by) : ""}` : "لو غيّرت الدولار، VS SDG بيتحسب براهو ومقرّب (لأقرب 5، أو 100 للأرقام الكبيرة)، وبعدها تقدر تعدّلو بيدك"}</span>
       <div class="zr-acts">${ed ? "" : ""}<button class="btn ghost" id="zrCalc"${ed}>طبّق المحسوب</button><button class="btn ghost" id="zrCopy">📋 انسخ SDG VS</button><button class="btn" id="zrSave"${ed}>معاينة وحفظ</button></div></div>
       <div class="tbl"><table><thead><tr><th>#</th><th>العملة</th><th>قدام الدولار</th><th>المحسوب</th><th>VS SDG (بعد التقريب)</th><th>الفرق</th><th>SDG VS (يتحسب براهو)</th><th>خانات الضرايب</th><th></th></tr></thead><tbody>
       ${cs.map((c, i) => { const r = Z.rows[c]; const calc = r.x ? Z.usdSdg / r.x : null; const diff = calc ? ((r.vs - calc) / calc) * 100 : null; const sv = r6(r.vs); const ch = !Z.base[c] || sv !== Number(Number(Z.base[c]).toFixed(6));
@@ -7360,12 +7360,13 @@ body.no-reports :is(#tb-reports, #tab-reports) { display: none !important; }
   function changed() { markDirty("roe", "roeMsgs"); paint(); }
   zr.addEventListener("change", (e) => {
     const t = e.target, v = numOrNull(t.value);
-    if (t.id === "zrUsd") { if (v > 0) { Z.usdSdg = v; if (Z.rows.USD) Z.rows.USD.vs = v; } changed(); return; }
+    if (t.id === "zrUsd") { if (v > 0) { Z.usdSdg = v; Object.keys(Z.rows).forEach((c) => { const r = Z.rows[c]; if (c === "USD") r.vs = v; else if (r.x) r.vs = roundNice(v / r.x); }); } changed(); return; }
     if (t.dataset.zx) { Z.rows[t.dataset.zx].x = v > 0 ? v : null; changed(); }
     if (t.dataset.zv) { if (v > 0) Z.rows[t.dataset.zv].vs = v; changed(); }
     if (t.dataset.zd) { const d = parseInt(t.value, 10); Z.rows[t.dataset.zd].dec = isFinite(d) && d >= 0 ? d : 2; changed(); }
   });
-  const roundNice = (v) => (v >= 100 ? Math.round(v) : v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100);
+  // تقريب «حلو» زي الشيت: تحت 10 لأقرب نص، 10–100 لأقرب رقم، 100–10000 لأقرب 5، و10000 وفوق لأقرب 100
+  const roundNice = (v) => { const st = v < 10 ? 0.5 : v < 100 ? 1 : v < 10000 ? 5 : 100; return Math.round(Math.round(v / st) * st * 100) / 100; };
   async function copyTxt(txt, el, label) {
     try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove(); }
     if (el) { const o = el.textContent; el.classList.add("done"); if (label) el.textContent = label; setTimeout(() => { el.classList.remove("done"); el.textContent = o; }, 1200); }
